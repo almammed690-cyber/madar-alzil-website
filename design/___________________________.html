@@ -1,0 +1,754 @@
+<!DOCTYPE html><html lang="ar" dir="rtl" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مدار الظل — نصنع الظل.. ونرتقي بالجمال</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="1a5ef2addf5b75bb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'gold-accent': '#C9A24D',
+        'gold-bright': '#EBC168',
+        'on-gold-bright': '#141414',
+        'gold-deep': '#795905',
+        'on-gold-deep': '#FFFFFF',
+        'obsidian': '#141414',
+        'on-obsidian': '#FFFFFF',
+        'obsidian-elevated': '#1C1B1B',
+        'on-obsidian-elevated': '#E5E2E1',
+        'obsidian-muted': '#A6A2A0',
+        'whatsapp': '#128C7E',
+        'on-whatsapp': '#121212',
+        'light-primary': '#141414',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1C1B1B',
+        'light-on-primary-container': '#E5E2E1',
+        'light-secondary': '#795905',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEFD4',
+        'light-on-secondary-container': '#402D00',
+        'light-background': '#FDF8F8',
+        'light-on-background': '#1C1B1B',
+        'light-surface': '#FDF8F8',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F3F2',
+        'light-surface-container': '#F1EDEC',
+        'light-surface-container-high': '#EBE7E6',
+        'light-on-surface': '#1C1B1B',
+        'light-on-surface-variant': '#444748',
+        'light-outline': '#747878',
+        'light-outline-variant': '#C4C7C7',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'dark-primary': '#EBC168',
+        'dark-on-primary': '#141414',
+        'dark-primary-container': '#261A00',
+        'dark-on-primary-container': '#FFDF9F',
+        'dark-secondary': '#C8C6C5',
+        'dark-on-secondary': '#1C1B1B',
+        'dark-secondary-container': '#313030',
+        'dark-on-secondary-container': '#E5E2E1',
+        'dark-background': '#141313',
+        'dark-on-background': '#E5E2E1',
+        'dark-surface': '#141313',
+        'dark-surface-container-lowest': '#0E0E0E',
+        'dark-surface-container-low': '#1C1B1B',
+        'dark-surface-container': '#201F1F',
+        'dark-surface-container-high': '#2B2A2A',
+        'dark-on-surface': '#E5E2E1',
+        'dark-on-surface-variant': '#C4C7C7',
+        'dark-outline': '#8E9192',
+        'dark-outline-variant': '#444748',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section-sm': '48px',
+        'section-lg': '80px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"Cairo"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"Cairo"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '68px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-lg-mobile': ['32px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '800' }],
+        'display-md': ['44px', { lineHeight: '54px', letterSpacing: '0px', fontWeight: '700' }],
+        'display-md-mobile': ['28px', { lineHeight: '38px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '46px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['20px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'card-hover': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'card-hover': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased selection:bg-gold-bright selection:text-on-gold-bright">
+  <div class="min-h-screen flex flex-col">
+
+    <!-- 1. Elegant Navigation Bar -->
+    <header class="sticky top-0 z-50 bg-obsidian text-on-obsidian border-b border-gold-accent/30">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+        <!-- Brand Logo -->
+        <a href="#hero" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-bright rounded">
+          <div class="w-10 h-10 rounded bg-obsidian-elevated border border-gold-accent flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 32 32" class="w-6 h-6 text-gold-bright" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 22L16 8L28 22" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M8 22H24" stroke-linecap="round"></path>
+              <path d="M16 8V26" stroke-linecap="round"></path>
+            </svg>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-obsidian leading-none">مدار الظل</span>
+            <span data-design-text-token="label-sm" class="font-body text-label-sm text-gold-bright">نصنع الظل.. ونرتقي بالجمال</span>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav aria-label="التنقل الرئيسي" class="hidden lg:flex items-center gap-gutter-lg">
+          <a href="#hero" data-design-text-token="label-md" class="font-label text-label-md text-gold-bright hover:text-on-obsidian transition-colors duration-state-change">الرئيسية</a>
+          <a href="#services" data-design-text-token="label-md" class="font-label text-label-md text-on-obsidian-elevated hover:text-gold-bright transition-colors duration-state-change">خدماتنا</a>
+          <a href="#projects" data-design-text-token="label-md" class="font-label text-label-md text-on-obsidian-elevated hover:text-gold-bright transition-colors duration-state-change">مشاريعنا</a>
+          <a href="#why-us" data-design-text-token="label-md" class="font-label text-label-md text-on-obsidian-elevated hover:text-gold-bright transition-colors duration-state-change">لماذا نحن</a>
+          <a href="#testimonials" data-design-text-token="label-md" class="font-label text-label-md text-on-obsidian-elevated hover:text-gold-bright transition-colors duration-state-change">آراء العملاء</a>
+          <a href="#contact" data-design-text-token="label-md" class="font-label text-label-md text-on-obsidian-elevated hover:text-gold-bright transition-colors duration-state-change">تواصل معنا</a>
+        </nav>
+
+        <!-- Header Actions -->
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-primary -->
+          <a href="#quote-form" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden sm:inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 bg-gold-bright text-on-gold-bright border border-gold-bright rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-gold-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-bright">
+            <span data-design-text-token="label-lg">اطلب عرض سعر</span>
+          </a>
+
+          <!-- Mobile Menu Toggle -->
+          <!-- COMPONENT: button-icon -->
+          <button id="mobile-menu-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mobile-menu" class="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded bg-obsidian-elevated text-on-obsidian border border-gold-accent/40 transition-colors duration-state-change ease-state-change hover:border-gold-bright focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-bright">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-menu" class="hidden lg:hidden bg-obsidian-elevated border-t border-gold-accent/20 px-gutter-md py-gutter-lg">
+        <nav aria-label="قائمة الجوال" class="flex flex-col gap-gutter-md">
+          <a href="#hero" data-design-text-token="label-lg" class="font-label text-label-lg text-gold-bright py-1">الرئيسية</a>
+          <a href="#services" data-design-text-token="label-lg" class="font-label text-label-lg text-on-obsidian-elevated py-1">خدماتنا</a>
+          <a href="#projects" data-design-text-token="label-lg" class="font-label text-label-lg text-on-obsidian-elevated py-1">مشاريعنا</a>
+          <a href="#why-us" data-design-text-token="label-lg" class="font-label text-label-lg text-on-obsidian-elevated py-1">لماذا نحن</a>
+          <a href="#testimonials" data-design-text-token="label-lg" class="font-label text-label-lg text-on-obsidian-elevated py-1">آراء العملاء</a>
+          <a href="#contact" data-design-text-token="label-lg" class="font-label text-label-lg text-on-obsidian-elevated py-1">تواصل معنا</a>
+          <a href="#quote-form" class="mt-2 inline-flex items-center justify-center px-gutter-lg py-3 bg-gold-bright text-on-gold-bright rounded font-label text-label-lg">
+            <span data-design-text-token="label-lg">اطلب عرض سعر</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- 2, 3, 4. Hero Section with Car Shade Image, Headline, and Dual CTAs -->
+      <section id="hero" class="relative bg-obsidian text-on-obsidian overflow-hidden">
+        <div class="absolute inset-0">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC6C3DRUjDkvvSxLPB8NdLwcNQryKmP76jKUUsM1y4qatnsnLSoJcIMc0GDXljCeBu4mHGpFKh6cxTrae6hMIrB8NNL6-LZ_rbBqLCN6hxGqlaaPQtVNX0BCunEnWk7SYQEKurL9ccNb9e1e4D547k2YmpI3eKeiOJXCDT1PMTtVj6TnhjCrYKkMZVoGOUlbRe-Tg96vlmSar4oQ7pazHev_Knx9qvTVGcnF7v1akD2-IDO8eEfHsH1" alt="مظلة سيارات حديثة بهيكل حديدي أسود وإضاءة معمارية دافئة" class="w-full h-full object-cover object-center opacity-70" data-stitch-original-src="ab5a3142d7c1bd54===../../images/hero_car_shade.jpg">
+          <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/65 to-obsidian/35"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm lg:py-section-lg min-h-[640px] lg:min-h-[760px] flex flex-col justify-between gap-gutter-xl">
+          <div class="max-w-3xl pt-8 lg:pt-16 flex flex-col gap-gutter-lg">
+            <div class="inline-flex items-center gap-gutter-sm self-start px-gutter-md py-2 rounded-full bg-obsidian-elevated/95 border border-gold-accent/50">
+              <span class="material-symbols-outlined text-title-lg text-gold-bright" aria-hidden="true">architecture</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-gold-bright">نصنع الظل.. ونرتقي بالجمال</span>
+            </div>
+
+            <!-- COMPONENT: typography-display -->
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-obsidian text-balance">حلول عصرية للمظلات والسواتر</h1>
+
+            <!-- COMPONENT: typography-body -->
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-md lg:text-body-lg text-on-obsidian max-w-prose text-pretty">نصمم وننفذ مظلات السيارات، السواتر المعمارية، البرجولات الفاخرة، والجلسات الخارجية بأعلى معايير الجودة الهندسية وخامات مقاومة لمناخ المملكة.</p>
+
+            <div class="flex flex-wrap items-center gap-gutter-md pt-2">
+              <!-- COMPONENT: button-primary -->
+              <a href="#quote-form" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 bg-gold-bright text-on-gold-bright border border-gold-bright rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-gold-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-bright">
+                <span data-design-text-token="label-lg">اطلب عرض سعر</span>
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+              </a>
+
+              <!-- COMPONENT: button-secondary -->
+              <a href="#contact" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 bg-obsidian/85 text-gold-bright border border-gold-bright rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-obsidian-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-bright">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">call</span>
+                <span data-design-text-token="label-lg">تواصل معنا</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Architectural Trust Bar -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-gutter-lg border-t border-gold-accent/35">
+            <div class="flex items-center gap-gutter-md">
+              <span class="font-headline text-headline-md text-gold-bright tabular-nums">+١,٢٠٠</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian">مشروع سكني وتجاري منفذ</span>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <span class="font-headline text-headline-md text-gold-bright tabular-nums">١٠ سنوات</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian">ضمان معتمد على الهيكل والخامات</span>
+            </div>
+            <div class="flex items-center gap-gutter-md">
+              <span class="font-headline text-headline-md text-gold-bright">معاينة مجانية</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian">رفع مقاسات وتصميم هندسي دقيق</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Services Section with Large Image Cards -->
+      <section id="services" class="bg-light-surface py-section-sm lg:py-section-lg">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md border-b border-light-outline-variant pb-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs max-w-2xl">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-secondary">خدماتنا الهندسية</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">تخصصنا في صياغة الظل والجمال</h2>
+            </div>
+            <p data-design-text-token="body-lg" class="font-body text-body-md lg:text-body-lg text-light-on-surface-variant max-w-md">حلول متكاملة تجمع بين الصلابة الإنشائية واللمسة المعمارية الفاخرة للفلل والقصور والمشاريع.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl items-stretch">
+            <!-- Service 1 -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col transition-transform duration-card-hover ease-card-hover hover:-translate-y-1 hover:border-gold-accent">
+              <div class="aspect-[16/10] w-full overflow-hidden bg-obsidian-elevated">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBJ9elqld4axcno1Cvtjz29Wc0xjdPA8UFCWWo-lXrR8e9JHO_gc3T-SEIFtUgf0p2TDJoniIScKtCN8NFncYZmUxLE29I6M56HVgCwDVRrmAn2rn4QpAhKrqg2eHPC6Kv84eA8uVus3hQQBtEhIpAhDcAbDl6aAKtXH-KY-X4ZK6kQqkTkqjrLX-f90SS5wxJLl1ZjRB3CqqM1UuHqF7_dvKSsAXI2dssEDbzuRX9v4ZsOmkQNn6-fgy5Sng" alt="مظلات سيارات حديثة بهيكل كابولي" class="w-full h-full object-cover" data-stitch-original-src="851e864c94328b5d===../../images/service_car_shades.jpg">
+              </div>
+              <div class="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-sm flex-1">
+                <header>
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">مظلات السيارات</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">نظام الكابولي والشد الإنشائي المقاوم للحرارة</p>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">حماية فائقة من الأشعة فوق البنفسجية بتصاميم معلقة بدون أعمدة أمامية تعيق حركة السيارات.</p>
+              </div>
+            </article>
+
+            <!-- Service 2 -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col transition-transform duration-card-hover ease-card-hover hover:-translate-y-1 hover:border-gold-accent">
+              <div class="aspect-[16/10] w-full overflow-hidden bg-obsidian-elevated">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrAlCdksfx93WZPbXA7IMOQ2mlf3aGYtEsId0Prj52F_OHrq1r2JdoU0IwXKZctdRf-SJQ0M2E25SScBuPmQDgHNbPgeQt1OMW00vJS0NIxm21Heh-XdjPGD6ScBWmfHqnA-QShYZhrUNoy28YCayQdNrM4S57LuTizUfutVAYkopp89201we9a6ZuxbEIIcTujzJLhfCiAMPhZLWDzMdYrActQEU772Z3KGjaCGJl-h3O1LM322-iXGcA" alt="برجولات حدائق حديثة بإضاءة مخفية" class="w-full h-full object-cover" data-stitch-original-src="94bad4b5c88938ce===../../images/service_pergolas.jpg">
+              </div>
+              <div class="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-sm flex-1">
+                <header>
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">البرجولات الفاخرة</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">ألمنيوم، حديد، وخشب معالج</p>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">تصاميم عصرية للحدائق والأسطح مع إمكانية دمج الإضاءة المخفية والشرائح المتحركة.</p>
+              </div>
+            </article>
+
+            <!-- Service 3 -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col transition-transform duration-card-hover ease-card-hover hover:-translate-y-1 hover:border-gold-accent">
+              <div class="aspect-[16/10] w-full overflow-hidden bg-obsidian-elevated">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBEHFnPovpWIyBjqngG-0hUFmYwArsBdgTY3oY0ciq2sXQMSejFUIMoLLROmXu5FZmhWj-opeoUlwAt2X2HqsDlqw-WhSVPQIiAvxjoOEj8vU-B4LU55FH7FHCT-ig6DIp0RMbo-9eeIkCcSoK5YkZ-asM-6OOyjXq8Hi2Hrx9kXQ7QfT4ODeM5vLlaL9TRF3_uMhsdiKSqnHP9ByedZPCvM7zknx5iTTb8GfvUTFpt8fo2QOCkQRS9" alt="سواتر قص ليزر للخصوصية" class="w-full h-full object-cover" data-stitch-original-src="443b895ea6817491===../../images/service_fences.jpg">
+              </div>
+              <div class="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-sm flex-1">
+                <header>
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">سواتر الخصوصية</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">قص ليزر وشرائح حديد</p>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">سواتر متينة تمنح منزلك الخصوصية التامة مع نقوش هندسية أنيقة تسمح بتدفق الهواء.</p>
+              </div>
+            </article>
+
+            <!-- Service 4 -->
+            <!-- COMPONENT: card-elevated -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col transition-transform duration-card-hover ease-card-hover hover:-translate-y-1 hover:border-gold-accent">
+              <div class="aspect-[16/10] w-full overflow-hidden bg-obsidian-elevated">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBeIE-PwgoKQIImAmJRkBHfkbv2qM6axlrOHAVbGqp1vB4O20hjFxV--Bm234KFDjwCmovbuqOC1sIY_d874F9-QaRgNXN2J40Wf82N0cGEDEE2HK9KEoje069Y0gIbxEFToKoclpzU5v47fdWaCjn_RimdQPhBKY9wROdTeJD8iKp2RYDzrczqNQHi6huHrTeKwY55I2cilXu1Clb3tPlRu0inqF8VAiFPecmyJxr_VcouKNaS_u80Lw" alt="جلسات خارجية ومجالس حدائق فاخرة" class="w-full h-full object-cover" data-stitch-original-src="dd443ff78dd48d83===../../images/service_seating.jpg">
+              </div>
+              <div class="p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-sm flex-1">
+                <header>
+                  <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">الجلسات الخارجية</h3>
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">مجالس حدائق وتراسات</p>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">تنفيذ متكامل للجلسات الخارجية والمجالس الزجاجية بتفاصيل تجمع بين الراحة والفخامة.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Previous Projects Gallery -->
+      <section id="projects" class="bg-light-surface-container-low py-section-sm lg:py-section-lg border-y border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-secondary">معرض الأعمال</span>
+              <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">مشاريعنا السابقة</h2>
+            </div>
+
+            <!-- Interactive Filter Tabs -->
+            <div class="flex flex-wrap items-center gap-gutter-sm" role="tablist" aria-label="تصفية المشاريع">
+              <button type="button" data-filter="all" class="filter-btn px-gutter-lg py-2.5 rounded bg-obsidian text-on-obsidian font-label text-label-md transition-colors duration-state-change">الكل</button>
+              <button type="button" data-filter="shades" class="filter-btn px-gutter-lg py-2.5 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md transition-colors duration-state-change hover:border-light-primary">مظلات سيارات</button>
+              <button type="button" data-filter="pergolas" class="filter-btn px-gutter-lg py-2.5 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md transition-colors duration-state-change hover:border-light-primary">برجولات وجلسات</button>
+              <button type="button" data-filter="commercial" class="filter-btn px-gutter-lg py-2.5 rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-md transition-colors duration-state-change hover:border-light-primary">مشاريع تجارية</button>
+            </div>
+          </div>
+
+          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-xl">
+            <!-- Project 1 -->
+            <article data-category="shades" class="project-card group bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col hover:border-gold-accent transition-colors duration-state-change">
+              <div class="aspect-[4/3] overflow-hidden bg-obsidian">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB8q5xH7gwJYeotgA73NQJnc_hkewSbppJjlOazV_scbOcIlqTgxEyfexOtF1DXsJy2rw932wxLpRAZSBgOEchZ7R9WI69dBVS5SaJemRvvmw_ZptpSwHL0SfgHFo5jpUfVv6NkwjCZUCdb7MUndqXxRDIGtWb78KafftJ9hV2VtNM7_QcldWQRgp8fT1nzpe4VixDdZv1JVZxvhadrmwrUR_YEQLA_Pn-17VefwvzP8DAKlTRoXwjmSgn2X38" alt="مظلة فيلا حي الملقا في الرياض" class="w-full h-full object-cover transition-transform duration-card-hover ease-card-hover group-hover:scale-105" data-stitch-original-src="32758a07a7d38998===../../images/project_villa_shade.jpg">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">الرياض — حي الملقا</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">مظلة فيلا كابولي حديثة</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">تنفيذ مظلة سيارات بهيكل حديدي معالج بدهان حراري أسود مطفي.</p>
+              </div>
+            </article>
+
+            <!-- Project 2 -->
+            <article data-category="pergolas" class="project-card group bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col hover:border-gold-accent transition-colors duration-state-change">
+              <div class="aspect-[4/3] overflow-hidden bg-obsidian">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBL1TXnSjHlbXu1rwrpHpOZSLGWzVzv08gMsaymF4i3QvED-R-3rzRU4NPl4r1gwQ1af4NrcWwxg7xc8It2YC0q2O55FG6_qxM3NdRtxoluJGbJbxNwbTnxQDRNsGhYNB9Jy11WmsO43cutmlp1VijJ4RBX03fKTzF-Jm5b5uRP0Y04tcrtCLveDOM-QcQY4aR5TtxHaD5bvvM5D43dITD11OcrP1o6ZLmDHfqC6VImtEKkxot7lQ-TkK0iGNUILD8" alt="برجولة وجلسة سطح في حي النرجس" class="w-full h-full object-cover transition-transform duration-card-hover ease-card-hover group-hover:scale-105" data-stitch-original-src="7bff7febb1164b95===../../images/project_garden_pergola.jpg">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">الرياض — حي النرجس</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">برجولة تراس بإضاءة مخفية</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">تصميم وتنفيذ جلسة سطح متكاملة بألمنيوم مقاوم للعوامل الجوية.</p>
+              </div>
+            </article>
+
+            <!-- Project 3 -->
+            <article data-category="commercial" class="project-card group bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col hover:border-gold-accent transition-colors duration-state-change">
+              <div class="aspect-[4/3] overflow-hidden bg-obsidian">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgwETjKCE0jJoO-uiFh4zJowYBLAdLLdzr2C5mPTFsLI50ouarQyYMI8TsFvpsRMmDndN0aHISKqP4GeMFlMxH_dNzK08mF3xr6V9M-B-o90zLIAGmewyJPJkv8uldRKE2Kb-KHFWJAqfJdBmSoqy7l7C27hD7DfwYGWpg4wBDYj8XUmx6CMKqzYJmqTfoVeGzv7IfhUfSB1sqLirbD2wbgtAccXUVyK50SXI7j-nYzw_-G89jbw9sDA4B64Smcq9jmrUY" alt="مواقف مجمع أعمال تجاري" class="w-full h-full object-cover transition-transform duration-card-hover ease-card-hover group-hover:scale-105" data-stitch-original-src="104407848e2da8c4===../../images/project_commercial_parking.jpg">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">الرياض — طريق الملك فهد</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">مظلات مواقف مجمع أعمال</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">تغطية ٤٨ موقف سيارة بنظام الشد الإنشائي عالي التحمل.</p>
+              </div>
+            </article>
+
+            <!-- Project 4 -->
+            <article data-category="shades" class="project-card group bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col hover:border-gold-accent transition-colors duration-state-change">
+              <div class="aspect-[4/3] overflow-hidden bg-obsidian">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBJ9elqld4axcno1Cvtjz29Wc0xjdPA8UFCWWo-lXrR8e9JHO_gc3T-SEIFtUgf0p2TDJoniIScKtCN8NFncYZmUxLE29I6M56HVgCwDVRrmAn2rn4QpAhKrqg2eHPC6Kv84eA8uVus3hQQBtEhIpAhDcAbDl6aAKtXH-KY-X4ZK6kQqkTkqjrLX-f90SS5wxJLl1ZjRB3CqqM1UuHqF7_dvKSsAXI2dssEDbzuRX9v4ZsOmkQNn6-fgy5Sng" alt="مظلات فناء سكني في حي حطين" class="w-full h-full object-cover transition-transform duration-card-hover ease-card-hover group-hover:scale-105" data-stitch-original-src="851e864c94328b5d===../../images/service_car_shades.jpg">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">الرياض — حي حطين</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">مظلات قصر سكني خاصة</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">نسيج معماري ألماني عازل للحرارة بنسبة ٩٨٪ مع أعمدة جانبية مخفية.</p>
+              </div>
+            </article>
+
+            <!-- Project 5 -->
+            <article data-category="commercial" class="project-card group bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col hover:border-gold-accent transition-colors duration-state-change">
+              <div class="aspect-[4/3] overflow-hidden bg-obsidian">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBEHFnPovpWIyBjqngG-0hUFmYwArsBdgTY3oY0ciq2sXQMSejFUIMoLLROmXu5FZmhWj-opeoUlwAt2X2HqsDlqw-WhSVPQIiAvxjoOEj8vU-B4LU55FH7FHCT-ig6DIp0RMbo-9eeIkCcSoK5YkZ-asM-6OOyjXq8Hi2Hrx9kXQ7QfT4ODeM5vLlaL9TRF3_uMhsdiKSqnHP9ByedZPCvM7zknx5iTTb8GfvUTFpt8fo2QOCkQRS9" alt="سواتر ليزر معمارية في جدة" class="w-full h-full object-cover transition-transform duration-card-hover ease-card-hover group-hover:scale-105" data-stitch-original-src="443b895ea6817491===../../images/service_fences.jpg">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">جدة — حي الشاطئ</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">سواتر ليزر للواجهات</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">ألواح حديد مقصوصة بالليزر سماكة ٣ ملم مقاومة للرطوبة والصدأ.</p>
+              </div>
+            </article>
+
+            <!-- Project 6 -->
+            <article data-category="pergolas" class="project-card group bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden flex flex-col hover:border-gold-accent transition-colors duration-state-change">
+              <div class="aspect-[4/3] overflow-hidden bg-obsidian">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBeIE-PwgoKQIImAmJRkBHfkbv2qM6axlrOHAVbGqp1vB4O20hjFxV--Bm234KFDjwCmovbuqOC1sIY_d874F9-QaRgNXN2J40Wf82N0cGEDEE2HK9KEoje069Y0gIbxEFToKoclpzU5v47fdWaCjn_RimdQPhBKY9wROdTeJD8iKp2RYDzrczqNQHi6huHrTeKwY55I2cilXu1Clb3tPlRu0inqF8VAiFPecmyJxr_VcouKNaS_u80Lw" alt="مجلس خارجي متكامل في الخبر" class="w-full h-full object-cover transition-transform duration-card-hover ease-card-hover group-hover:scale-105" data-stitch-original-src="dd443ff78dd48d83===../../images/service_seating.jpg">
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">الخبر — حي الحزام الذهبي</span>
+                <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">جلسة حديقة ومجلس خارجي</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-balance">برجولة حديد وخشب معالج مع تجهيز كامل للإضاءة والمجالس.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Why Choose Us Section -->
+      <section id="why-us" class="bg-obsidian text-on-obsidian py-section-sm lg:py-section-lg">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs max-w-2xl">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-gold-bright">معايير التميز</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-on-obsidian">لماذا يختارنا أصحاب الذوق الرفيع؟</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+            <div class="bg-obsidian-elevated border border-gold-accent/30 rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded bg-obsidian border border-gold-accent/40 flex items-center justify-center text-gold-bright">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified_user</span>
+              </div>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-obsidian">خامات أوروبية معتمدة</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated">نستخدم أنسجة معمارية ألمانية وكورية وأخشاباً معالجة تتحمل حرارة الصيف العالية.</p>
+            </div>
+
+            <div class="bg-obsidian-elevated border border-gold-accent/30 rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded bg-obsidian border border-gold-accent/40 flex items-center justify-center text-gold-bright">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">architecture</span>
+              </div>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-obsidian">تصميم هندسي مخصص</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated">دراسة معمارية لواجهة المبنى وتقديم مقترحات ثلاثية الأبعاد قبل بدء التنفيذ.</p>
+            </div>
+
+            <div class="bg-obsidian-elevated border border-gold-accent/30 rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded bg-obsidian border border-gold-accent/40 flex items-center justify-center text-gold-bright">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">schedule</span>
+              </div>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-obsidian">دقة في المواعيد</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated">فرق تركيب هندسية متخصصة تلتزم بجدول زمني محدد وإنجاز سريع ونظيف.</p>
+            </div>
+
+            <div class="bg-obsidian-elevated border border-gold-accent/30 rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="w-12 h-12 rounded bg-obsidian border border-gold-accent/40 flex items-center justify-center text-gold-bright">
+                <span class="material-symbols-outlined text-headline-md" aria-hidden="true">workspace_premium</span>
+              </div>
+              <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-obsidian">ضمان ١٠ سنوات</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated">شهادة ضمان رسمية ومعتمدة ضد عيوب التصنيع والتركيب وتغير الألوان.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. Customer Testimonials -->
+      <section id="testimonials" class="bg-light-surface py-section-sm lg:py-section-lg">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-xs max-w-2xl">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">ثقة عملائنا</span>
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">ماذا قال عملاؤنا عن مدار الظل</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+            <!-- Testimonial 1 -->
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center gap-1 text-light-secondary" aria-label="تقييم ٥ من ٥">
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">&#34;عمل احترافي من لحظة المعاينة وحتى التسليم النهائي. مظلة السيارات أعطت واجهة الفيلا مظهراً فخماً ومتناسقاً للغاية.&#34;</p>
+              </div>
+              <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+                <div>
+                  <div data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">م. فهد القحطاني</div>
+                  <div data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">حي الملقا — الرياض</div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-1 rounded-sm bg-light-secondary-container text-light-on-secondary-container">مظلات سيارات</span>
+              </footer>
+            </article>
+
+            <!-- Testimonial 2 -->
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center gap-1 text-light-secondary" aria-label="تقييم ٥ من ٥">
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">&#34;نفذوا لنا برجولة الحديقة والجلسة الخارجية بدقة متناهية في اللحام والدهان. التزامهم بالوقت كان مثار إعجاب الجميع.&#34;</p>
+              </div>
+              <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+                <div>
+                  <div data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">أ. نورة السديري</div>
+                  <div data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">حي النرجس — الرياض</div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-1 rounded-sm bg-light-secondary-container text-light-on-secondary-container">برجولات</span>
+              </footer>
+            </article>
+
+            <!-- Testimonial 3 -->
+            <article class="h-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center gap-1 text-light-secondary" aria-label="تقييم ٥ من ٥">
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">&#34;تعاقدنا مع مدار الظل لتغطية مواقف مشروعنا التجاري، وكانت الجودة الهندسية وشهادة الضمان على مستوى توقعاتنا.&#34;</p>
+              </div>
+              <footer class="pt-gutter-md border-t border-light-outline-variant flex items-center justify-between">
+                <div>
+                  <div data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">شركة آفاق العمران</div>
+                  <div data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">القطاع التجاري — الرياض</div>
+                </div>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm px-2.5 py-1 rounded-sm bg-light-secondary-container text-light-on-secondary-container">مشاريع تجارية</span>
+              </footer>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. Contact Section with WhatsApp Button & Quote Form -->
+      <section id="contact" class="bg-light-surface-container-low py-section-sm lg:py-section-lg border-t border-light-outline-variant">
+        <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+            <!-- Contact Info & WhatsApp -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-sm">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-secondary">ابدأ مشروعك اليوم</span>
+                <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface">تواصل معنا لمعاينة مجانية</h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">فريقنا الهندسي جاهز لزيارة موقعك، أخذ المقاسات الدقيقة، وتقديم عرض سعر مفصل يناسب احتياجك.</p>
+              </div>
+
+              <!-- Direct WhatsApp CTA -->
+              <div>
+                <!-- COMPONENT: button-with-icon -->
+                <a href="https://wa.me/966550001234" target="_blank" rel="noopener noreferrer" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-4 bg-whatsapp text-on-whatsapp rounded font-label text-label-lg transition-opacity duration-state-change ease-state-change hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">chat</span>
+                  <span data-design-text-token="label-lg">تواصل مباشر عبر واتساب</span>
+                </a>
+              </div>
+
+              <div class="flex flex-col gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+                <div class="flex items-center gap-gutter-md">
+                  <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">call</span>
+                  <div>
+                    <div data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">الهاتف الموحد</div>
+                    <div class="font-headline text-title-lg text-light-on-surface tabular-nums" dir="ltr">٠٥٥٠٠٠١٢٣٤</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                  <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">location_on</span>
+                  <div>
+                    <div data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">المقر الرئيسي</div>
+                    <div data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">الرياض — حي الياسمين، طريق أنس بن مالك</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-gutter-md">
+                  <span class="material-symbols-outlined text-title-lg text-light-secondary" aria-hidden="true">schedule</span>
+                  <div>
+                    <div data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">ساعات العمل</div>
+                    <div data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">السبت – الخميس: ٨:٠٠ صباحاً – ٩:٠٠ مساءً</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quote Request Form -->
+            <div id="quote-form" class="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl">
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface mb-gutter-lg">نموذج طلب عرض سعر</h3>
+              <form id="contact-form" class="flex flex-col gap-gutter-md">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+                  <!-- COMPONENT: input-field-text -->
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">الاسم الكامل</span>
+                    <input type="text" required placeholder="مثال: خالد العتيبي" class="w-full rounded border border-light-outline bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+                  </label>
+
+                  <!-- COMPONENT: input-field-icon -->
+                  <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs">
+                    <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">رقم الجوال</span>
+                    <div class="relative flex items-center">
+                      <span aria-hidden="true" class="material-symbols-outlined absolute right-3 text-light-on-surface-variant text-title-lg">call</span>
+                      <input type="tel" required placeholder="٠٥٥ ١٢٣ ٤٥٦٧" inputmode="numeric" class="w-full rounded border border-light-outline bg-light-surface-container-lowest pr-10 pl-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+                    </div>
+                  </label>
+                </div>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">نوع الخدمة المطلوبة</span>
+                  <select class="w-full rounded border border-light-outline bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface focus:border-light-secondary focus:ring-1 focus:ring-light-secondary">
+                    <option value="car-shades">مظلات سيارات</option>
+                    <option value="pergolas">برجولات حدائق وأسطح</option>
+                    <option value="fences">سواتر خصوصية</option>
+                    <option value="seating">جلسات خارجية ومجالس</option>
+                  </select>
+                </label>
+
+                <label class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">تفاصيل المشروع (المساحة التقريبية والمدينة)</span>
+                  <textarea rows="3" placeholder="اكتب نبذة مختصرة عن المساحة أو نوع التصميم المفضل..." class="w-full rounded border border-light-outline bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:border-light-secondary focus:ring-1 focus:ring-light-secondary"></textarea>
+                </label>
+
+                <div class="pt-2 flex flex-wrap items-center justify-between gap-gutter-md">
+                  <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-4 bg-gold-bright text-on-gold-bright rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-gold-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary">
+                    <span data-design-text-token="label-lg">إرسال طلب عرض السعر</span>
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+                  </button>
+                  <span id="form-success" class="hidden font-body text-body-md text-light-secondary">تم استلام طلبك بنجاح، سيتواصل معك مهندسنا قريباً.</span>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 10. Professional Footer -->
+    <footer class="bg-obsidian text-on-obsidian border-t border-gold-accent/30">
+      <div class="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-xl pb-gutter-xl border-b border-obsidian-muted/20">
+          <!-- Brand Column -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex items-center gap-gutter-sm">
+              <div class="w-9 h-9 rounded bg-obsidian-elevated border border-gold-accent flex items-center justify-center shrink-0" aria-hidden="true">
+                <svg viewBox="0 0 32 32" class="w-5 h-5 text-gold-bright" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M4 22L16 8L28 22" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path d="M8 22H24" stroke-linecap="round"></path>
+                  <path d="M16 8V26" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <span data-design-text-token="title-lg" class="font-headline text-title-lg text-on-obsidian">مدار الظل</span>
+            </div>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-gold-bright">نصنع الظل.. ونرتقي بالجمال</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-obsidian-elevated">مؤسسة هندسية متخصصة في تصميم وتنفيذ المظلات والسواتر والبرجولات بأعلى معايير الجودة في المملكة.</p>
+          </div>
+
+          <!-- Quick Links -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-obsidian mb-1">روابط سريعة</h3>
+            <a href="#hero" data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright">الرئيسية</a>
+            <a href="#services" data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright">خدماتنا</a>
+            <a href="#projects" data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright">معرض المشاريع</a>
+            <a href="#why-us" data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright">لماذا مدار الظل</a>
+          </div>
+
+          <!-- Services Links -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-obsidian mb-1">خدماتنا</h3>
+            <a href="#services" data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright">مظلات سيارات كابولي</a>
+            <a href="#services" data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright">سواتر قص ليزر</a>
+            <a href="#services" data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright">برجولات حدائق</a>
+            <a href="#services" data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright">جلسات خارجية</a>
+          </div>
+
+          <!-- Contact Summary -->
+          <div class="flex flex-col gap-gutter-sm">
+            <h3 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-obsidian mb-1">معلومات التواصل</h3>
+            <div class="font-headline text-title-lg text-gold-bright tabular-nums" dir="ltr">٠٥٥٠٠٠١٢٣٤</div>
+            <div data-design-text-token="body-md" class="font-body text-body-md text-on-obsidian-elevated">الرياض — المملكة العربية السعودية</div>
+            <div data-design-text-token="body-sm" class="font-body text-body-sm text-obsidian-muted">تغطية شاملة لجميع مناطق المملكة</div>
+          </div>
+        </div>
+
+        <div class="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-obsidian-muted">© ٢٠٢٦ مدار الظل للمظلات والسواتر. جميع الحقوق محفوظة.</p>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-obsidian-muted">سجل تجاري معتمد — ضمان ١٠ سنوات</p>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // Mobile menu toggle
+    (function () {
+      var btn = document.getElementById('mobile-menu-btn');
+      var menu = document.getElementById('mobile-menu');
+      if (btn && menu) {
+        btn.addEventListener('click', function () {
+          var isHidden = menu.classList.contains('hidden');
+          menu.classList.toggle('hidden');
+          btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+        });
+      }
+
+      // Project category filter
+      var filterBtns = document.querySelectorAll('.filter-btn');
+      var cards = document.querySelectorAll('.project-card');
+      filterBtns.forEach(function (button) {
+        button.addEventListener('click', function () {
+          var filter = button.getAttribute('data-filter');
+          filterBtns.forEach(function (b) {
+            b.classList.remove('bg-obsidian', 'text-on-obsidian');
+            b.classList.add('bg-light-surface-container-lowest', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+          });
+          button.classList.add('bg-obsidian', 'text-on-obsidian');
+          button.classList.remove('bg-light-surface-container-lowest', 'text-light-on-surface', 'border', 'border-light-outline-variant');
+
+          cards.forEach(function (card) {
+            var cat = card.getAttribute('data-category');
+            if (filter === 'all' || cat === filter) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      // Quote form inline confirmation
+      var form = document.getElementById('contact-form');
+      var successMsg = document.getElementById('form-success');
+      if (form && successMsg) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          successMsg.classList.remove('hidden');
+          form.reset();
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
