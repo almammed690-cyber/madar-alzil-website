@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="وارف للمظلات والسواتر">
+  <defs>
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#191C21" />
+      <stop offset="100%" stop-color="#0C0E11" />
+    </linearGradient>
+    <linearGradient id="gold-main" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F4DD9D" />
+      <stop offset="52%" stop-color="#C6A25A" />
+      <stop offset="100%" stop-color="#8B641E" />
+    </linearGradient>
+    <linearGradient id="gold-soft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9A7228" />
+      <stop offset="50%" stop-color="#F2D995" />
+      <stop offset="100%" stop-color="#9A7228" />
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="22" fill="url(#bg-grad)" stroke="url(#gold-main)" stroke-width="4" />
+  <!-- Sweeping architectural tensile canopy -->
+  <path d="M16 64 C34 49 46 38 56 26 L56 59 C43 53 29 56 16 64 Z" fill="url(#gold-main)" />
+  <path d="M18 63 C31 55 43 52 55 58 L55 45 C42 46 30 53 18 63 Z" fill="#101215" opacity="0.82" />
+  <path d="M60 26 C77 39 98 48 114 66 C100 54 80 47 60 44 Z" fill="url(#gold-main)" />
+  <path d="M60 33 C76 44 95 53 111 71 C97 58 78 51 60 51 Z" fill="#101215" opacity="0.72" />
+  <path d="M60 44 C76 49 91 56 104 68 C89 59 74 56 60 59 Z" fill="url(#gold-main)" opacity="0.92" />
+  <!-- Central structural mast -->
+  <rect x="54.5" y="22" width="6" height="44" rx="2" fill="#0B0D10" stroke="url(#gold-main)" stroke-width="1.6" />
+  <!-- Sweeping golden horizon arch -->
+  <path d="M22 86 C48 63 86 64 110 92 C86 72 50 71 22 86 Z" fill="url(#gold-soft)" />
+  <!-- Architectural base bars -->
+  <rect x="34" y="99" width="60" height="4.5" rx="2.25" fill="url(#gold-soft)" />
+</svg>

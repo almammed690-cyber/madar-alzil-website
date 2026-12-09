@@ -1,125 +1,137 @@
-import { CONTACT_INFO, type ServiceId } from '../data/siteData';
+import { ArrowUp, Phone } from 'lucide-react';
+import {
+  BRAND_INFO,
+  CONTACT_INFO,
+  NAV_ITEMS,
+  SERVICES,
+  type ServiceId,
+} from '../data/siteData';
+import { buildServiceRoutePath } from '../utils/quoteUtils';
+import { BrandLogo, WhatsAppIcon } from './Icons';
 
 interface FooterProps {
   onSelectServiceId: (serviceId: ServiceId) => void;
+  onNavigateSection: (sectionId: string) => void;
 }
 
-export function Footer({ onSelectServiceId }: FooterProps) {
+export function Footer({ onSelectServiceId, onNavigateSection }: FooterProps) {
   const handleServiceLink = (e: React.MouseEvent<HTMLAnchorElement>, serviceId: ServiceId) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
     e.preventDefault();
     onSelectServiceId(serviceId);
   };
 
+  const handleSectionLink = (e: React.MouseEvent<HTMLAnchorElement>, sectionId: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onNavigateSection(sectionId);
+  };
+
   return (
-    <footer className="bg-obsidian text-on-obsidian border-t border-gold-accent/30">
-      <div className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin py-section-sm">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-xl pb-gutter-xl border-b border-obsidian-muted/20">
-          <div className="flex flex-col gap-gutter-md">
-            <div className="flex items-center gap-gutter-sm">
-              <div
-                className="w-9 h-9 rounded bg-obsidian-elevated border border-gold-accent flex items-center justify-center shrink-0"
-                aria-hidden="true"
-              >
-                <svg
-                  viewBox="0 0 32 32"
-                  className="w-5 h-5 text-gold-bright"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M4 22L16 8L28 22" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M8 22H24" strokeLinecap="round" />
-                  <path d="M16 8V26" strokeLinecap="round" />
-                </svg>
-              </div>
-              <span className="font-headline text-title-lg text-on-obsidian">مدار الظل</span>
-            </div>
-            <p className="font-body text-body-md text-gold-bright">نصنع الظل.. ونرتقي بالجمال</p>
-            <p className="font-body text-body-sm text-on-obsidian-elevated">
-              مؤسسة هندسية متخصصة في تصميم وتنفيذ المظلات والسواتر والبرجولات بأعلى معايير الجودة.
+    <footer className="relative bg-obsidian text-on-obsidian border-t border-gold-accent/25">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-gold-bright/65 to-transparent"
+      />
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10 pt-14 pb-24 sm:pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-on-obsidian/10">
+          <div className="flex flex-col gap-4">
+            <a
+              href="/"
+              onClick={(e) => handleSectionLink(e, 'hero')}
+              aria-label={BRAND_INFO.fullName}
+              className="inline-flex self-start"
+            >
+              <BrandLogo size="footer" />
+            </a>
+            <p className="font-body text-body-sm text-obsidian-muted leading-relaxed">
+              تصميم وتنفيذ مظلات سيارات الرياض، ومظلات المنازل الخارجية، وسواتر الأسوار،
+              والبرجولات والجلسات الخارجية، وأعمال الساندوتش بانل بتشطيب متقن ومقاسات
+              مناسبة لكل موقع.
             </p>
           </div>
 
-          <div className="flex flex-col gap-gutter-sm">
-            <h3 className="font-headline text-title-lg text-on-obsidian mb-1">روابط سريعة</h3>
+          <div className="flex flex-col gap-3">
+            <h3 className="font-headline text-label-lg text-on-obsidian mb-1">أقسام الموقع</h3>
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={(e) => handleSectionLink(e, item.id)}
+                className="font-body text-body-sm text-on-obsidian-elevated/85 hover:text-gold-bright transition-colors self-start"
+              >
+                {item.label}
+              </a>
+            ))}
             <a
-              href="#hero"
-              className="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright transition-colors"
+              href="/#guide"
+              onClick={(e) => handleSectionLink(e, 'guide')}
+              className="font-body text-body-sm text-on-obsidian-elevated/85 hover:text-gold-bright transition-colors self-start"
             >
-              الرئيسية
-            </a>
-            <a
-              href="#services"
-              className="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright transition-colors"
-            >
-              خدماتنا
-            </a>
-            <a
-              href="#projects"
-              className="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright transition-colors"
-            >
-              معرض المشاريع
-            </a>
-            <a
-              href="#why-us"
-              className="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright transition-colors"
-            >
-              لماذا مدار الظل
+              معلومات قبل البدء
             </a>
           </div>
 
-          <div className="flex flex-col gap-gutter-sm">
-            <h3 className="font-headline text-title-lg text-on-obsidian mb-1">خدماتنا</h3>
-            <a
-              href="#services"
-              onClick={(e) => handleServiceLink(e, 'car-shades')}
-              className="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright transition-colors"
-            >
-              مظلات سيارات كابولي
-            </a>
-            <a
-              href="#services"
-              onClick={(e) => handleServiceLink(e, 'fences')}
-              className="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright transition-colors"
-            >
-              سواتر قص ليزر
-            </a>
-            <a
-              href="#services"
-              onClick={(e) => handleServiceLink(e, 'pergolas')}
-              className="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright transition-colors"
-            >
-              برجولات حدائق
-            </a>
-            <a
-              href="#services"
-              onClick={(e) => handleServiceLink(e, 'seating')}
-              className="font-body text-body-md text-on-obsidian-elevated hover:text-gold-bright transition-colors"
-            >
-              جلسات خارجية
-            </a>
+          <div className="flex flex-col gap-3">
+            <h3 className="font-headline text-label-lg text-on-obsidian mb-1">أقسام الخدمات</h3>
+            {SERVICES.map((service) => (
+              <a
+                key={service.id}
+                href={buildServiceRoutePath(service.id)}
+                onClick={(e) => handleServiceLink(e, service.id)}
+                className="font-body text-body-sm text-on-obsidian-elevated/85 hover:text-gold-bright transition-colors self-start"
+              >
+                {service.title}
+              </a>
+            ))}
           </div>
 
-          <div className="flex flex-col gap-gutter-sm">
-            <h3 className="font-headline text-title-lg text-on-obsidian mb-1">معلومات التواصل</h3>
+          <div className="flex flex-col gap-3.5">
+            <h3 className="font-headline text-label-lg text-on-obsidian mb-1">التواصل المباشر</h3>
             <a
               href={CONTACT_INFO.phoneHref}
               aria-label={`الاتصال بالرقم ${CONTACT_INFO.phoneDisplay}`}
-              className="font-headline text-title-lg text-gold-bright hover:text-gold-accent transition-colors tabular-nums self-start"
-              dir="ltr"
+              className="inline-flex items-center gap-2.5 font-mono text-title-lg text-gold-bright hover:text-gold-accent transition-colors tabular-nums self-start"
             >
-              {CONTACT_INFO.phoneDisplay}
+              <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span dir="ltr">{CONTACT_INFO.phoneDisplay}</span>
+            </a>
+            <a
+              href={CONTACT_INFO.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-whatsapp text-on-whatsapp font-label text-label-md hover:bg-whatsapp-hover active:scale-[0.98] transition-all self-start"
+            >
+              <WhatsAppIcon className="w-4 h-4 shrink-0" />
+              <span>مراسلة عبر واتساب</span>
             </a>
           </div>
         </div>
 
-        <div className="pt-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="font-body text-body-sm text-obsidian-muted">
-            © ٢٠٢٦ مدار الظل للمظلات والسواتر. جميع الحقوق محفوظة.
+            © ٢٠٢٦ {BRAND_INFO.fullName}. جميع الحقوق محفوظة.
           </p>
-          <p className="font-body text-body-sm text-obsidian-muted">
-            تصميم وتنفيذ المظلات والسواتر والبرجولات
-          </p>
+          <div className="flex flex-wrap items-center justify-center gap-5">
+            <p className="font-body text-body-sm text-obsidian-muted">
+              مظلات الرياض · سواتر منازل · برجولات وجلسات خارجية · أعمال متنوعة
+            </p>
+            <a
+              href="/"
+              onClick={(e) => handleSectionLink(e, 'hero')}
+              className="group inline-flex items-center gap-1.5 font-label text-label-sm text-gold-bright hover:text-gold-accent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-bright rounded-sm"
+            >
+              <span>العودة للأعلى</span>
+              <ArrowUp
+                className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
         </div>
       </div>
     </footer>

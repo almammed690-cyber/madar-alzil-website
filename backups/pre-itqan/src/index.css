@@ -1,0 +1,146 @@
+@import "tailwindcss";
+
+@theme {
+  /* Architectural Luxury Palette — Satin Champagne Gold, Burnished Bronze, Deep Obsidian, Warm Travertine Stone */
+  --color-gold-accent: #C8A45D;
+  --color-gold-bright: #DDBB74;
+  --color-on-gold-bright: #111214;
+  --color-gold-deep: #805F1E;
+  --color-on-gold-deep: #FFFFFF;
+
+  --color-obsidian: #0E1012;
+  --color-on-obsidian: #F7F5F0;
+  --color-obsidian-elevated: #17191C;
+  --color-on-obsidian-elevated: #DEDAD2;
+  --color-obsidian-muted: #9D9990;
+
+  --color-whatsapp: #127858;
+  --color-whatsapp-hover: #0E6247;
+  --color-on-whatsapp: #FFFFFF;
+
+  --color-light-primary: #111214;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-container: #1A1C1F;
+  --color-light-on-primary-container: #EAE7E1;
+  --color-light-secondary: #805F1E;
+  --color-light-on-secondary: #FFFFFF;
+  --color-light-secondary-container: #F5EFE2;
+  --color-light-on-secondary-container: #3D2C0B;
+  --color-light-background: #FAF9F6;
+  --color-light-on-background: #141517;
+  --color-light-surface: #FAF9F6;
+  --color-light-surface-container-lowest: #FFFFFF;
+  --color-light-surface-container-low: #F2EFE9;
+  --color-light-surface-container: #EAE6DE;
+  --color-light-surface-container-high: #E0DBD1;
+  --color-light-on-surface: #141517;
+  --color-light-on-surface-variant: #4E5054;
+  --color-light-outline: #8D8980;
+  --color-light-outline-variant: #DDD8CE;
+  --color-light-error: #B3261E;
+  --color-light-on-error: #FFFFFF;
+
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --spacing-gutter-xs: 6px;
+  --spacing-gutter-sm: 12px;
+  --spacing-gutter-md: 20px;
+  --spacing-gutter-lg: 28px;
+  --spacing-gutter-xl: 40px;
+  --spacing-section-sm: 64px;
+  --spacing-section-lg: 104px;
+  --spacing-page-margin: 32px;
+
+  --font-display: "Cairo", sans-serif;
+  --font-headline: "Cairo", sans-serif;
+  --font-title: "Cairo", sans-serif;
+  --font-body: "IBM Plex Sans Arabic", sans-serif;
+  --font-label: "Cairo", sans-serif;
+  --font-mono: "Spline Sans Mono", monospace;
+
+  --text-display-lg: 54px;
+  --text-display-lg--line-height: 68px;
+  --text-display-lg--font-weight: 800;
+
+  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile--line-height: 44px;
+  --text-display-lg-mobile--font-weight: 800;
+
+  --text-display-md: 42px;
+  --text-display-md--line-height: 54px;
+  --text-display-md--font-weight: 700;
+
+  --text-headline-lg: 36px;
+  --text-headline-lg--line-height: 48px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-lg-mobile: 26px;
+  --text-headline-lg-mobile--line-height: 36px;
+  --text-headline-lg-mobile--font-weight: 700;
+
+  --text-headline-md: 24px;
+  --text-headline-md--line-height: 34px;
+  --text-headline-md--font-weight: 700;
+
+  --text-headline-sm: 20px;
+  --text-headline-sm--line-height: 30px;
+  --text-headline-sm--font-weight: 700;
+
+  --text-title-lg: 18px;
+  --text-title-lg--line-height: 28px;
+  --text-title-lg--font-weight: 600;
+
+  --text-body-lg: 17px;
+  --text-body-lg--line-height: 30px;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 15.5px;
+  --text-body-md--line-height: 27px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 23px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 15px;
+  --text-label-lg--line-height: 22px;
+  --text-label-lg--font-weight: 700;
+
+  --text-label-md: 13.5px;
+  --text-label-md--line-height: 20px;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 12px;
+  --text-label-sm--line-height: 18px;
+  --text-label-sm--font-weight: 600;
+
+  --ease-state-change: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-card-hover: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-state-change: 180ms;
+  --duration-card-hover: 420ms;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

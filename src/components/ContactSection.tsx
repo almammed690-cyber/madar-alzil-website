@@ -1,46 +1,22 @@
 import { useEffect, useState, type FormEvent, type RefObject } from 'react';
-import { CONTACT_INFO, type ServiceId } from '../data/siteData';
-
-const SERVICE_OPTIONS: { value: ServiceId; label: string }[] = [
-  { value: 'car-shades', label: 'مظلات سيارات' },
-  { value: 'pergolas', label: 'برجولات حدائق وأسطح' },
-  { value: 'fences', label: 'سواتر خصوصية' },
-  { value: 'seating', label: 'جلسات خارجية ومجالس' },
-];
-
-function normalizeDigits(input: string): string {
-  const arabicIndic = '٠١٢٣٤٥٦٧٨٩';
-  const extendedArabic = '۰۱۲۳۴۵۶۷۸۹';
-  return input
-    .split('')
-    .map((ch) => {
-      const idx1 = arabicIndic.indexOf(ch);
-      if (idx1 !== -1) return String(idx1);
-      const idx2 = extendedArabic.indexOf(ch);
-      if (idx2 !== -1) return String(idx2);
-      return ch;
-    })
-    .join('');
-}
-
-function isValidPhone(raw: string): boolean {
-  const normalized = normalizeDigits(raw).replace(/[\s\-()]/g, '');
-  return /^\+?\d{7,15}$/.test(normalized);
-}
+import { AnimatePresence, motion } from 'motion/react';
+import { ArrowLeft, Check, CheckCircle2, Copy, Phone } from 'lucide-react';
+import { CONTACT_INFO, DEVELOPER_CREDIT, SERVICES, type ServiceId } from '../data/siteData';
+import {
+  buildQuoteSummaryText,
+  buildWhatsAppUrl,
+  sanitizePhone,
+  validateQuoteForm,
+  type QuoteFormErrors,
+  type SubmittedQuote,
+} from '../utils/quoteUtils';
+import { WhatsAppIcon } from './Icons';
 
 interface ContactSectionProps {
   selectedService: ServiceId;
   onServiceChange: (service: ServiceId) => void;
   prefill: { text: string; key: number };
   nameInputRef: RefObject<HTMLInputElement | null>;
-}
-
-interface SubmittedQuote {
-  refCode: string;
-  fullName: string;
-  phone: string;
-  serviceLabel: string;
-  details: string;
 }
 
 export function ContactSection({
@@ -52,7 +28,7 @@ export function ContactSection({
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [details, setDetails] = useState('');
-  const [errors, setErrors] = useState<{ fullName?: string; phone?: string }>({});
+  const [errors, setErrors] = useState<QuoteFormErrors>({});
   const [submittedQuote, setSubmittedQuote] = useState<SubmittedQuote | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -67,17 +43,7 @@ export function ContactSection({
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const nextErrors: { fullName?: string; phone?: string } = {};
-    const trimmedName = fullName.trim();
-    const trimmedPhone = phone.trim();
-
-    if (trimmedName.length < 3) {
-      nextErrors.fullName = 'يرجى إدخال الاسم الكامل (٣ أحرف على الأقل).';
-    }
-    if (!isValidPhone(trimmedPhone)) {
-      nextErrors.phone = 'يرجى إدخال رقم هاتف صحيح.';
-    }
-
+    const nextErrors = validateQuoteForm({ fullName, phone });
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
@@ -86,32 +52,21 @@ export function ContactSection({
     setErrors({});
     setCopied(false);
     const serviceLabel =
-      SERVICE_OPTIONS.find((opt) => opt.value === selectedService)?.label ?? 'مظلات سيارات';
-    const refCode = `MZ-${Math.floor(100000 + Math.random() * 900000)}`;
+      SERVICES.find((service) => service.id === selectedService)?.title ?? 'مظلات السيارات';
+    const refCode = `WRF-${Math.floor(100000 + Math.random() * 900000)}`;
 
     setSubmittedQuote({
       refCode,
-      fullName: trimmedName,
-      phone: normalizeDigits(trimmedPhone).replace(/[\s\-()]/g, ''),
+      fullName: fullName.trim(),
+      phone: sanitizePhone(phone.trim()),
       serviceLabel,
       details: details.trim(),
     });
   };
 
-  const buildQuoteText = (quote: SubmittedQuote) =>
-    [
-      `طلب عرض سعر (${quote.refCode})`,
-      `الاسم: ${quote.fullName}`,
-      `الهاتف: ${quote.phone}`,
-      `الخدمة: ${quote.serviceLabel}`,
-      quote.details ? `التفاصيل: ${quote.details}` : '',
-    ]
-      .filter(Boolean)
-      .join('\n');
-
   const handleCopySummary = async (quote: SubmittedQuote) => {
     try {
-      await navigator.clipboard.writeText(buildQuoteText(quote));
+      await navigator.clipboard.writeText(buildQuoteSummaryText(quote));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2500);
     } catch {
@@ -130,92 +85,130 @@ export function ContactSection({
   return (
     <section
       id="contact"
-      className="bg-light-surface-container-low py-section-sm lg:py-section-lg border-t border-light-outline-variant scroll-mt-20"
+      className="section-gold-wash-light py-section-sm lg:py-section-lg border-t border-gold-accent/25 scroll-mt-20"
     >
-      <div className="max-w-7xl mx-auto px-gutter-md lg:px-page-margin">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
-          <div className="lg:col-span-5 flex flex-col gap-gutter-lg">
-            <div className="flex flex-col gap-gutter-sm">
-              <span className="font-label text-label-md text-light-secondary">ابدأ مشروعك اليوم</span>
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={{ duration: 0.58, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 flex flex-col gap-7"
+          >
+            <div className="flex flex-col gap-3">
+              <span className="inline-flex items-center gap-2.5 font-label text-label-md text-light-secondary">
+                <span
+                  aria-hidden="true"
+                  className="w-6 h-[1.5px] bg-gradient-to-l from-gold-accent to-gold-accent/20"
+                />
+                <span>تواصل معنا</span>
+              </span>
               <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
-                تواصل معنا لمعاينة مجانية
+                تواصل مباشر وطلب عرض سعر
               </h2>
-              <p className="font-body text-body-md text-light-on-surface-variant">
-                فريقنا الهندسي جاهز لزيارة موقعك، أخذ المقاسات الدقيقة، وتقديم عرض سعر مفصل يناسب
-                احتياجك.
+              <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
+                يمكنك الاتصال مباشرة أو مراسلة شركة وارف للمظلات والسواتر عبر واتساب أو
+                تعبئة نموذج الطلب لتجهيز تفاصيل عملك ومشاركتها بسهولة.
               </p>
             </div>
 
-            <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3.5">
               <a
                 href={CONTACT_INFO.phoneHref}
-                aria-label={`اتصال مباشر على الرقم ${CONTACT_INFO.phoneDisplay}`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-4 bg-obsidian text-on-obsidian border border-gold-accent/60 rounded font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-obsidian-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary"
+                aria-label={`اتصال هاتفي مباشر على الرقم ${CONTACT_INFO.phoneDisplay}`}
+                className="flex flex-col justify-between gap-2 px-5 py-4 bg-obsidian text-on-obsidian border-2 border-gold-accent rounded-lg shadow-[inset_0_1px_0_rgba(242,214,148,0.35),0_16px_32px_-8px_rgba(14,16,18,0.58),0_6px_14px_-4px_rgba(14,16,18,0.40)] transition-all duration-200 hover:-translate-y-1.5 hover:bg-obsidian-elevated hover:border-gold-bright hover:shadow-[0_24px_44px_-10px_rgba(14,16,18,0.68),0_12px_26px_-10px_rgba(198,162,90,0.42)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary"
               >
-                <span className="material-symbols-outlined text-title-lg text-gold-bright" aria-hidden="true">
-                  call
+                <span className="inline-flex items-center gap-2 font-label text-label-md text-on-obsidian-elevated">
+                  <Phone className="w-4 h-4 text-gold-bright shrink-0" aria-hidden="true" />
+                  <span>اتصال مباشر</span>
                 </span>
-                <span>اتصال مباشر:</span>
-                <span dir="ltr" className="tabular-nums text-gold-bright">
+                <span
+                  dir="ltr"
+                  className="font-mono text-[17px] sm:text-[18px] tracking-tight text-gold-bright tabular-nums self-end whitespace-nowrap"
+                >
+                  {CONTACT_INFO.phoneDisplay}
+                </span>
+              </a>
+
+              <a
+                href={CONTACT_INFO.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`التواصل عبر واتساب على الرقم ${CONTACT_INFO.phoneDisplay}`}
+                className="flex flex-col justify-between gap-2 px-5 py-4 bg-whatsapp text-on-whatsapp border-2 border-[#0D5D44] rounded-lg shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_16px_32px_-8px_rgba(14,78,57,0.56),0_6px_14px_-4px_rgba(14,16,18,0.30)] transition-all duration-200 hover:-translate-y-1.5 hover:bg-whatsapp-hover hover:shadow-[0_24px_44px_-10px_rgba(14,78,57,0.66)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
+              >
+                <span className="inline-flex items-center gap-2 font-label text-label-md">
+                  <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                  <span>مراسلة واتساب</span>
+                </span>
+                <span
+                  dir="ltr"
+                  className="font-mono text-[17px] sm:text-[18px] tracking-tight text-on-whatsapp tabular-nums self-end whitespace-nowrap"
+                >
                   {CONTACT_INFO.phoneDisplay}
                 </span>
               </a>
             </div>
 
-            <div className="flex flex-col gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
-              <div className="flex items-center gap-gutter-md">
-                <span
-                  className="material-symbols-outlined text-title-lg text-light-secondary"
-                  aria-hidden="true"
-                >
-                  call
-                </span>
-                <div>
-                  <div className="font-label text-label-md text-light-on-surface-variant">
-                    رقم التواصل المباشر
-                  </div>
-                  <a
-                    href={CONTACT_INFO.phoneHref}
-                    aria-label={`الاتصال بالرقم ${CONTACT_INFO.phoneDisplay}`}
-                    className="font-headline text-headline-sm text-light-on-surface hover:text-light-secondary transition-colors tabular-nums inline-block py-0.5"
-                    dir="ltr"
-                  >
-                    {CONTACT_INFO.phoneDisplay}
-                  </a>
-                </div>
-              </div>
+            <div className="pt-6 border-t border-gold-accent/25 flex flex-col gap-2">
+              <span className="font-label text-label-md text-light-on-surface">
+                لتسريع تجهيز عرض السعر
+              </span>
+              <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                يُفضّل ذكر نوع العمل المطلوب والمقاسات التقريبية، أو إرسال صورة للموقع عبر
+                واتساب لتحديد الخيارات المناسبة بدقة.
+              </p>
             </div>
-          </div>
+          </motion.div>
 
-          <div
+          <motion.div
             id="quote-form"
-            className="lg:col-span-7 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg lg:p-gutter-xl scroll-mt-24"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            className="relative overflow-hidden lg:col-span-7 card-gold-frame rounded-lg p-6 sm:p-8 lg:p-10 scroll-mt-24"
           >
-            <h3 className="font-headline text-headline-md text-light-on-surface mb-gutter-lg">
-              نموذج طلب عرض سعر
-            </h3>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent"
+            />
+            <div className="flex flex-col gap-1.5 mb-8 pb-5 border-b border-gold-accent/55">
+              <h3 className="font-headline text-headline-md text-light-on-surface">
+                نموذج طلب عرض سعر
+              </h3>
+              <p className="font-body text-body-sm text-light-on-surface-variant">
+                أدخل بياناتك ونوع الخدمة لتجهيز ملخص واضح يمكنك إرساله مباشرة عبر واتساب أو
+                نسخه.
+              </p>
+            </div>
 
-            {submittedQuote ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="flex flex-col gap-gutter-md p-gutter-lg bg-light-surface-container-low border border-gold-accent/60 rounded-md"
-              >
+            <AnimatePresence mode="wait" initial={false}>
+              {submittedQuote ? (
+                <motion.div
+                  key="quote-summary"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  role="status"
+                  aria-live="polite"
+                  className="flex flex-col gap-6 p-6 bg-light-surface border border-gold-accent/60 rounded-md"
+                >
                 <div className="flex items-start gap-3">
-                  <span
-                    className="material-symbols-outlined text-headline-md text-light-secondary shrink-0"
+                  <CheckCircle2
+                    className="w-6 h-6 text-light-secondary shrink-0 mt-0.5"
                     aria-hidden="true"
-                  >
-                    task_alt
-                  </span>
+                  />
                   <div className="flex flex-col gap-1">
                     <h4 className="font-headline text-headline-sm text-light-on-surface">
-                      تم التحقق من بيانات الطلب وتجهيزه محلياً
+                      تم تجهيز ملخص طلب عرض السعر
                     </h4>
-                    <p className="font-body text-body-md text-light-on-surface-variant">
-                      تم تجهيز ملخص طلبك على جهازك ولم يُرسل تلقائياً إلى خادم خارجي. يمكنك نسخ
-                      تفاصيل الطلب أو الاتصال مباشرة على الرقم{' '}
-                      <span dir="ltr" className="tabular-nums font-label text-light-on-surface">
+                    <p className="font-body text-body-sm text-light-on-surface-variant">
+                      تم تجهيز الطلب محلياً على جهازك؛ أرسله الآن مباشرة عبر واتساب أو اتصل بنا
+                      على الرقم{' '}
+                      <span dir="ltr" className="font-mono tabular-nums text-light-on-surface">
                         {CONTACT_INFO.phoneDisplay}
                       </span>
                       .
@@ -223,12 +216,15 @@ export function ContactSection({
                   </div>
                 </div>
 
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-light-outline-variant text-body-sm">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-light-outline-variant text-body-sm">
                   <div>
                     <dt className="font-label text-label-sm text-light-on-surface-variant">
                       رقم المرجع
                     </dt>
-                    <dd className="font-mono text-body-md text-light-on-surface tabular-nums" dir="ltr">
+                    <dd
+                      className="font-mono text-body-md text-light-on-surface tabular-nums mt-0.5"
+                      dir="ltr"
+                    >
                       {submittedQuote.refCode}
                     </dd>
                   </div>
@@ -236,7 +232,7 @@ export function ContactSection({
                     <dt className="font-label text-label-sm text-light-on-surface-variant">
                       الخدمة المطلوبة
                     </dt>
-                    <dd className="font-body text-body-md text-light-on-surface">
+                    <dd className="font-body text-body-md text-light-on-surface mt-0.5">
                       {submittedQuote.serviceLabel}
                     </dd>
                   </div>
@@ -244,7 +240,7 @@ export function ContactSection({
                     <dt className="font-label text-label-sm text-light-on-surface-variant">
                       الاسم ورقم الهاتف
                     </dt>
-                    <dd className="font-body text-body-md text-light-on-surface">
+                    <dd className="font-body text-body-md text-light-on-surface mt-0.5">
                       {submittedQuote.fullName} ·{' '}
                       <span dir="ltr" className="tabular-nums">
                         {submittedQuote.phone}
@@ -256,56 +252,78 @@ export function ContactSection({
                       <dt className="font-label text-label-sm text-light-on-surface-variant">
                         تفاصيل المشروع
                       </dt>
-                      <dd className="font-body text-body-sm text-light-on-surface">
+                      <dd className="font-body text-body-sm text-light-on-surface mt-0.5">
                         {submittedQuote.details}
                       </dd>
                     </div>
                   )}
                 </dl>
 
-                <div className="pt-2 flex flex-wrap items-center gap-gutter-sm">
+                <div className="pt-3 flex flex-wrap items-center gap-3">
+                  <a
+                    href={buildWhatsAppUrl(
+                      CONTACT_INFO.phoneDisplay,
+                      buildQuoteSummaryText(submittedQuote)
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-whatsapp text-on-whatsapp rounded-sm font-label text-label-md whitespace-nowrap hover:bg-whatsapp-hover transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-whatsapp"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <span>إرسال الطلب عبر واتساب</span>
+                  </a>
+
                   <a
                     href={CONTACT_INFO.phoneHref}
-                    className="inline-flex items-center justify-center gap-2 px-gutter-lg py-3 bg-gold-bright text-on-gold-bright rounded font-label text-label-md whitespace-nowrap hover:bg-gold-accent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-obsidian text-on-obsidian rounded-sm font-label text-label-md whitespace-nowrap hover:bg-obsidian-elevated transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary"
                   >
-                    <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                      call
-                    </span>
+                    <Phone className="w-4 h-4 text-gold-bright shrink-0" aria-hidden="true" />
                     <span>اتصال مباشر</span>
-                    <span dir="ltr" className="tabular-nums">
-                      {CONTACT_INFO.phoneDisplay}
-                    </span>
                   </a>
+
                   <button
                     type="button"
                     onClick={() => handleCopySummary(submittedQuote)}
-                    className="inline-flex items-center justify-center gap-1.5 px-gutter-lg py-3 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md whitespace-nowrap hover:border-light-primary transition-colors"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md whitespace-nowrap hover:border-light-primary transition-colors cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                      {copied ? 'check' : 'content_copy'}
-                    </span>
-                    <span>{copied ? 'تم النسخ' : 'نسخ تفاصيل الطلب'}</span>
+                    {copied ? (
+                      <Check className="w-4 h-4 text-whatsapp shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Copy className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{copied ? 'تم النسخ' : 'نسخ التفاصيل'}</span>
                   </button>
+
                   <button
                     type="button"
                     onClick={() => setSubmittedQuote(null)}
-                    className="px-gutter-md py-3 rounded text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface transition-colors"
+                    className="px-3 py-3 rounded-sm text-light-on-surface-variant font-label text-label-md hover:text-light-on-surface transition-colors cursor-pointer"
                   >
                     تعديل البيانات
                   </button>
+
                   <button
                     type="button"
                     onClick={handleResetForm}
-                    className="px-gutter-md py-3 rounded text-light-secondary font-label text-label-md hover:underline transition-colors"
+                    className="px-3 py-3 rounded-sm text-light-secondary font-label text-label-md hover:underline transition-colors cursor-pointer"
                   >
                     طلب جديد
                   </button>
                 </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-gutter-md">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-                  <label className="flex flex-col gap-gutter-xs">
+                </motion.div>
+              ) : (
+                <motion.form
+                  key="quote-form-fields"
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="flex flex-col gap-5"
+                >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  <label className="flex flex-col gap-2">
                     <span className="font-label text-label-md text-light-on-surface">
                       الاسم الكامل
                     </span>
@@ -320,10 +338,10 @@ export function ContactSection({
                       }}
                       placeholder="أدخل الاسم الكامل"
                       aria-invalid={Boolean(errors.fullName)}
-                      className={`w-full rounded border bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-1 ${
+                      className={`w-full rounded-md border bg-[#FDFBF7] px-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-2 focus:ring-gold-accent/20 focus:bg-light-surface-container-lowest transition-all ${
                         errors.fullName
-                          ? 'border-light-error focus:border-light-error focus:ring-light-error'
-                          : 'border-light-outline focus:border-light-secondary focus:ring-light-secondary'
+                          ? 'border-light-error focus:border-light-error focus:ring-light-error/15'
+                          : 'border-gold-accent/70 focus:border-light-secondary'
                       }`}
                     />
                     {errors.fullName && (
@@ -333,17 +351,15 @@ export function ContactSection({
                     )}
                   </label>
 
-                  <label className="flex flex-col gap-gutter-xs">
+                  <label className="flex flex-col gap-2">
                     <span className="font-label text-label-md text-light-on-surface">
                       رقم الهاتف
                     </span>
                     <div className="relative flex items-center">
-                      <span
+                      <Phone
                         aria-hidden="true"
-                        className="material-symbols-outlined absolute right-3 text-light-on-surface-variant text-title-lg pointer-events-none"
-                      >
-                        call
-                      </span>
+                        className="w-4 h-4 absolute right-3.5 text-light-on-surface-variant pointer-events-none"
+                      />
                       <input
                         type="tel"
                         required
@@ -355,10 +371,10 @@ export function ContactSection({
                         placeholder="أدخل رقم الهاتف"
                         inputMode="numeric"
                         aria-invalid={Boolean(errors.phone)}
-                        className={`w-full rounded border bg-light-surface-container-lowest pr-10 pl-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-1 ${
+                        className={`w-full rounded-md border bg-[#FDFBF7] pr-10 pl-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-2 focus:ring-gold-accent/20 focus:bg-light-surface-container-lowest transition-all ${
                           errors.phone
-                            ? 'border-light-error focus:border-light-error focus:ring-light-error'
-                            : 'border-light-outline focus:border-light-secondary focus:ring-light-secondary'
+                            ? 'border-light-error focus:border-light-error focus:ring-light-error/15'
+                            : 'border-gold-accent/70 focus:border-light-secondary'
                         }`}
                       />
                     </div>
@@ -370,24 +386,24 @@ export function ContactSection({
                   </label>
                 </div>
 
-                <label className="flex flex-col gap-gutter-xs">
+                <label className="flex flex-col gap-2">
                   <span className="font-label text-label-md text-light-on-surface">
                     نوع الخدمة المطلوبة
                   </span>
                   <select
                     value={selectedService}
                     onChange={(e) => onServiceChange(e.target.value as ServiceId)}
-                    className="w-full rounded border border-light-outline bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface focus:outline-none focus:border-light-secondary focus:ring-1 focus:ring-light-secondary"
+                    className="w-full rounded-md border border-gold-accent/70 bg-[#FDFBF7] px-4 py-3 font-body text-body-md text-light-on-surface focus:outline-none focus:ring-2 focus:ring-gold-accent/20 focus:border-light-secondary focus:bg-light-surface-container-lowest transition-all"
                   >
-                    {SERVICE_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
+                    {SERVICES.map((service) => (
+                      <option key={service.id} value={service.id}>
+                        {service.title}
                       </option>
                     ))}
                   </select>
                 </label>
 
-                <label className="flex flex-col gap-gutter-xs">
+                <label className="flex flex-col gap-2">
                   <span className="font-label text-label-md text-light-on-surface">
                     تفاصيل المشروع (المساحة التقريبية والمواصفات)
                   </span>
@@ -395,25 +411,42 @@ export function ContactSection({
                     rows={3}
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
-                    placeholder="اكتب نبذة مختصرة عن المساحة أو نوع التصميم المفضل..."
-                    className="w-full rounded border border-light-outline bg-light-surface-container-lowest px-gutter-md py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:border-light-secondary focus:ring-1 focus:ring-light-secondary"
+                    placeholder="اكتب نبذة مختصرة عن المساحة أو نوع التصميم المطلوب..."
+                    className="w-full rounded-md border border-gold-accent/70 bg-[#FDFBF7] px-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-2 focus:ring-gold-accent/20 focus:border-light-secondary focus:bg-light-surface-container-lowest transition-all"
                   />
                 </label>
 
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-gutter-md">
+                <div className="pt-2">
                   <button
                     type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-4 bg-gold-bright text-on-gold-bright rounded font-label text-label-lg whitespace-nowrap transition-colors duration-state-change ease-state-change hover:bg-gold-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary"
+                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-obsidian text-on-obsidian rounded-md font-label text-label-lg whitespace-nowrap transition-all duration-state-change hover:bg-gold-bright hover:text-on-gold-bright hover:shadow-[0_12px_24px_-12px_rgba(198,162,90,0.45)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary cursor-pointer"
                   >
                     <span>تجهيز طلب عرض السعر</span>
-                    <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                      arrow_back
-                    </span>
+                    <ArrowLeft
+                      className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-1"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
-              </form>
+              </motion.form>
             )}
-          </div>
+            </AnimatePresence>
+          </motion.div>
+        </div>
+
+        <div className="mt-10 pt-5 border-t border-gold-accent/25 flex items-center justify-center sm:justify-start">
+          <p className="font-body text-body-sm text-light-on-surface-variant flex flex-wrap items-center justify-center gap-1.5">
+            <span>{DEVELOPER_CREDIT.label}</span>
+            <a
+              href={DEVELOPER_CREDIT.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              dir="ltr"
+              className="font-mono font-medium text-light-secondary hover:text-gold-deep underline decoration-gold-accent/55 underline-offset-4 hover:decoration-gold-deep transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary rounded-sm"
+            >
+              {DEVELOPER_CREDIT.handle}
+            </a>
+          </p>
         </div>
       </div>
     </section>

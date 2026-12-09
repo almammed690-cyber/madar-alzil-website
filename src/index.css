@@ -1,56 +1,58 @@
 @import "tailwindcss";
 
 @theme {
-  --color-gold-accent: #C9A24D;
-  --color-gold-bright: #EBC168;
-  --color-on-gold-bright: #141414;
-  --color-gold-deep: #795905;
+  /* Waref Brand Palette — Calm Obsidian Black, Brushed Champagne Gold, Warm Off-White & Stone */
+  --color-gold-accent: #C6A25A;
+  --color-gold-bright: #DDBB74;
+  --color-on-gold-bright: #111214;
+  --color-gold-deep: #805F1E;
   --color-on-gold-deep: #FFFFFF;
 
-  --color-obsidian: #141414;
-  --color-on-obsidian: #FFFFFF;
-  --color-obsidian-elevated: #1C1B1B;
-  --color-on-obsidian-elevated: #E5E2E1;
-  --color-obsidian-muted: #A6A2A0;
+  --color-obsidian: #0E1012;
+  --color-on-obsidian: #F7F5F0;
+  --color-obsidian-elevated: #171A1E;
+  --color-on-obsidian-elevated: #DEDAD2;
+  --color-obsidian-muted: #A4A097;
 
-  --color-whatsapp: #128C7E;
-  --color-on-whatsapp: #121212;
+  --color-whatsapp: #127858;
+  --color-whatsapp-hover: #0E6247;
+  --color-on-whatsapp: #FFFFFF;
 
-  --color-light-primary: #141414;
+  --color-light-primary: #111214;
   --color-light-on-primary: #FFFFFF;
-  --color-light-primary-container: #1C1B1B;
-  --color-light-on-primary-container: #E5E2E1;
-  --color-light-secondary: #795905;
+  --color-light-primary-container: #1A1C1F;
+  --color-light-on-primary-container: #EAE7E1;
+  --color-light-secondary: #805F1E;
   --color-light-on-secondary: #FFFFFF;
-  --color-light-secondary-container: #FFEFD4;
-  --color-light-on-secondary-container: #402D00;
-  --color-light-background: #FDF8F8;
-  --color-light-on-background: #1C1B1B;
-  --color-light-surface: #FDF8F8;
+  --color-light-secondary-container: #F5EFE2;
+  --color-light-on-secondary-container: #3D2C0B;
+  --color-light-background: #FAF9F6;
+  --color-light-on-background: #141517;
+  --color-light-surface: #FAF9F6;
   --color-light-surface-container-lowest: #FFFFFF;
-  --color-light-surface-container-low: #F7F3F2;
-  --color-light-surface-container: #F1EDEC;
-  --color-light-surface-container-high: #EBE7E6;
-  --color-light-on-surface: #1C1B1B;
-  --color-light-on-surface-variant: #444748;
-  --color-light-outline: #747878;
-  --color-light-outline-variant: #C4C7C7;
-  --color-light-error: #BA1A1A;
+  --color-light-surface-container-low: #F3F0EA;
+  --color-light-surface-container: #EAE6DE;
+  --color-light-surface-container-high: #E0DBD1;
+  --color-light-on-surface: #141517;
+  --color-light-on-surface-variant: #4E5054;
+  --color-light-outline: #8D8980;
+  --color-light-outline-variant: #DDD8CE;
+  --color-light-error: #B3261E;
   --color-light-on-error: #FFFFFF;
 
   --radius-sm: 4px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
 
-  --spacing-gutter-xs: 4px;
-  --spacing-gutter-sm: 8px;
-  --spacing-gutter-md: 16px;
-  --spacing-gutter-lg: 24px;
-  --spacing-gutter-xl: 32px;
-  --spacing-section-sm: 48px;
-  --spacing-section-lg: 80px;
-  --spacing-page-margin: 24px;
+  --spacing-gutter-xs: 6px;
+  --spacing-gutter-sm: 12px;
+  --spacing-gutter-md: 20px;
+  --spacing-gutter-lg: 28px;
+  --spacing-gutter-xl: 40px;
+  --spacing-section-sm: 64px;
+  --spacing-section-lg: 100px;
+  --spacing-page-margin: 32px;
 
   --font-display: "Cairo", sans-serif;
   --font-headline: "Cairo", sans-serif;
@@ -59,24 +61,24 @@
   --font-label: "Cairo", sans-serif;
   --font-mono: "Spline Sans Mono", monospace;
 
-  --text-display-lg: 56px;
-  --text-display-lg--line-height: 68px;
+  --text-display-lg: 50px;
+  --text-display-lg--line-height: 64px;
   --text-display-lg--font-weight: 800;
 
-  --text-display-lg-mobile: 32px;
+  --text-display-lg-mobile: 30px;
   --text-display-lg-mobile--line-height: 42px;
   --text-display-lg-mobile--font-weight: 800;
 
-  --text-display-md: 44px;
-  --text-display-md--line-height: 54px;
+  --text-display-md: 40px;
+  --text-display-md--line-height: 52px;
   --text-display-md--font-weight: 700;
 
-  --text-headline-lg: 36px;
+  --text-headline-lg: 34px;
   --text-headline-lg--line-height: 46px;
   --text-headline-lg--font-weight: 700;
 
-  --text-headline-lg-mobile: 24px;
-  --text-headline-lg-mobile--line-height: 34px;
+  --text-headline-lg-mobile: 25px;
+  --text-headline-lg-mobile--line-height: 35px;
   --text-headline-lg-mobile--font-weight: 700;
 
   --text-headline-md: 24px;
@@ -85,52 +87,215 @@
 
   --text-headline-sm: 20px;
   --text-headline-sm--line-height: 30px;
-  --text-headline-sm--font-weight: 600;
+  --text-headline-sm--font-weight: 700;
 
   --text-title-lg: 18px;
   --text-title-lg--line-height: 28px;
   --text-title-lg--font-weight: 600;
 
-  --text-body-lg: 18px;
+  --text-body-lg: 17px;
   --text-body-lg--line-height: 30px;
   --text-body-lg--font-weight: 400;
 
-  --text-body-md: 16px;
-  --text-body-md--line-height: 26px;
+  --text-body-md: 15.5px;
+  --text-body-md--line-height: 27px;
   --text-body-md--font-weight: 400;
 
   --text-body-sm: 14px;
-  --text-body-sm--line-height: 22px;
+  --text-body-sm--line-height: 23px;
   --text-body-sm--font-weight: 400;
 
   --text-label-lg: 15px;
   --text-label-lg--line-height: 22px;
   --text-label-lg--font-weight: 700;
 
-  --text-label-md: 13px;
-  --text-label-md--line-height: 18px;
+  --text-label-md: 13.5px;
+  --text-label-md--line-height: 20px;
   --text-label-md--font-weight: 600;
 
   --text-label-sm: 12px;
-  --text-label-sm--line-height: 16px;
-  --text-label-sm--font-weight: 500;
+  --text-label-sm--line-height: 18px;
+  --text-label-sm--font-weight: 600;
 
-  --ease-state-change: ease-out;
-  --ease-card-hover: cubic-bezier(0.2, 0, 0, 1);
-  --duration-state-change: 150ms;
-  --duration-card-hover: 300ms;
+  --ease-state-change: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-card-hover: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-state-change: 180ms;
+  --duration-card-hover: 420ms;
 }
 
-.material-symbols-outlined {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
+/* High-prominence luxury glassmorphism with bold brushed-gold 3D edge definition */
+.glass-panel {
+  background: linear-gradient(
+    135deg,
+    rgba(14, 16, 18, 0.64) 0%,
+    rgba(24, 28, 33, 0.50) 55%,
+    rgba(12, 14, 16, 0.68) 100%
+  );
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+  border: 2px solid rgba(212, 173, 94, 0.80);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 246, 222, 0.34),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 12px 28px -6px rgba(0, 0, 0, 0.72),
+    0 36px 76px -14px rgba(0, 0, 0, 0.85),
+    0 0 28px -8px rgba(198, 162, 90, 0.34);
+}
+
+.glass-dock {
+  background: rgba(14, 16, 18, 0.64);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 2px solid rgba(198, 162, 90, 0.72);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 228, 0.24),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.48),
+    0 14px 32px -8px rgba(0, 0, 0, 0.72),
+    0 0 22px -10px rgba(198, 162, 90, 0.28);
+}
+
+.glass-pill-control {
+  background: rgba(14, 16, 18, 0.80);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(221, 187, 116, 0.65);
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.55);
+}
+
+/* Rich warm travertine backdrops + bold 3D brushed-gold architectural relief */
+.section-gold-wash-light {
+  background-color: #ECE6DA;
+  background-image:
+    radial-gradient(720px 480px at 100% 8%, rgba(198, 162, 90, 0.16), transparent 72%),
+    radial-gradient(720px 480px at 0% 92%, rgba(198, 162, 90, 0.14), transparent 72%);
+}
+
+.section-gold-wash-warm {
+  background-color: #E3DCCD;
+  background-image:
+    radial-gradient(740px 500px at 0% 10%, rgba(198, 162, 90, 0.18), transparent 72%),
+    radial-gradient(740px 500px at 100% 90%, rgba(198, 162, 90, 0.15), transparent 72%);
+}
+
+.card-gold-frame {
+  background: linear-gradient(180deg, #FFFEFC 0%, #F8F0DF 100%);
+  border-width: 2px;
+  border-style: solid;
+  border-color: #B48936;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 252, 0.98),
+    inset 0 -3px 0 rgba(128, 95, 30, 0.28),
+    0 0 0 1px rgba(14, 16, 18, 0.10),
+    0 6px 12px -3px rgba(14, 16, 18, 0.24),
+    0 18px 34px -8px rgba(14, 16, 18, 0.32),
+    0 30px 58px -16px rgba(96, 68, 18, 0.42);
+  transition:
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-gold-frame:hover,
+.card-gold-frame-active {
+  border-color: #8F671B;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 252, 1),
+    inset 0 -3px 0 rgba(128, 95, 30, 0.38),
+    0 0 0 1px rgba(198, 162, 90, 0.45),
+    0 10px 18px -4px rgba(14, 16, 18, 0.30),
+    0 26px 46px -10px rgba(14, 16, 18, 0.40),
+    0 38px 72px -18px rgba(128, 95, 30, 0.52);
+}
+
+.card-gold-frame-dark {
+  background: linear-gradient(180deg, #21262C 0%, #14171C 100%);
+  border-width: 2px;
+  border-style: solid;
+  border-color: #C6A25A;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(242, 214, 148, 0.42),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(0, 0, 0, 0.55),
+    0 10px 20px -4px rgba(0, 0, 0, 0.82),
+    0 26px 52px -10px rgba(0, 0, 0, 0.94),
+    0 10px 28px -12px rgba(198, 162, 90, 0.34);
+  transition:
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-gold-frame-dark:hover {
+  border-color: #E6C57D;
+  box-shadow:
+    inset 0 1px 0 rgba(248, 224, 164, 0.56),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(221, 187, 116, 0.36),
+    0 14px 26px -4px rgba(0, 0, 0, 0.88),
+    0 34px 66px -12px rgba(0, 0, 0, 0.98),
+    0 14px 36px -12px rgba(221, 187, 116, 0.48);
+}
+
+.gold-image-rim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px rgba(221, 187, 116, 0.58),
+    inset 0 10px 20px -14px rgba(0, 0, 0, 0.48),
+    inset 0 -10px 20px -14px rgba(0, 0, 0, 0.42);
+}
+
+/* Clean, straight 6px dark chocolate-brown (#4B3022) outer frame for project cards */
+.card-project-chocolate {
+  background: linear-gradient(180deg, #FFFEFC 0%, #FAF5F0 100%);
+  border: 6px solid #4B3022;
+  border-radius: 14px;
+  box-shadow:
+    0 6px 14px -4px rgba(34, 18, 10, 0.22),
+    0 18px 34px -10px rgba(34, 18, 10, 0.26);
+  transition:
+    border-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.card-project-chocolate:hover {
+  border-color: #3A2318;
+  box-shadow:
+    0 10px 20px -4px rgba(30, 15, 8, 0.28),
+    0 24px 44px -12px rgba(30, 15, 8, 0.32);
+}
+
+/* Crisp image presentation styles (avoid idle 3D GPU layer softening) */
+.image-smooth-zoom {
+  transition: transform 820ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover .image-smooth-zoom {
+    will-change: transform;
+    transform: scale(1.06);
+  }
+}
+
+.group:active .image-smooth-zoom {
+  transform: scale(1.025);
+}
+
+/* Clean hidden scrollbar for lightbox thumbnail filmstrip */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

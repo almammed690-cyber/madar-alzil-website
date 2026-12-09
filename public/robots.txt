@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# عند ربط الدومين الخاص وتعيين VITE_SITE_URL يُحدّث رابط الخريطة تلقائياً أثناء البناء
+Sitemap: /sitemap.xml
