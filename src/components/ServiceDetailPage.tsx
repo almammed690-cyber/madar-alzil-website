@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { m, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, Expand, Phone } from 'lucide-react';
 import {
   CONTACT_INFO,
@@ -149,7 +149,7 @@ export function ServiceDetailPage({
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-whatsapp text-on-whatsapp rounded-sm font-label text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change hover:bg-whatsapp-hover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
                 >
                   <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                  <span>اطلب عرض سعر عبر واتساب</span>
+                  <span>اطلب عرض سعر</span>
                 </a>
 
                 <a
@@ -176,7 +176,7 @@ export function ServiceDetailPage({
                     aria-label={`عرض صورة ${service.title} بالحجم الكامل`}
                     className="gold-image-rim group relative block w-full aspect-[16/10] lg:h-full rounded-lg overflow-hidden card-gold-frame-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-bright cursor-pointer"
                   >
-                    <motion.div
+                    <m.div
                       className="w-full h-full will-change-transform"
                       style={
                         prefersReducedMotion
@@ -187,12 +187,16 @@ export function ServiceDetailPage({
                       <ResilientImage
                         src={service.primaryImage.url}
                         alt={service.primaryImage.alt}
+                        variant="hero"
+                        sizes="(max-width: 1023px) 94vw, 48vw"
+                        width={1600}
+                        height={1200}
                         loading="eager"
                         fetchPriority="high"
                         fallbackTitle={service.title}
                         className="w-full h-full object-cover image-smooth-zoom"
                       />
-                    </motion.div>
+                    </m.div>
                     <span
                       aria-hidden="true"
                       className="absolute top-3.5 left-3.5 w-10 h-10 rounded-sm glass-pill-control text-on-obsidian flex items-center justify-center opacity-90 group-hover:opacity-100 group-hover:border-gold-bright group-hover:text-gold-bright transition-all duration-300"
@@ -226,12 +230,14 @@ export function ServiceDetailPage({
                 id="service-gallery-heading"
                 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance"
               >
-                معرض صور {service.title} في الرياض
+                {service.title.startsWith('أعمال ')
+                  ? `معرض ${service.title}`
+                  : `معرض أعمال ${service.title}`}
               </h2>
             </div>
             <p className="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
-              تصفح {serviceProjects.length} صور من أعمالنا خاصة بقسم {service.title}، واضغط على أي
-              صورة لتكبيرها والتنقل بين الصور.
+              تصفح {serviceProjects.length} صور من أعمالنا في قسم {service.title}، واضغط على أي
+              صورة للتكبير واستعراض التفاصيل.
             </p>
           </div>
 
@@ -251,6 +257,10 @@ export function ServiceDetailPage({
                     <ResilientImage
                       src={project.imageUrl}
                       alt={project.imageAlt}
+                      variant="card"
+                      width={1600}
+                      height={1200}
+                      loading="lazy"
                       fallbackTitle={project.title}
                       className={`w-full h-full object-cover ${getProjectImagePositionClass(project.imageCropFocus)} image-smooth-zoom`}
                     />
@@ -304,18 +314,17 @@ export function ServiceDetailPage({
                 id="service-materials-heading"
                 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance"
               >
-                الخامات والخيارات المتاحة في {service.title} بالرياض
+                الخامات والأنظمة المتاحة في {service.title}
               </h2>
             </div>
             <p className="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
-              ننفذ هذا القسم وفق المقاسات الفعلية لموقعك مع اختيار التصميم والألوان المتناسقة مع
-              المبنى.
+              تُنفذ أعمال هذا القسم وفق المقاسات الفعلية والمواصفات الفنية المعتمدة لكل موقع.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-7 lg:gap-8 items-stretch">
             {service.materialOptions.map((option, idx) => (
-              <motion.article
+              <m.article
                 key={option.title}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -340,11 +349,11 @@ export function ServiceDetailPage({
                 <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
                   {option.description}
                 </p>
-              </motion.article>
+              </m.article>
             ))}
           </div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -368,14 +377,14 @@ export function ServiceDetailPage({
                 </li>
               ))}
             </ul>
-          </motion.div>
+          </m.div>
         </div>
       </section>
 
       {/* شريط طلب عرض السعر عبر واتساب + التنقل السريع بين الخدمات */}
       <section className="section-gold-wash-light py-section-sm lg:py-section-lg">
         <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10 flex flex-col gap-12">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -392,14 +401,14 @@ export function ServiceDetailPage({
                   aria-hidden="true"
                   className="w-5 h-[1.5px] bg-gradient-to-l from-gold-bright to-transparent"
                 />
-                <span>اطلب عرض سعر لخدمة {service.title}</span>
+                <span>طلب عرض سعر — {service.title}</span>
               </span>
               <h2 className="font-headline text-headline-md text-on-obsidian text-balance">
-                تواصل معنا مباشرة لتحديد المقاسات والخيار الأنسب لموقعك
+                تواصل معنا لمناقشة تفاصيل المشروع والمقاسات
               </h2>
               <p className="font-body text-body-sm text-obsidian-muted leading-relaxed">
-                يمكنك مراسلتنا مباشرة عبر واتساب مع إرسال صورة للموقع أو المقاس التقريبي، أو
-                تعبئة نموذج عرض السعر في الصفحة الرئيسية.
+                يمكنك مراسلتنا مباشرة عبر واتساب مع إرسال صور الموقع أو المخطط، أو تعبئة
+                نموذج طلب عرض السعر.
               </p>
             </div>
 
@@ -411,7 +420,7 @@ export function ServiceDetailPage({
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-whatsapp text-on-whatsapp rounded-sm font-label text-label-md whitespace-nowrap transition-all duration-state-change hover:bg-whatsapp-hover active:scale-[0.98]"
               >
                 <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                <span>اطلب عرض سعر عبر واتساب</span>
+                <span>تواصل معنا</span>
               </a>
 
               <button
@@ -424,7 +433,7 @@ export function ServiceDetailPage({
                 }
                 className="group flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-gold-bright text-on-gold-bright rounded-sm font-label text-label-md whitespace-nowrap transition-all duration-state-change hover:bg-gold-accent hover:shadow-[0_10px_22px_-10px_rgba(221,187,116,0.5)] active:scale-[0.98] cursor-pointer"
               >
-                <span>نموذج عرض السعر</span>
+                <span>اطلب عرض سعر</span>
                 <ArrowLeft
                   className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-1"
                   aria-hidden="true"
@@ -440,10 +449,10 @@ export function ServiceDetailPage({
                   className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-1"
                   aria-hidden="true"
                 />
-                <span>العودة إلى جميع الخدمات</span>
+                <span>العودة إلى الخدمات</span>
               </button>
             </div>
-          </motion.div>
+          </m.div>
 
           <div className="flex flex-col gap-5">
             <div className="flex items-center justify-between gap-4 border-b border-gold-accent/25 pb-4">
@@ -471,6 +480,10 @@ export function ServiceDetailPage({
                     <ResilientImage
                       src={item.primaryImage.url}
                       alt={item.primaryImage.alt}
+                      variant="thumb"
+                      width={96}
+                      height={72}
+                      loading="lazy"
                       fallbackTitle={item.title}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />

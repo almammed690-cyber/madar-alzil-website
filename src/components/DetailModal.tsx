@@ -8,7 +8,7 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import {
   CONTACT_INFO,
   type ProjectItem,
@@ -75,6 +75,7 @@ export function DetailModal({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const touchStartXRef = useRef<number | null>(null);
   const activeThumbRef = useRef<HTMLButtonElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const navigateWithDirection = useCallback(
     (nextIndex: number, dir: number) => {
@@ -137,6 +138,22 @@ export function DetailModal({
     selection?.type === 'gallery' ? selection.items[selection.index] ?? null : null;
 
   const hasContent = Boolean(selection && (serviceSelection || projectSelection));
+
+  // Focus close button on open and restore previous focus on close for keyboard accessibility
+  useEffect(() => {
+    if (!hasContent) return;
+    const previousActive =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const rafId = window.requestAnimationFrame(() => {
+      closeButtonRef.current?.focus({ preventScroll: true });
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      if (previousActive && document.contains(previousActive)) {
+        previousActive.focus({ preventScroll: true });
+      }
+    };
+  }, [hasContent]);
 
   const title = serviceSelection ? serviceSelection.title : projectSelection?.title ?? '';
   const subtitle = serviceSelection
@@ -209,7 +226,7 @@ export function DetailModal({
   return (
     <AnimatePresence>
       {hasContent && (
-        <motion.div
+        <m.div
           key="detail-modal-backdrop"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -221,7 +238,7 @@ export function DetailModal({
           aria-labelledby="detail-modal-title"
           onClick={onClose}
         >
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 14, scale: 0.975 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
@@ -237,7 +254,7 @@ export function DetailModal({
               className="gold-image-rim relative bg-obsidian border-b-2 border-gold-accent/80 shrink-0 flex items-center justify-center h-[44vh] sm:h-[56vh] max-h-[580px] overflow-hidden select-none"
             >
               <AnimatePresence mode="wait" custom={direction} initial={false}>
-                <motion.div
+                <m.div
                   key={imageUrl}
                   custom={direction}
                   variants={photoSlideVariants}
@@ -252,7 +269,7 @@ export function DetailModal({
                     isZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
                   }`}
                 >
-                  <motion.div
+                  <m.div
                     animate={{
                       scale: isZoomed ? 1.65 : 1,
                       x: isZoomed ? `${panOffset.xPercent}%` : '0%',
@@ -268,12 +285,15 @@ export function DetailModal({
                     <ResilientImage
                       src={imageUrl}
                       alt={imageAlt}
+                      variant="lightbox"
+                      width={1600}
+                      height={1200}
                       loading="eager"
                       fallbackTitle={title}
                       className="w-full h-full object-contain"
                     />
-                  </motion.div>
-                </motion.div>
+                  </m.div>
+                </m.div>
               </AnimatePresence>
 
               <div className="absolute top-3 left-3 z-20 flex items-center gap-2">
@@ -292,6 +312,7 @@ export function DetailModal({
                 </button>
 
                 <button
+                  ref={closeButtonRef}
                   type="button"
                   onClick={onClose}
                   aria-label="إغلاق نافذة العرض"
@@ -334,6 +355,7 @@ export function DetailModal({
 
             {isGallery && selection && selection.type === 'gallery' && galleryTotal > 1 && (
               <div
+                role="region"
                 aria-label="شريط التنقل السريع بين صور المعرض"
                 className="shrink-0 bg-obsidian-elevated border-y border-gold-accent/20 px-3 sm:px-5 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar"
               >
@@ -356,6 +378,9 @@ export function DetailModal({
                       <ResilientImage
                         src={item.imageUrl}
                         alt={item.title}
+                        variant="thumb"
+                        width={80}
+                        height={56}
                         loading="lazy"
                         fallbackTitle={item.title}
                         className="w-full h-full object-cover"
@@ -443,7 +468,7 @@ export function DetailModal({
                   }}
                   className="group inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-obsidian text-on-obsidian rounded-sm font-label text-label-md whitespace-nowrap hover:bg-gold-bright hover:text-on-gold-bright active:scale-[0.98] transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary cursor-pointer"
                 >
-                  <span>اطلب عرض سعر مماثل</span>
+                  <span>اطلب عرض سعر</span>
                   <ArrowLeft
                     className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-1"
                     aria-hidden="true"
@@ -457,7 +482,7 @@ export function DetailModal({
                   className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-whatsapp text-on-whatsapp rounded-sm font-label text-label-md whitespace-nowrap hover:bg-whatsapp-hover active:scale-[0.98] transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-whatsapp"
                 >
                   <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                  <span>واتساب</span>
+                  <span>تواصل معنا</span>
                 </a>
               </div>
 
@@ -469,8 +494,8 @@ export function DetailModal({
                 إغلاق
               </button>
             </div>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

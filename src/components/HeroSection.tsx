@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
-  motion,
+  m,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -36,11 +36,11 @@ const HERO_SLIDES: HeroSlide[] = [
     id: 'hero-car-shade',
     label: 'مظلات السيارات',
     url: '/images/enhanced/riyadh-car-shade-cantilever-night.jpg',
-    alt: 'تركيب مظلة سيارات كابولي مقوسة مضاءة ليلاً بزخرفة قص ليزر بالرياض من أعمال وارف للمظلات والسواتر',
+    alt: 'مظلة سيارات كابولي مقوسة بإضاءة ليلية وزخرفة قص ليزر من تنفيذ وارف',
   },
   {
     id: 'hero-majlis',
-    label: 'البرجولات والجلسات',
+    label: 'برجولات وجلسات',
     url: HERO_IMAGE.url,
     alt: HERO_IMAGE.alt,
   },
@@ -48,13 +48,13 @@ const HERO_SLIDES: HeroSlide[] = [
     id: 'hero-outdoor',
     label: 'المظلات الخارجية',
     url: '/images/enhanced/riyadh-outdoor-gold-canopy-shade.jpg',
-    alt: 'مظلة خارجية واسعة بهيكل معدني ذهبي وإضاءة خطية مدمجة ضمن أعمال مظلات الرياض من وارف للمظلات والسواتر',
+    alt: 'مظلة واجهة خارجية بهيكل معدني ذهبي وإضاءة خطية مدمجة',
   },
   {
     id: 'hero-screens',
-    label: 'السواتر',
+    label: 'أعمال السواتر',
     url: '/images/enhanced/riyadh-black-louver-privacy-screen.jpg',
-    alt: 'تركيب ساتر شرائح حديد أفقية أسود مطفي أعلى سور منزل ضمن أعمال سواتر الرياض من وارف للمظلات والسواتر',
+    alt: 'ساتر شرائح حديد أفقية بلون أسود مطفي مثبت أعلى السور',
   },
 ];
 
@@ -62,6 +62,7 @@ const HIGHLIGHT_SERVICE_MAP: Record<string, ServiceId> = {
   '#service-car-shades': 'car-shades',
   '#service-fences': 'fences',
   '#service-pergolas': 'pergolas',
+  '#service-misc': 'misc',
 };
 
 const HERO_EASE = [0.22, 1, 0.36, 1] as const;
@@ -120,7 +121,7 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
     >
       {/* خلفية صور أعمال الشركة بعمق بصري وحركة ناعمة */}
       <div className="absolute inset-0 overflow-hidden">
-        <motion.div
+        <m.div
           data-testid="hero-parallax-layer"
           className="w-full h-full will-change-transform"
           style={
@@ -133,7 +134,7 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
           }
         >
           <AnimatePresence mode="sync" initial={false}>
-            <motion.div
+            <m.div
               key={activeSlide.id}
               initial={{ opacity: 0, scale: 1.045 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -144,15 +145,18 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
               <ResilientImage
                 src={activeSlide.url}
                 alt={activeSlide.alt}
+                variant="hero"
+                width={1600}
+                height={1200}
                 loading="eager"
                 fetchPriority="high"
                 decoding="sync"
                 fallbackTitle={BRAND_INFO.fullName}
                 className="w-full h-full object-cover object-center"
               />
-            </motion.div>
+            </m.div>
           </AnimatePresence>
-        </motion.div>
+        </m.div>
 
         {/* تظليل خفيف ومتوازن يبرز تفاصيل الصور ويتيح ظهور تأثير الزجاج الشفاف بوضوح */}
         <div
@@ -168,11 +172,8 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
       <div className="relative z-10 max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10 pt-10 pb-8 lg:pt-16 lg:pb-10 min-h-[calc(100svh-64px)] lg:min-h-[calc(100svh-80px)] flex flex-col justify-between gap-8 lg:gap-10">
         <div className="my-auto grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
           {/* الطبقة الزجاجية الشفافة الراقية خلف النص الرئيسي */}
-          <motion.div
+          <div
             data-testid="hero-glass-card"
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.72, ease: HERO_EASE }}
             className="lg:col-span-8 xl:col-span-7 glass-panel rounded-lg p-6 sm:p-8 lg:p-10 xl:p-12 flex flex-col gap-5 relative overflow-hidden"
           >
             <div
@@ -186,18 +187,18 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                 className="w-7 h-[1.5px] bg-gradient-to-l from-gold-bright to-gold-accent/20"
               />
               <p className="font-label text-label-md text-gold-bright tracking-wide">
-                {BRAND_INFO.fullName}
+                {BRAND_INFO.contractingTitle}
               </p>
             </div>
 
             <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-obsidian text-balance drop-shadow-xs">
-              مظلات وسواتر وبرجولات الرياض بجودة تدوم
+              تنفيذ المظلات والسواتر وأعمال المقاولات والإنشاءات
             </h1>
 
             <p className="font-body text-body-md lg:text-body-lg text-on-obsidian/92 text-pretty">
-              نصمم وننفذ في وارف للمظلات والسواتر مظلات سيارات الرياض، ومظلات المنازل
-              الخارجية، وسواتر الأسوار، والبرجولات والجلسات الخارجية، وغرف الساندوتش بانل
-              بمقاسات مخصصة وتشطيب متناسق مع واجهة كل موقع.
+              نقدم حلولًا متكاملة في تنفيذ المظلات والسواتر والمشاريع الإنشائية، إلى جانب
+              أعمال المقاولات والهناجر وتجهيز محطات الوقود، مع الاهتمام بالتفاصيل ودقة
+              التنفيذ بما يتناسب مع طبيعة كل مشروع.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -220,7 +221,7 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-whatsapp text-on-whatsapp rounded-sm font-label text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change hover:bg-whatsapp-hover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
               >
                 <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                <span>واتساب</span>
+                <span>تواصل معنا</span>
               </a>
 
               <a
@@ -234,7 +235,7 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                 </span>
               </a>
             </div>
-          </motion.div>
+          </div>
 
           {/* شريط مصغّر زجاجي للتنقل الهادئ بين صور أعمال الشركة في خلفية الواجهة */}
           <div className="lg:col-span-4 xl:col-span-5 flex lg:justify-end">
@@ -261,7 +262,11 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                     <ResilientImage
                       src={slide.url}
                       alt={slide.label}
-                      loading="eager"
+                      variant="thumb"
+                      width={96}
+                      height={64}
+                      loading="lazy"
+                      fetchPriority="low"
                       fallbackTitle={slide.label}
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -272,7 +277,7 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                       {slide.label}
                     </span>
                     {isActive && !prefersReducedMotion && (
-                      <motion.span
+                      <m.span
                         key={`progress-${slide.id}-${activeSlideIndex}`}
                         aria-hidden="true"
                         initial={{ scaleX: 0 }}

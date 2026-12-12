@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# عند ربط الدومين الخاص وتعيين VITE_SITE_URL يُحدّث رابط الخريطة تلقائياً أثناء البناء
-Sitemap: /sitemap.xml
+# عند تعيين متغير البيئة VITE_SITE_URL=https://yourdomain.com أثناء البناء،
+# يتم إضافة سطر Sitemap بالرابط الكامل المطلق تلقائياً في dist/robots.txt

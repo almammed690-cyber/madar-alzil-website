@@ -1,5 +1,5 @@
 import { Clock, FileCheck2, Headphones, Ruler, ShieldCheck } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import {
   COMPANY_FEATURES,
   COMPANY_OVERVIEW,
@@ -68,7 +68,7 @@ export function WhyUsSection() {
             const isFullWidth =
               index === COMPANY_FEATURES.length - 1 && COMPANY_FEATURES.length % 2 === 1;
             return (
-              <motion.div
+              <m.div
                 key={feature.id}
                 initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
@@ -110,13 +110,14 @@ export function WhyUsSection() {
                     {feature.description}
                   </p>
                 </div>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>
 
         {confirmedStats.length > 0 && (
           <div
+            role="region"
             aria-label="إحصائيات وإنجازات الشركة"
             className="grid grid-cols-1 sm:grid-cols-3 gap-7 pt-8 border-t border-gold-accent/25"
           >

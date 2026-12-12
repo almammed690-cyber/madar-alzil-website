@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
 import { ContactSection } from './components/ContactSection';
 import type { ModalSelection } from './components/DetailModal';
 import { FaqSection } from './components/FaqSection';
@@ -9,7 +9,6 @@ import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
 import { ProjectGuideSection } from './components/ProjectGuideSection';
 import { ProjectsSection } from './components/ProjectsSection';
-import { ServiceDetailPage } from './components/ServiceDetailPage';
 import { ServicesSection } from './components/ServicesSection';
 import { WhyUsSection } from './components/WhyUsSection';
 import {
@@ -24,6 +23,12 @@ import { applyPageSeo } from './utils/seo';
 
 const DetailModal = lazy(() =>
   import('./components/DetailModal').then((module) => ({ default: module.DetailModal }))
+);
+
+const ServiceDetailPage = lazy(() =>
+  import('./components/ServiceDetailPage').then((module) => ({
+    default: module.ServiceDetailPage,
+  }))
 );
 
 const PAGE_TRANSITION_EASE = [0.22, 1, 0.36, 1] as const;
@@ -225,44 +230,54 @@ export default function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col">
-        <Header
-          activeSection={activeServicePage ? 'services' : activeSection}
-          onQuoteClick={() => scrollToQuoteForm(activeServicePage ?? undefined)}
-          onNavigateSection={handleNavigateHomeSection}
-        />
-
-        <main className="flex-1">
-          <AnimatePresence
-            mode="wait"
-            initial={false}
-            onExitComplete={handleViewExitComplete}
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen flex flex-col">
+          <a
+            href="#main-content"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:right-3 focus:z-[60] focus:px-4 focus:py-2 focus:rounded-sm focus:bg-obsidian focus:text-gold-bright focus:border focus:border-gold-bright focus:font-label focus:text-label-md"
           >
-            {currentService ? (
-              <motion.div
-                key={`service-${currentService.id}`}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.26, ease: PAGE_TRANSITION_EASE }}
-              >
-                <ServiceDetailPage
-                  service={currentService}
-                  onBackToServices={() => handleNavigateHomeSection('services')}
-                  onSelectOtherService={handleOpenServicePage}
-                  onSelectProject={handleSelectGalleryProject}
-                  onRequestQuote={(serviceId, note) => scrollToQuoteForm(serviceId, note)}
-                />
-              </motion.div>
-            ) : (
-              <motion.div
-                key="home"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.24, ease: PAGE_TRANSITION_EASE }}
-              >
+            تخطي إلى المحتوى الرئيسي
+          </a>
+
+          <Header
+            activeSection={activeServicePage ? 'services' : activeSection}
+            onQuoteClick={() => scrollToQuoteForm(activeServicePage ?? undefined)}
+            onNavigateSection={handleNavigateHomeSection}
+          />
+
+          <main id="main-content" className="flex-1">
+            <AnimatePresence
+              mode="wait"
+              initial={false}
+              onExitComplete={handleViewExitComplete}
+            >
+              {currentService ? (
+                <m.div
+                  key={`service-${currentService.id}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.26, ease: PAGE_TRANSITION_EASE }}
+                >
+                  <Suspense fallback={<div className="min-h-[70vh] bg-obsidian" />}>
+                    <ServiceDetailPage
+                      service={currentService}
+                      onBackToServices={() => handleNavigateHomeSection('services')}
+                      onSelectOtherService={handleOpenServicePage}
+                      onSelectProject={handleSelectGalleryProject}
+                      onRequestQuote={(serviceId, note) => scrollToQuoteForm(serviceId, note)}
+                    />
+                  </Suspense>
+                </m.div>
+              ) : (
+                <m.div
+                  key="home"
+                  initial={false}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: PAGE_TRANSITION_EASE }}
+                >
                 <HeroSection
                   onQuoteClick={() => scrollToQuoteForm()}
                   onOpenServicePage={handleOpenServicePage}
@@ -291,29 +306,30 @@ export default function App() {
                   prefill={prefillDetails}
                   nameInputRef={nameInputRef}
                 />
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </main>
+                </m.div>
+              )}
+            </AnimatePresence>
+          </main>
 
-        <Footer
-          onSelectServiceId={handleOpenServicePage}
-          onNavigateSection={handleNavigateHomeSection}
-        />
+          <Footer
+            onSelectServiceId={handleOpenServicePage}
+            onNavigateSection={handleNavigateHomeSection}
+          />
 
-        <FloatingWhatsApp />
+          <FloatingWhatsApp />
 
-        {modalSelection && (
-          <Suspense fallback={null}>
-            <DetailModal
-              selection={modalSelection}
-              onClose={() => setModalSelection(null)}
-              onNavigateGallery={handleNavigateGallery}
-              onRequestQuote={(serviceId, note) => scrollToQuoteForm(serviceId, note)}
-            />
-          </Suspense>
-        )}
-      </div>
-    </MotionConfig>
+          {modalSelection && (
+            <Suspense fallback={null}>
+              <DetailModal
+                selection={modalSelection}
+                onClose={() => setModalSelection(null)}
+                onNavigateGallery={handleNavigateGallery}
+                onRequestQuote={(serviceId, note) => scrollToQuoteForm(serviceId, note)}
+              />
+            </Suspense>
+          )}
+        </div>
+      </MotionConfig>
+    </LazyMotion>
   );
 }

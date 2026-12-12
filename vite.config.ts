@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
-import { SERVICES } from './src/data/siteData';
+import { SERVICES } from './src/data/siteData.ts';
 import {
   HOME_SEO_META,
   SERVICE_SEO_META,
@@ -12,7 +12,8 @@ import {
   buildHomeJsonLd,
   buildServiceJsonLd,
   normalizeBaseUrl,
-} from './src/utils/seo';
+} from './src/utils/seo.ts';
+import { buildOptimizedWebpSrcSet } from './src/utils/imageUtils.ts';
 
 function escapeHtmlAttr(value: string): string {
   return value
@@ -67,6 +68,18 @@ function replaceJsonLd(html: string, schemaObj: Record<string, unknown>): string
   );
 }
 
+function replaceLcpImagePreload(
+  html: string,
+  imageUrl: string,
+  imageSizes = '100vw'
+): string {
+  const srcSet = buildOptimizedWebpSrcSet(imageUrl, 'hero');
+  if (!srcSet) return html;
+  const pattern = /<link\s+rel="preload"\s+as="image"[^>]*>/i;
+  const tag = `<link\n      rel="preload"\n      as="image"\n      type="image/webp"\n      imagesrcset="${escapeHtmlAttr(srcSet)}"\n      imagesizes="${escapeHtmlAttr(imageSizes)}"\n      fetchpriority="high"\n    />`;
+  return pattern.test(html) ? html.replace(pattern, tag) : html;
+}
+
 function applySeoToHtml(
   templateHtml: string,
   options: {
@@ -78,6 +91,8 @@ function applySeoToHtml(
     jsonLd: Record<string, unknown>;
     gscVerification?: string;
     noscriptHtml?: string;
+    lcpImagePath?: string;
+    lcpImageSizes?: string;
   }
 ): string {
   let html = templateHtml;
@@ -95,23 +110,34 @@ function applySeoToHtml(
   html = replaceMetaTag(html, 'name', 'twitter:image:alt', options.ogImageAlt);
   html = replaceJsonLd(html, options.jsonLd);
 
+  if (options.lcpImagePath) {
+    html = replaceLcpImagePreload(html, options.lcpImagePath, options.lcpImageSizes);
+  }
+
   if (options.gscVerification) {
     html = replaceMetaTag(html, 'name', 'google-site-verification', options.gscVerification);
   }
 
   if (options.noscriptHtml) {
-    html = html.replace(/<noscript>[\s\S]*?<\/noscript>/i, `<noscript>${options.noscriptHtml}</noscript>`);
+    html = html.replace(
+      /<noscript\s+id="waref-noscript">[\s\S]*?<\/noscript>/i,
+      `<noscript id="waref-noscript">${options.noscriptHtml}</noscript>`
+    );
   }
 
   return html;
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const siteBaseUrl = normalizeBaseUrl(env.VITE_SITE_URL || process.env.VITE_SITE_URL || '');
   const gscVerification = (env.VITE_GSC_VERIFICATION || process.env.VITE_GSC_VERIFICATION || '').trim();
 
   return {
+    define:
+      command === 'build'
+        ? { 'process.env.NODE_ENV': JSON.stringify('production') }
+        : undefined,
     plugins: [
       react(),
       tailwindcss(),
@@ -125,8 +151,8 @@ export default defineConfig(({ mode }) => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
+          const srcAssets = path.resolve(import.meta.dirname, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
@@ -142,7 +168,7 @@ export default defineConfig(({ mode }) => {
           if (error) {
             return;
           }
-          const distDir = path.resolve(__dirname, 'dist');
+          const distDir = path.resolve(import.meta.dirname, 'dist');
           const indexPath = path.join(distDir, 'index.html');
           if (!fs.existsSync(indexPath)) {
             return;
@@ -170,11 +196,11 @@ export default defineConfig(({ mode }) => {
 
             const noscriptHtml = `
       <div style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:sans-serif;direction:rtl;text-align:right;">
-        <nav aria-label="مسار الصفحة"><a href="/">وارف للمظلات والسواتر</a> / <span>${escapeHtmlAttr(service.title)}</span></nav>
-        <h1>${escapeHtmlAttr(service.title)} — وارف للمظلات والسواتر بالرياض</h1>
+        <nav aria-label="مسار الصفحة"><a href="/">وارف للمظلات والسواتر والمقاولات</a> / <span>${escapeHtmlAttr(service.title)}</span></nav>
+        <h1>${escapeHtmlAttr(service.title)} — وارف للمظلات والسواتر والمقاولات</h1>
         <p>${escapeHtmlAttr(service.description)}</p>
         <ul>${service.specs.map((spec) => `<li>${escapeHtmlAttr(spec)}</li>`).join('')}</ul>
-        <p>للتواصل المباشر وطلب عرض سعر: <a href="tel:+966559688954">+966559688954</a> | <a href="https://wa.me/966559688954">واتساب مباشر</a></p>
+        <p>للتواصل المباشر وطلب عرض سعر: <a href="tel:+966559688954">+966559688954</a> | <a href="https://wa.me/966559688954">تواصل معنا عبر واتساب</a></p>
       </div>
     `;
 
@@ -187,12 +213,27 @@ export default defineConfig(({ mode }) => {
               jsonLd: buildServiceJsonLd(siteBaseUrl, service),
               gscVerification,
               noscriptHtml,
+              lcpImagePath: service.primaryImage.url,
+              lcpImageSizes: '(max-width: 1023px) 94vw, 48vw',
             });
             fs.writeFileSync(path.join(routeDir, 'index.html'), serviceHtml, 'utf-8');
           }
 
-          // 3. Sync dist/sitemap.xml and dist/robots.txt with VITE_SITE_URL when provided
-          if (siteBaseUrl) {
+          // 3. Prune unreferenced backup/raw upload directories from production dist/ only
+          //    (original workspace assets under public/ remain completely untouched)
+          for (const unusedRelPath of [
+            'assets/aistudio',
+            'images/excluded',
+            'images/originals',
+          ]) {
+            const targetPath = path.join(distDir, unusedRelPath);
+            if (fs.existsSync(targetPath)) {
+              fs.rmSync(targetPath, { recursive: true, force: true });
+            }
+          }
+
+          // 4. Sync dist/sitemap.xml, dist/robots.txt, and dist/llms.txt with VITE_SITE_URL when provided
+          if (siteBaseUrl && /^https?:\/\//i.test(siteBaseUrl)) {
             const distSitemap = path.join(distDir, 'sitemap.xml');
             if (fs.existsSync(distSitemap)) {
               const rawXml = fs.readFileSync(distSitemap, 'utf-8');
@@ -204,23 +245,56 @@ export default defineConfig(({ mode }) => {
             }
             const distRobots = path.join(distDir, 'robots.txt');
             if (fs.existsSync(distRobots)) {
-              const rawRobots = fs.readFileSync(distRobots, 'utf-8');
-              fs.writeFileSync(
-                distRobots,
-                rawRobots.replace(/Sitemap:\s*\/sitemap\.xml/i, `Sitemap: ${siteBaseUrl}/sitemap.xml`),
-                'utf-8'
+              const rawRobots = fs.readFileSync(distRobots, 'utf-8').trimEnd();
+              const sitemapLine = `Sitemap: ${siteBaseUrl}/sitemap.xml`;
+              const updatedRobots = /^Sitemap:/im.test(rawRobots)
+                ? rawRobots.replace(/^Sitemap:.*$/im, sitemapLine)
+                : `${rawRobots}\n\n${sitemapLine}\n`;
+              fs.writeFileSync(distRobots, updatedRobots, 'utf-8');
+            }
+            const distLlms = path.join(distDir, 'llms.txt');
+            if (fs.existsSync(distLlms)) {
+              const rawLlms = fs.readFileSync(distLlms, 'utf-8');
+              const updatedLlms = rawLlms.replace(
+                /\]\(\/(services\/[a-z-]+|sitemap\.xml)?\)/g,
+                (_match, subPath?: string) => `](${siteBaseUrl}/${subPath ?? ''})`
               );
+              fs.writeFileSync(distLlms, updatedLlms, 'utf-8');
             }
           }
         },
       },
     ],
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
+              return 'motion';
+            }
+            if (id.includes('node_modules/lucide-react')) {
+              return 'icons';
+            }
+            if (id.includes('node_modules/react')) {
+              return 'react-vendor';
+            }
+            return undefined;
+          },
+        },
       },
     },
+    resolve: {
+      alias: {
+        '@': path.resolve(import.meta.dirname, '.'),
+      },
+    },
+    preview: {
+      allowedHosts: true,
+    },
     server: {
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

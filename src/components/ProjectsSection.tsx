@@ -1,5 +1,5 @@
 import { Expand } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import {
   PROJECT_FILTERS,
   PROJECTS,
@@ -30,7 +30,9 @@ export function ProjectsSection({
     e.preventDefault();
     const delta = e.key === 'ArrowLeft' ? 1 : -1;
     const nextIndex = (currentIndex + delta + PROJECT_FILTERS.length) % PROJECT_FILTERS.length;
-    onFilterChange(PROJECT_FILTERS[nextIndex].id);
+    const nextId = PROJECT_FILTERS[nextIndex].id;
+    onFilterChange(nextId);
+    document.getElementById(`project-tab-${nextId}`)?.focus();
   };
 
   return (
@@ -50,11 +52,11 @@ export function ProjectsSection({
                 <span>معرض الأعمال</span>
               </span>
               <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
-                أعمال مختارة من تركيب المظلات والسواتر بالرياض
+                نماذج من أعمالنا المنفذة
               </h2>
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              اضغط على أي صورة لعرضها بحجم كبير وتكبير تفاصيلها والتنقل بين أعمال القسم.
+              اضغط على أي مشروع لاستعراض تفاصيل الخامات والتنفيذ وتكبير الصور.
             </p>
           </div>
 
@@ -76,24 +78,16 @@ export function ProjectsSection({
                   aria-controls="projects-panel"
                   onClick={() => onFilterChange(filter.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, index)}
-                  className={`relative inline-flex items-center gap-2 px-4 py-2.5 rounded-md font-label text-label-md whitespace-nowrap shrink-0 transition-colors duration-state-change active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary cursor-pointer ${
+                  className={`relative inline-flex items-center gap-2 px-4 py-2.5 rounded-md font-label text-label-md whitespace-nowrap shrink-0 transition-all duration-state-change active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary cursor-pointer ${
                     isSelected
-                      ? 'text-on-obsidian'
+                      ? 'bg-obsidian text-on-obsidian shadow-xs'
                       : 'text-light-on-surface-variant hover:text-light-on-surface'
                   }`}
                 >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="gallery-active-tab"
-                      transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                      className="absolute inset-0 bg-obsidian rounded-md shadow-xs"
-                      aria-hidden="true"
-                    />
-                  )}
                   <span className="relative z-10">{filter.label}</span>
                   <span
                     className={`relative z-10 font-mono text-[12px] tabular-nums ${
-                      isSelected ? 'text-gold-bright' : 'text-light-outline'
+                      isSelected ? 'text-gold-bright' : 'text-light-on-surface-variant'
                     }`}
                   >
                     {count}
@@ -105,7 +99,7 @@ export function ProjectsSection({
         </div>
 
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
+          <m.div
             key={activeFilter}
             id="projects-panel"
             role="tabpanel"
@@ -134,6 +128,9 @@ export function ProjectsSection({
                       <ResilientImage
                         src={project.imageUrl}
                         alt={project.imageAlt}
+                        variant="card"
+                        width={1600}
+                        height={1200}
                         loading="lazy"
                         fallbackTitle={project.title}
                         className={`w-full h-full object-cover ${getProjectImagePositionClass(project.imageCropFocus)} image-smooth-zoom`}
@@ -162,7 +159,7 @@ export function ProjectsSection({
                 </ShowcaseImageFrame>
               );
             })}
-          </motion.div>
+          </m.div>
         </AnimatePresence>
       </div>
     </section>

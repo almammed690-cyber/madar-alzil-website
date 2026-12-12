@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ChevronDown, Phone } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { CONTACT_INFO, FAQ_ITEMS } from '../data/siteData';
 import { toggleAccordionId } from '../utils/quoteUtils';
 import { WhatsAppIcon } from './Icons';
@@ -17,7 +17,7 @@ export function FaqSection() {
     >
       <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
@@ -33,13 +33,13 @@ export function FaqSection() {
                 <span>الأسئلة الشائعة</span>
               </span>
               <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
-                أسئلة شائعة حول تركيب المظلات والسواتر بالرياض
+                استفسارات حول الخدمات وآلية التنفيذ
               </h2>
             </div>
 
             <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-              جمعنا لك أبرز الاستفسارات حول أنواع مظلات السيارات ومظلات المنازل والسواتر
-              والبرجولات وآلية التسعير وطلب عرض السعر لدى وارف للمظلات والسواتر.
+              إجابات مباشرة حول مجالات العمل، ومعايير التسعير، والمعاينة الميدانية،
+              وخطوات طلب عرض السعر.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -50,7 +50,7 @@ export function FaqSection() {
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-whatsapp text-on-whatsapp rounded-md font-label text-label-md whitespace-nowrap hover:bg-whatsapp-hover active:scale-[0.98] transition-all"
               >
                 <WhatsAppIcon className="w-4 h-4 shrink-0" />
-                <span>اسألنا عبر واتساب</span>
+                <span>تواصل معنا</span>
               </a>
               <a
                 href={CONTACT_INFO.phoneHref}
@@ -62,9 +62,9 @@ export function FaqSection() {
                 </span>
               </a>
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.12 }}
@@ -110,7 +110,7 @@ export function FaqSection() {
 
                   <AnimatePresence initial={false}>
                     {isOpen && (
-                      <motion.div
+                      <m.div
                         id={panelId}
                         role="region"
                         aria-labelledby={buttonId}
@@ -125,13 +125,13 @@ export function FaqSection() {
                             {item.answer}
                           </p>
                         </div>
-                      </motion.div>
+                      </m.div>
                     )}
                   </AnimatePresence>
                 </div>
               );
             })}
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </section>

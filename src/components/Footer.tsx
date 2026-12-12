@@ -49,9 +49,9 @@ export function Footer({ onSelectServiceId, onNavigateSection }: FooterProps) {
               <BrandLogo size="footer" />
             </a>
             <p className="font-body text-body-sm text-obsidian-muted leading-relaxed">
-              تصميم وتنفيذ مظلات سيارات الرياض، ومظلات المنازل الخارجية، وسواتر الأسوار،
-              والبرجولات والجلسات الخارجية، وأعمال الساندوتش بانل بتشطيب متقن ومقاسات
-              مناسبة لكل موقع.
+              شركة متخصصة في تنفيذ أعمال المظلات والسواتر والبرجولات، إلى جانب الهناجر
+              والمنشآت، وإنشاء وتجهيز محطات الوقود، وغرف الساندوتش بانل وأعمال المقاولات
+              والإنشاءات.
             </p>
           </div>
 
@@ -72,7 +72,7 @@ export function Footer({ onSelectServiceId, onNavigateSection }: FooterProps) {
               onClick={(e) => handleSectionLink(e, 'guide')}
               className="font-body text-body-sm text-on-obsidian-elevated/85 hover:text-gold-bright transition-colors self-start"
             >
-              معلومات قبل البدء
+              آلية التنفيذ
             </a>
           </div>
 
@@ -107,18 +107,18 @@ export function Footer({ onSelectServiceId, onNavigateSection }: FooterProps) {
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-whatsapp text-on-whatsapp font-label text-label-md hover:bg-whatsapp-hover active:scale-[0.98] transition-all self-start"
             >
               <WhatsAppIcon className="w-4 h-4 shrink-0" />
-              <span>مراسلة عبر واتساب</span>
+              <span>تواصل معنا</span>
             </a>
           </div>
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="font-body text-body-sm text-obsidian-muted">
-            © ٢٠٢٦ {BRAND_INFO.fullName}. جميع الحقوق محفوظة.
+            © ٢٠٢٦ {BRAND_INFO.contractingTitle}. جميع الحقوق محفوظة.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5">
             <p className="font-body text-body-sm text-obsidian-muted">
-              مظلات الرياض · سواتر منازل · برجولات وجلسات خارجية · أعمال متنوعة
+              المظلات والسواتر · البرجولات والجلسات · الهناجر ومحطات الوقود · المقاولات والإنشاءات
             </p>
             <a
               href="/"

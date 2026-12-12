@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   AnimatePresence,
-  motion,
+  m,
   useMotionValueEvent,
   useScroll,
   useSpring,
@@ -89,6 +89,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
               <a
                 key={item.id}
                 href={item.href}
+                aria-current={isActive ? 'page' : undefined}
                 onClick={(e) => handleNavClick(e, item.id)}
                 className={`relative py-2 font-label text-label-md whitespace-nowrap shrink-0 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-bright rounded-sm ${
                   isActive
@@ -98,11 +99,9 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
               >
                 {item.label}
                 {isActive && (
-                  <motion.span
-                    layoutId="header-nav-indicator"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+                  <span
                     aria-hidden="true"
-                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent"
+                    className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent transition-opacity duration-200"
                   />
                 )}
               </a>
@@ -159,7 +158,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
       </div>
 
       {/* شريط تقدم التمرير الذهبي الرقيق أسفل الهيدر */}
-      <motion.div
+      <m.div
         aria-hidden="true"
         data-testid="scroll-progress-bar"
         style={{ scaleX: smoothScaleX }}
@@ -169,7 +168,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
       <AnimatePresence initial={false}>
         {mobileMenuOpen && (
           <>
-            <motion.div
+            <m.div
               key="mobile-menu-backdrop"
               aria-hidden="true"
               initial={{ opacity: 0 }}
@@ -179,7 +178,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
               onClick={() => setMobileMenuOpen(false)}
               className="lg:hidden fixed inset-x-0 top-16 bottom-0 bg-obsidian/60 backdrop-blur-[2px] z-40"
             />
-            <motion.div
+            <m.div
               key="mobile-menu-panel"
               id="mobile-menu"
               initial={{ height: 0, opacity: 0 }}
@@ -196,6 +195,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
                       <a
                         key={item.id}
                         href={item.href}
+                        aria-current={isActive ? 'page' : undefined}
                         onClick={(e) => handleNavClick(e, item.id)}
                         className={`relative flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm transition-colors ${
                           isActive
@@ -243,7 +243,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
                   </div>
                 </nav>
               </div>
-            </motion.div>
+            </m.div>
           </>
         )}
       </AnimatePresence>

@@ -9,7 +9,7 @@ import {
   type ProjectItem,
   type ServiceId,
   type ServiceItem,
-} from '../data/siteData';
+} from '../data/siteData.ts';
 
 export interface PageSeoMeta {
   path: string;
@@ -24,7 +24,7 @@ export const HOME_SEO_META: PageSeoMeta = {
   path: '/',
   title: 'وارف للمظلات والسواتر | مظلات وسواتر وبرجولات الرياض',
   description:
-    'وارف للمظلات والسواتر في الرياض — تركيب مظلات سيارات ومظلات منازل، سواتر شرائح حديد وقص ليزر، برجولات وجلسات خارجية، وغرف ساندوتش بانل بتشطيب متقن. اطلب عرض سعر الآن.',
+    'وارف للمظلات والسواتر الرياض – تركيب مظلات سيارات ومظلات منازل، سواتر شرائح حديد وقص ليزر، برجولات وجلسات خارجية، وغرف ساندوتش بانل بتشطيب متقن. اطلب عرض سعر الآن.',
   ogImage: HERO_IMAGE.url,
   ogImageAlt: HERO_IMAGE.alt,
   ogType: 'website',
@@ -33,52 +33,47 @@ export const HOME_SEO_META: PageSeoMeta = {
 export const SERVICE_SEO_META: Record<ServiceId, PageSeoMeta> = {
   'car-shades': {
     path: '/services/car-shades',
-    title: 'مظلات سيارات الرياض — تركيب مظلات كابولي وشد إنشائي | وارف',
+    title: 'مظلات السيارات — أنظمة الكابولي والشد الإنشائي | وارف',
     description:
-      'تركيب مظلات سيارات الرياض ومواقف المنازل والفلل من وارف للمظلات والسواتر بأنظمة الكابولي بدون أعمدة أمامية والشد الإنشائي الهرمي والقوسي بخامات عالية التحمل.',
+      'تنفيذ مظلات السيارات والمواقف المتعددة بأنظمة الكابولي والشد الإنشائي الهرمي والقوسي، بهياكل حديدية متينة وأغطية تتحمل الظروف المناخية وتنسجم مع الواجهة.',
     ogImage: '/images/enhanced/riyadh-car-shade-cantilever-night.jpg',
-    ogImageAlt:
-      'تركيب مظلة سيارات كابولي مقوسة مضاءة ليلاً بزخرفة قص ليزر بالرياض من أعمال وارف للمظلات والسواتر',
+    ogImageAlt: 'مظلة سيارات كابولي مقوسة بإضاءة ليلية وزخرفة قص ليزر من تنفيذ وارف',
     ogType: 'website',
   },
   'outdoor-shades': {
     path: '/services/outdoor-shades',
-    title: 'المظلات الخارجية ومظلات منازل الرياض | وارف للمظلات والسواتر',
+    title: 'المظلات الخارجية — مظلات الواجهات والأنظمة المتحركة | وارف',
     description:
-      'تركيب مظلات خارجية ومظلات منازل في الرياض للمداخل والممرات والأحواش والواجهات بأنظمة ثابتة وقابلة للسحب وقص ليزر CNC بتشطيب متناسق مع المبنى.',
+      'أعمال التظليل للواجهات والمداخل والممرات والأفنية بأنظمة معدنية ثابتة، ومظلات قابلة للسحب، وتغطيات قص ليزر مصممة وفق طبيعة المساحة واتجاه الشمس.',
     ogImage: '/images/enhanced/riyadh-outdoor-gold-canopy-shade.jpg',
-    ogImageAlt:
-      'مظلة خارجية واسعة بهيكل معدني ذهبي وإضاءة خطية مدمجة من أعمال مظلات الرياض لدى وارف للمظلات والسواتر',
+    ogImageAlt: 'مظلة واجهة خارجية بهيكل معدني ذهبي وإضاءة خطية مدمجة',
     ogType: 'website',
   },
   fences: {
     path: '/services/fences',
-    title: 'سواتر الرياض — تركيب سواتر منازل شرائح حديد وليزر | وارف',
+    title: 'أعمال السواتر — شرائح الحديد وقص الليزر | وارف للمظلات والسواتر',
     description:
-      'تركيب سواتر الرياض وسواتر منازل للأسوار والأسطح من وارف بشرائح الحديد الأفقية والمجدولة وألواح قص الليزر CNC لخصوصية عالية وتناسق تام مع الواجهة.',
+      'توريد وتركيب السواتر للأسوار والأسطح بشرائح الحديد الأفقية والمجدولة وألواح قص الليزر، بتثبيت محكم يحقق الخصوصية ويحافظ على استقامة السور وتناسق الواجهة.',
     ogImage: '/images/enhanced/riyadh-black-louver-privacy-screen.jpg',
-    ogImageAlt:
-      'تركيب ساتر شرائح حديد أفقية أسود مطفي أعلى سور منزل ضمن أعمال سواتر الرياض لدى وارف للمظلات والسواتر',
+    ogImageAlt: 'ساتر شرائح حديد أفقية بلون أسود مطفي مثبت أعلى السور',
     ogType: 'website',
   },
   pergolas: {
     path: '/services/pergolas',
-    title: 'برجولات الرياض وجلسات خارجية ومجالس زجاجية | وارف',
+    title: 'البرجولات والجلسات الخارجية والمجالس الزجاجية | وارف',
     description:
-      'تصميم وتنفيذ برجولات الرياض وجلسات خارجية ومجالس زجاجية للحدائق والأحواش والأسطح من وارف للمظلات والسواتر بأسقف شرائح وقص ليزر وإضاءة دافئة.',
+      'تصميم وتنفيذ البرجولات والمجالس الزجاجية والجلسات الخارجية للحدائق والأفنية والأسطح، بتفاصيل معمارية متوازنة تجمع بين متانة الهيكل والإنارة وتوزيع الظل.',
     ogImage: '/images/enhanced/riyadh-glass-majlis-outdoor-seating.jpg',
-    ogImageAlt:
-      'جلسة خارجية ومجلس زجاجي بإطار ألمنيوم أسود مطفي وإضاءة دافئة ضمن أعمال برجولات الرياض لدى وارف للمظلات والسواتر',
+    ogImageAlt: 'مجلس خارجي زجاجي بإطار ألمنيوم أسود مطفي وإضاءة مسائية دافئة',
     ogType: 'website',
   },
   misc: {
     path: '/services/misc',
-    title: 'غرف ساندوتش بانل ومظلات أبواب بولي كربونيت الرياض | وارف',
+    title: 'أعمال المقاولات والإنشاءات والهناجر ومحطات الوقود | وارف',
     description:
-      'تنفيذ غرف وملحقات الساندوتش بانل المعزولة ومظلات الأبواب البولي كربونيت والأسقف القماشية المتداخلة للمنازل والاستراحات بالرياض من وارف للمظلات والسواتر.',
-    ogImage: '/images/enhanced/riyadh-polycarbonate-door-canopy.jpg',
-    ogImageAlt:
-      'تركيب مظلة باب ومدخل منزل خارجي من البولي كربونيت المقوس بهيكل حديدي أسود بالرياض من وارف',
+      'تنفيذ مشاريع المقاولات والإنشاءات المعدنية، وتشمل الهناجر والمنشآت، وإنشاء وتجهيز محطات الوقود، وغرف الساندوتش بانل المعزولة وفق المواصفات الفنية.',
+    ogImage: '/images/enhanced/riyadh-sandwich-panel-room.jpg',
+    ogImageAlt: 'غرفة وملحق إنشائي بألواح الساندوتش بانل المعزولة ونوافذ الألمنيوم',
     ogType: 'website',
   },
 };
@@ -126,7 +121,7 @@ export function buildBusinessSchemaNode(baseUrl: string, services: readonly Serv
     '@type': 'HomeAndConstructionBusiness',
     '@id': businessId,
     name: BRAND_INFO.fullName,
-    alternateName: [BRAND_INFO.shortName, 'شركة وارف للمظلات والسواتر'],
+    alternateName: [BRAND_INFO.shortName, BRAND_INFO.contractingTitle],
     description: HOME_SEO_META.description,
     url: siteUrl,
     telephone: CONTACT_INFO.phoneDisplay,
@@ -151,7 +146,7 @@ export function buildBusinessSchemaNode(baseUrl: string, services: readonly Serv
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'خدمات وارف للمظلات والسواتر بالرياض',
+      name: 'خدمات وارف للمظلات والسواتر والمقاولات',
       itemListElement: services.map((service) => ({
         '@type': 'Offer',
         itemOffered: {

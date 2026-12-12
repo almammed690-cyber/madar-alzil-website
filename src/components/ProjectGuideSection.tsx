@@ -1,5 +1,5 @@
 import { ArrowLeft, Check } from 'lucide-react';
-import { motion } from 'motion/react';
+import { m } from 'motion/react';
 import { PROJECT_GUIDE_CARDS, SERVICES, type ServiceId } from '../data/siteData';
 import { buildServiceRoutePath } from '../utils/quoteUtils';
 
@@ -40,21 +40,21 @@ export function ProjectGuideSection({
                 aria-hidden="true"
                 className="w-6 h-[1.5px] bg-gradient-to-l from-gold-accent to-gold-accent/20"
               />
-              <span>دليل العميل</span>
+              <span>منهجية العمل</span>
             </span>
             <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
-              دليل تركيب المظلات والسواتر والبرجولات قبل البدء
+              آلية التنفيذ وتجهيز المشاريع
             </h2>
           </div>
           <p className="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
-            نظرة مختصرة على الخامات المتاحة ومراحل التنفيذ لدى وارف للمظلات والسواتر
-            وكيفية تجهيز طلب عرض السعر لموقعك في الرياض.
+            توضيح مختصر لنطاقات العمل، ومراحل التنفيذ، والمعلومات اللازمة لإعداد عرض
+            السعر بدقة.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-7 lg:gap-8 items-stretch">
           {PROJECT_GUIDE_CARDS.map((card, index) => (
-            <motion.article
+            <m.article
               key={card.id}
               initial={{ opacity: 0, y: 18 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -97,11 +97,11 @@ export function ProjectGuideSection({
                   </li>
                 ))}
               </ul>
-            </motion.article>
+            </m.article>
           ))}
         </div>
 
-        <motion.div
+        <m.div
           initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
@@ -114,14 +114,14 @@ export function ProjectGuideSection({
           />
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <p className="font-body text-body-md text-light-on-surface text-pretty">
-              جاهز لبدء مشروعك أو ترغب في استشارة حول الخيار الأنسب لموقعك في الرياض؟
+              لديك مشروع قائم أو ترغب في مناقشة المتطلبات والمقاسات؟
             </p>
             <a
               href="/#quote-form"
               onClick={handleQuoteCta}
               className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-obsidian text-on-obsidian rounded-md font-label text-label-md whitespace-nowrap shrink-0 transition-all duration-state-change hover:bg-gold-bright hover:text-on-gold-bright active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary"
             >
-              <span>اطلب عرض سعر الآن</span>
+              <span>اطلب عرض سعر</span>
               <ArrowLeft
                 className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-1"
                 aria-hidden="true"
@@ -150,7 +150,7 @@ export function ProjectGuideSection({
               </span>
             ))}
           </nav>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );

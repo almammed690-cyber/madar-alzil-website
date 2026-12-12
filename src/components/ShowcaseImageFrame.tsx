@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  motion,
+  m,
   useMotionTemplate,
   useMotionValue,
   useSpring,
@@ -84,7 +84,7 @@ export function ShowcaseImageFrame({
   const clampedDelaySec = Math.min(Math.max(delayMs, 0), 220) / 1000;
 
   return (
-    <motion.article
+    <m.article
       id={id}
       data-revealed={isRevealed ? 'true' : 'false'}
       initial={immediate ? false : { opacity: 0, y: 18 }}
@@ -98,7 +98,7 @@ export function ShowcaseImageFrame({
       onViewportEnter={() => setIsRevealed(true)}
       className={`${canUsePointerTilt ? '[perspective:1200px] ' : ''}${className}`}
     >
-      <motion.div
+      <m.div
         ref={depthRef}
         onPointerMove={canUsePointerTilt ? handlePointerMove : undefined}
         onPointerLeave={canUsePointerTilt ? handlePointerLeave : undefined}
@@ -116,7 +116,7 @@ export function ShowcaseImageFrame({
         {children}
 
         {canUsePointerTilt && (
-          <motion.div
+          <m.div
             aria-hidden="true"
             style={{
               background: sheenBackground,
@@ -125,7 +125,7 @@ export function ShowcaseImageFrame({
             className="pointer-events-none absolute inset-0 rounded-lg z-10"
           />
         )}
-      </motion.div>
-    </motion.article>
+      </m.div>
+    </m.article>
   );
 }

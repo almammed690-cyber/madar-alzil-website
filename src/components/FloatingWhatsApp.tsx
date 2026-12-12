@@ -4,7 +4,7 @@ import { WhatsAppIcon } from './Icons';
 
 export function FloatingWhatsApp() {
   return (
-    <div
+    <aside
       aria-label="التواصل السريع"
       className="fixed bottom-5 left-4 sm:bottom-6 sm:left-5 z-40 flex flex-col items-center gap-3"
     >
@@ -27,6 +27,6 @@ export function FloatingWhatsApp() {
       >
         <WhatsAppIcon className="w-5 h-5 sm:w-[22px] sm:h-[22px] shrink-0" />
       </a>
-    </div>
+    </aside>
   );
 }

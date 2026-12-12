@@ -122,28 +122,27 @@ test('all referenced SEO-renamed images exist on disk in public/ with zero legac
   }
 });
 
-test('all 11 target Riyadh & Waref keywords appear naturally across site metadata and content', () => {
-  const targetKeywords = [
-    'مظلات الرياض',
-    'مظلات سيارات الرياض',
-    'تركيب مظلات',
-    'مظلات منازل',
-    'سواتر الرياض',
-    'تركيب سواتر',
-    'سواتر منازل',
-    'برجولات الرياض',
-    'جلسات خارجية',
-    'وارف للمظلات والسواتر',
-    'وارف',
+test('site content covers all 7 core shades and contracting scopes without clichés or repetitive keyword stuffing', () => {
+  const requiredScopes = [
+    'المظلات',
+    'السواتر',
+    'البرجولات',
+    'الجلسات الخارجية',
+    'الهناجر',
+    'محطات الوقود',
+    'الساندوتش بانل',
+    'المقاولات والإنشاءات',
   ];
 
   const corpus = [
-    HOME_SEO_META.title,
-    HOME_SEO_META.description,
-    ...Object.values(SERVICE_SEO_META).flatMap((m) => [m.title, m.description]),
-    HERO_IMAGE.alt,
     ...HERO_HIGHLIGHTS.flatMap((h) => [h.label, h.sublabel]),
-    ...SERVICES.flatMap((s) => [s.title, s.subtitle, s.description, s.primaryImage.alt]),
+    ...SERVICES.flatMap((s) => [
+      s.title,
+      s.subtitle,
+      s.description,
+      ...s.specs,
+      ...s.materialOptions.flatMap((m) => [m.title, m.description]),
+    ]),
     ...PROJECTS.flatMap((p) => [p.title, p.description, p.imageAlt]),
     COMPANY_OVERVIEW.heading,
     COMPANY_OVERVIEW.summary,
@@ -151,7 +150,50 @@ test('all 11 target Riyadh & Waref keywords appear naturally across site metadat
     ...FAQ_ITEMS.flatMap((f) => [f.question, f.answer]),
   ].join('\n');
 
-  for (const keyword of targetKeywords) {
-    assert.ok(corpus.includes(keyword), `Expected target SEO keyword to appear naturally: ${keyword}`);
+  for (const scope of requiredScopes) {
+    assert.ok(corpus.includes(scope), `Expected core business scope to appear cleanly: ${scope}`);
+  }
+
+  assert.doesNotMatch(
+    corpus,
+    /أصحاب الذوق الرفيع|الخيار الأفضل|الجودة بلا حدود|مظلات الرياض|سواتر الرياض/
+  );
+});
+
+test('public/robots.txt has valid directives and zero relative Sitemap URLs', () => {
+  const robotsPath = path.resolve(process.cwd(), 'public', 'robots.txt');
+  const content = fs.readFileSync(robotsPath, 'utf-8');
+  assert.match(content, /^User-agent:\s*\*/m);
+  assert.match(content, /^Allow:\s*\//m);
+  assert.doesNotMatch(content, /^Disallow:\s*\/$/m);
+  const sitemapLines = content
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => /^Sitemap:/i.test(line));
+  for (const line of sitemapLines) {
+    assert.match(line, /^Sitemap:\s*https?:\/\/\S+/i, `Sitemap directive must be absolute: ${line}`);
   }
 });
+
+test('public/sitemap.xml covers home and all 5 service pages and public/llms.txt follows llmstxt.org', () => {
+  const sitemapContent = fs.readFileSync(path.resolve(process.cwd(), 'public', 'sitemap.xml'), 'utf-8');
+  assert.ok(sitemapContent.includes('</urlset>'));
+  for (const service of SERVICES) {
+    assert.ok(
+      sitemapContent.includes(`/services/${service.id}</loc>`),
+      `Missing service URL in sitemap.xml: /services/${service.id}`
+    );
+  }
+
+  const llmsContent = fs.readFileSync(path.resolve(process.cwd(), 'public', 'llms.txt'), 'utf-8');
+  assert.match(llmsContent, /^#\s+وارف للمظلات والسواتر/m);
+  assert.match(llmsContent, /^>\s+/m);
+  assert.ok(llmsContent.includes('+966559688954'));
+  for (const service of SERVICES) {
+    assert.ok(
+      llmsContent.includes(`/services/${service.id}`),
+      `Missing service link in llms.txt: /services/${service.id}`
+    );
+  }
+});
+

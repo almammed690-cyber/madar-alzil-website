@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent, type RefObject } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m } from 'motion/react';
 import { ArrowLeft, Check, CheckCircle2, Copy, Phone } from 'lucide-react';
 import { CONTACT_INFO, DEVELOPER_CREDIT, SERVICES, type ServiceId } from '../data/siteData';
 import {
@@ -89,7 +89,7 @@ export function ContactSection({
     >
       <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.18 }}
@@ -108,8 +108,8 @@ export function ContactSection({
                 تواصل مباشر وطلب عرض سعر
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
-                يمكنك الاتصال مباشرة أو مراسلة شركة وارف للمظلات والسواتر عبر واتساب أو
-                تعبئة نموذج الطلب لتجهيز تفاصيل عملك ومشاركتها بسهولة.
+                تواصل معنا هاتفيًا أو عبر واتساب، أو عبّئ النموذج لإعداد تفاصيل مشروعك
+                وإرسالها مباشرة.
               </p>
             </div>
 
@@ -153,16 +153,16 @@ export function ContactSection({
 
             <div className="pt-6 border-t border-gold-accent/25 flex flex-col gap-2">
               <span className="font-label text-label-md text-light-on-surface">
-                لتسريع تجهيز عرض السعر
+                لتسريع إعداد عرض السعر
               </span>
               <p className="font-body text-body-sm text-light-on-surface-variant text-pretty">
-                يُفضّل ذكر نوع العمل المطلوب والمقاسات التقريبية، أو إرسال صورة للموقع عبر
-                واتساب لتحديد الخيارات المناسبة بدقة.
+                يُفضّل ذكر نوع العمل والأبعاد التقريبية، أو إرسال صور الموقع أو المخطط عبر
+                واتساب لتحديد الخيارات المناسبة.
               </p>
             </div>
-          </motion.div>
+          </m.div>
 
-          <motion.div
+          <m.div
             id="quote-form"
             initial={{ opacity: 0, y: 18 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -179,14 +179,14 @@ export function ContactSection({
                 نموذج طلب عرض سعر
               </h3>
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                أدخل بياناتك ونوع الخدمة لتجهيز ملخص واضح يمكنك إرساله مباشرة عبر واتساب أو
+                أدخل بياناتك ونوع المشروع لإعداد ملخص واضح يمكنك إرساله مباشرة عبر واتساب أو
                 نسخه.
               </p>
             </div>
 
             <AnimatePresence mode="wait" initial={false}>
               {submittedQuote ? (
-                <motion.div
+                <m.div
                   key="quote-summary"
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -310,9 +310,9 @@ export function ContactSection({
                     طلب جديد
                   </button>
                 </div>
-                </motion.div>
+                </m.div>
               ) : (
-                <motion.form
+                <m.form
                   key="quote-form-fields"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -330,6 +330,8 @@ export function ContactSection({
                     <input
                       ref={nameInputRef}
                       type="text"
+                      name="fullName"
+                      autoComplete="name"
                       required
                       value={fullName}
                       onChange={(e) => {
@@ -338,6 +340,7 @@ export function ContactSection({
                       }}
                       placeholder="أدخل الاسم الكامل"
                       aria-invalid={Boolean(errors.fullName)}
+                      aria-describedby={errors.fullName ? 'quote-fullname-error' : undefined}
                       className={`w-full rounded-md border bg-[#FDFBF7] px-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-2 focus:ring-gold-accent/20 focus:bg-light-surface-container-lowest transition-all ${
                         errors.fullName
                           ? 'border-light-error focus:border-light-error focus:ring-light-error/15'
@@ -345,7 +348,11 @@ export function ContactSection({
                       }`}
                     />
                     {errors.fullName && (
-                      <span className="font-body text-body-sm text-light-error">
+                      <span
+                        id="quote-fullname-error"
+                        role="alert"
+                        className="font-body text-body-sm text-light-error"
+                      >
                         {errors.fullName}
                       </span>
                     )}
@@ -362,6 +369,8 @@ export function ContactSection({
                       />
                       <input
                         type="tel"
+                        name="phone"
+                        autoComplete="tel"
                         required
                         value={phone}
                         onChange={(e) => {
@@ -371,6 +380,7 @@ export function ContactSection({
                         placeholder="أدخل رقم الهاتف"
                         inputMode="numeric"
                         aria-invalid={Boolean(errors.phone)}
+                        aria-describedby={errors.phone ? 'quote-phone-error' : undefined}
                         className={`w-full rounded-md border bg-[#FDFBF7] pr-10 pl-4 py-3 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus:outline-none focus:ring-2 focus:ring-gold-accent/20 focus:bg-light-surface-container-lowest transition-all ${
                           errors.phone
                             ? 'border-light-error focus:border-light-error focus:ring-light-error/15'
@@ -379,7 +389,11 @@ export function ContactSection({
                       />
                     </div>
                     {errors.phone && (
-                      <span className="font-body text-body-sm text-light-error">
+                      <span
+                        id="quote-phone-error"
+                        role="alert"
+                        className="font-body text-body-sm text-light-error"
+                      >
                         {errors.phone}
                       </span>
                     )}
@@ -421,17 +435,17 @@ export function ContactSection({
                     type="submit"
                     className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-obsidian text-on-obsidian rounded-md font-label text-label-lg whitespace-nowrap transition-all duration-state-change hover:bg-gold-bright hover:text-on-gold-bright hover:shadow-[0_12px_24px_-12px_rgba(198,162,90,0.45)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary cursor-pointer"
                   >
-                    <span>تجهيز طلب عرض السعر</span>
+                    <span>اطلب عرض سعر</span>
                     <ArrowLeft
                       className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-1"
                       aria-hidden="true"
                     />
                   </button>
                 </div>
-              </motion.form>
+              </m.form>
             )}
             </AnimatePresence>
-          </motion.div>
+          </m.div>
         </div>
 
         <div className="mt-10 pt-5 border-t border-gold-accent/25 flex items-center justify-center sm:justify-start">

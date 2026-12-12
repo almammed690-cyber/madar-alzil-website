@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  خريطة موقع وارف للمظلات والسواتر (Sitemap)
+  خريطة موقع وارف للمظلات والسواتر والمقاولات (Sitemap)
   ملاحظة: عند تعيين متغير البيئة VITE_SITE_URL=https://yourdomain.com وإعادة البناء (npm run build)،
   يتم استبدال النطاق الافتراضي أدناه برابط موقعك الرسمي تلقائياً في dist/sitemap.xml و dist/robots.txt.
 -->
@@ -14,11 +14,11 @@
     <priority>1.0</priority>
     <image:image>
       <image:loc>https://example.com/images/enhanced/waref-riyadh-shades-pergolas-hero.jpg</image:loc>
-      <image:title>وارف للمظلات والسواتر — برجولات وجلسات خارجية بالرياض</image:title>
+      <image:title>وارف للمظلات والسواتر والمقاولات — البرجولات والمجالس الزجاجية</image:title>
     </image:image>
     <image:image>
       <image:loc>https://example.com/images/enhanced/riyadh-car-shade-cantilever-night.jpg</image:loc>
-      <image:title>مظلة سيارات كابولي بإضاءة ليلية بالرياض من وارف للمظلات والسواتر</image:title>
+      <image:title>مظلة كابولي مقوسة بإضاءة ليلية وزخرفة قص ليزر من تنفيذ وارف</image:title>
     </image:image>
   </url>
   <url>
@@ -27,7 +27,7 @@
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://example.com/images/enhanced/riyadh-car-shade-cantilever-night.jpg</image:loc>
-      <image:title>مظلات سيارات الرياض كابولي وشد إنشائي من وارف للمظلات والسواتر</image:title>
+      <image:title>مظلات السيارات — أنظمة الكابولي والشد الإنشائي</image:title>
     </image:image>
   </url>
   <url>
@@ -36,7 +36,7 @@
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://example.com/images/enhanced/riyadh-outdoor-gold-canopy-shade.jpg</image:loc>
-      <image:title>المظلات الخارجية ومظلات منازل بالرياض من وارف للمظلات والسواتر</image:title>
+      <image:title>المظلات الخارجية للواجهات والممرات والأنظمة القابلة للسحب</image:title>
     </image:image>
   </url>
   <url>
@@ -45,7 +45,7 @@
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://example.com/images/enhanced/riyadh-black-louver-privacy-screen.jpg</image:loc>
-      <image:title>سواتر الرياض وسواتر منازل شرائح حديد وقص ليزر من وارف للمظلات والسواتر</image:title>
+      <image:title>أعمال السواتر بشرائح الحديد وقص الليزر للأسوار والأسطح</image:title>
     </image:image>
   </url>
   <url>
@@ -54,7 +54,7 @@
     <priority>0.9</priority>
     <image:image>
       <image:loc>https://example.com/images/enhanced/riyadh-glass-majlis-outdoor-seating.jpg</image:loc>
-      <image:title>برجولات الرياض وجلسات خارجية ومجالس زجاجية من وارف للمظلات والسواتر</image:title>
+      <image:title>البرجولات والجلسات الخارجية والمجالس الزجاجية</image:title>
     </image:image>
   </url>
   <url>
@@ -62,8 +62,8 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <image:image>
-      <image:loc>https://example.com/images/enhanced/riyadh-polycarbonate-door-canopy.jpg</image:loc>
-      <image:title>غرف ساندوتش بانل ومظلات أبواب بولي كربونيت بالرياض من وارف</image:title>
+      <image:loc>https://example.com/images/enhanced/riyadh-sandwich-panel-room.jpg</image:loc>
+      <image:title>أعمال المقاولات والإنشاءات والهناجر ومحطات الوقود وغرف الساندوتش بانل</image:title>
     </image:image>
   </url>
 </urlset>
