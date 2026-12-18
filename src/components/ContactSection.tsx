@@ -3,6 +3,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { ArrowLeft, Check, CheckCircle2, Copy, Phone } from 'lucide-react';
 import { CONTACT_INFO, DEVELOPER_CREDIT, SERVICES, type ServiceId } from '../data/siteData';
 import {
+  buildGeneralWhatsAppUrl,
   buildQuoteSummaryText,
   buildWhatsAppUrl,
   sanitizePhone,
@@ -132,7 +133,7 @@ export function ContactSection({
               </a>
 
               <a
-                href={CONTACT_INFO.whatsappHref}
+                href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`التواصل عبر واتساب على الرقم ${CONTACT_INFO.phoneDisplay}`}

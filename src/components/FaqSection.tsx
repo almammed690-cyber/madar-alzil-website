@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, Phone } from 'lucide-react';
 import { AnimatePresence, m } from 'motion/react';
 import { CONTACT_INFO, FAQ_ITEMS } from '../data/siteData';
-import { toggleAccordionId } from '../utils/quoteUtils';
+import { buildGeneralWhatsAppUrl, toggleAccordionId } from '../utils/quoteUtils';
 import { WhatsAppIcon } from './Icons';
 
 const ACCORDION_EASE = [0.22, 1, 0.36, 1] as const;
@@ -44,7 +44,7 @@ export function FaqSection() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
-                href={CONTACT_INFO.whatsappHref}
+                href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-whatsapp text-on-whatsapp rounded-md font-label text-label-md whitespace-nowrap hover:bg-whatsapp-hover active:scale-[0.98] transition-all"

@@ -1,8 +1,15 @@
 import { Phone } from 'lucide-react';
 import { CONTACT_INFO } from '../data/siteData';
+import { buildGeneralWhatsAppUrl } from '../utils/quoteUtils';
 import { WhatsAppIcon } from './Icons';
 
-export function FloatingWhatsApp() {
+interface FloatingWhatsAppProps {
+  activeServiceTitle?: string;
+}
+
+export function FloatingWhatsApp({ activeServiceTitle }: FloatingWhatsAppProps) {
+  const whatsappUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay, activeServiceTitle);
+
   return (
     <aside
       aria-label="التواصل السريع"
@@ -18,7 +25,7 @@ export function FloatingWhatsApp() {
       </a>
 
       <a
-        href={CONTACT_INFO.whatsappHref}
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         title={`مراسلة عبر واتساب: ${CONTACT_INFO.phoneDisplay}`}

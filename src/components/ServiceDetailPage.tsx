@@ -1,6 +1,14 @@
-import { useRef } from 'react';
-import { m, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
-import { ArrowLeft, ArrowRight, Check, Expand, Phone } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  m,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'motion/react';
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Expand, Phone } from 'lucide-react';
+import { ARTICLES_META } from '../data/articlesMeta';
 import {
   CONTACT_INFO,
   PROJECTS,
@@ -10,10 +18,13 @@ import {
   type ServiceItem,
 } from '../data/siteData';
 import {
+  buildArticleRoutePath,
+  buildArticlesRoutePath,
   buildServiceRoutePath,
   buildServiceWhatsAppUrl,
   filterProjectsByCategory,
   getProjectImagePositionClass,
+  toggleAccordionId,
 } from '../utils/quoteUtils';
 import { WhatsAppIcon } from './Icons';
 import { ResilientImage } from './ResilientImage';
@@ -25,6 +36,8 @@ interface ServiceDetailPageProps {
   onSelectOtherService: (serviceId: ServiceId) => void;
   onSelectProject: (project: ProjectItem, list: ProjectItem[], index: number) => void;
   onRequestQuote: (serviceId: ServiceId, note: string) => void;
+  onOpenArticle: (slug: string) => void;
+  onOpenArticlesHub: () => void;
 }
 
 export function ServiceDetailPage({
@@ -33,6 +46,8 @@ export function ServiceDetailPage({
   onSelectOtherService,
   onSelectProject,
   onRequestQuote,
+  onOpenArticle,
+  onOpenArticlesHub,
 }: ServiceDetailPageProps) {
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -48,8 +63,26 @@ export function ServiceDetailPage({
   const heroPhotoY = useTransform(smoothScroll, [0, 1], [-8, 22]);
   const heroPhotoScale = useTransform(smoothScroll, [0, 1], [1.03, 1.08]);
 
+  const [openFaqId, setOpenFaqId] = useState<string | null>(service.faqs[0]?.id ?? null);
+
+  useEffect(() => {
+    setOpenFaqId(service.faqs[0]?.id ?? null);
+  }, [service.id, service.faqs]);
+
   const serviceProjects = filterProjectsByCategory(PROJECTS, service.id);
   const otherServices = SERVICES.filter((item) => item.id !== service.id);
+  const directArticles = ARTICLES_META.filter((item) => item.serviceId === service.id);
+  const relatedArticles =
+    directArticles.length >= 2
+      ? directArticles.slice(0, 3)
+      : [
+          ...directArticles,
+          ...ARTICLES_META.filter(
+            (item) =>
+              item.slug === 'choosing-shades-and-fences-contractor' &&
+              !directArticles.some((d) => d.slug === item.slug)
+          ),
+        ].slice(0, 3);
   const whatsappUrl = buildServiceWhatsAppUrl(CONTACT_INFO.phoneDisplay, service.title);
 
   const primaryProjectIndex = Math.max(
@@ -381,8 +414,139 @@ export function ServiceDetailPage({
         </div>
       </section>
 
+      {/* الأسئلة الشائعة المخصصة لهذه الخدمة */}
+      {service.faqs.length > 0 && (
+        <section
+          aria-labelledby="service-faq-heading"
+          className="section-gold-wash-light py-section-sm lg:py-section-lg border-b border-gold-accent/25"
+        >
+          <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+              <m.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.56, ease: REVEAL_EASE }}
+                className="lg:col-span-4 flex flex-col gap-5"
+              >
+                <div className="flex flex-col gap-2">
+                  <span className="inline-flex items-center gap-2.5 font-label text-label-md text-light-secondary">
+                    <span
+                      aria-hidden="true"
+                      className="w-6 h-[1.5px] bg-gradient-to-l from-gold-accent to-gold-accent/20"
+                    />
+                    <span>الأسئلة الشائعة</span>
+                  </span>
+                  <h2
+                    id="service-faq-heading"
+                    className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance"
+                  >
+                    استفسارات شائعة حول {service.title}
+                  </h2>
+                </div>
+
+                <p className="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  إجابات مختصرة توضح الفوارق الفنية، وخيارات الخامات، وطريقة طلب المعاينة
+                  والتسعير في الرياض لقسم {service.title}.
+                </p>
+
+                <div className="flex flex-wrap items-center gap-3 pt-1">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-whatsapp text-on-whatsapp rounded-md font-label text-label-md whitespace-nowrap hover:bg-whatsapp-hover active:scale-[0.98] transition-all"
+                  >
+                    <WhatsAppIcon className="w-4 h-4 shrink-0" />
+                    <span>استفسار واتساب</span>
+                  </a>
+                  <a
+                    href={CONTACT_INFO.phoneHref}
+                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-obsidian text-on-obsidian rounded-md font-mono text-label-md whitespace-nowrap hover:bg-obsidian-elevated active:scale-[0.98] transition-all"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-gold-bright shrink-0" aria-hidden="true" />
+                    <span dir="ltr" className="tabular-nums">
+                      {CONTACT_INFO.phoneDisplay}
+                    </span>
+                  </a>
+                </div>
+              </m.div>
+
+              <m.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.58, delay: 0.06, ease: REVEAL_EASE }}
+                className="lg:col-span-8 flex flex-col gap-4.5"
+              >
+                {service.faqs.map((faq) => {
+                  const isOpen = openFaqId === faq.id;
+                  const panelId = `${faq.id}-panel`;
+                  const buttonId = `${faq.id}-button`;
+
+                  return (
+                    <div
+                      key={faq.id}
+                      className={`card-gold-frame rounded-lg ${
+                        isOpen ? 'card-gold-frame-active' : ''
+                      }`}
+                    >
+                      <h3 className="m-0">
+                        <button
+                          id={buttonId}
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => setOpenFaqId((prev) => toggleAccordionId(prev, faq.id))}
+                          className="w-full px-5 sm:px-6 py-4 sm:py-5 text-right flex items-center justify-between gap-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-light-secondary cursor-pointer"
+                        >
+                          <span
+                            className={`font-headline text-title-lg transition-colors duration-200 ${
+                              isOpen ? 'text-light-secondary' : 'text-light-on-surface'
+                            }`}
+                          >
+                            {faq.question}
+                          </span>
+                          <ChevronDown
+                            className={`w-5 h-5 text-light-secondary shrink-0 transition-transform duration-300 ${
+                              isOpen ? 'rotate-180' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </h3>
+
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <m.div
+                            id={panelId}
+                            role="region"
+                            aria-labelledby={buttonId}
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.28, ease: REVEAL_EASE }}
+                            className="overflow-hidden"
+                          >
+                            <div className="px-5 sm:px-6 pb-5 pt-2.5 border-t border-gold-accent/50">
+                              <p className="font-body text-body-md text-light-on-surface-variant text-pretty leading-relaxed">
+                                {faq.answer}
+                              </p>
+                            </div>
+                          </m.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
+              </m.div>
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* شريط طلب عرض السعر عبر واتساب + التنقل السريع بين الخدمات */}
-      <section className="section-gold-wash-light py-section-sm lg:py-section-lg">
+      <section className="section-gold-wash-warm py-section-sm lg:py-section-lg">
         <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10 flex flex-col gap-12">
           <m.div
             initial={{ opacity: 0, y: 16 }}
@@ -453,6 +617,56 @@ export function ServiceDetailPage({
               </button>
             </div>
           </m.div>
+
+          {relatedArticles.length > 0 && (
+            <div className="flex flex-col gap-5">
+              <div className="flex items-center justify-between gap-4 border-b border-gold-accent/25 pb-4">
+                <h3 className="font-headline text-title-lg text-light-on-surface">
+                  مقالات وإرشادات ذات صلة
+                </h3>
+                <a
+                  href={buildArticlesRoutePath()}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    onOpenArticlesHub();
+                  }}
+                  className="font-label text-label-sm text-light-secondary hover:text-light-on-surface transition-colors"
+                >
+                  جميع المقالات
+                </a>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6">
+                {relatedArticles.map((article) => (
+                  <a
+                    key={article.slug}
+                    href={buildArticleRoutePath(article.slug)}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      onOpenArticle(article.slug);
+                    }}
+                    className="group card-gold-frame rounded-lg p-5 flex flex-col gap-2.5 hover:-translate-y-1 transition-all"
+                  >
+                    <span className="font-label text-label-sm text-light-secondary">
+                      {article.categoryLabel} · قراءة {article.readingMinutes} دقائق
+                    </span>
+                    <h4 className="font-headline text-label-lg text-light-on-surface group-hover:text-light-secondary transition-colors leading-snug">
+                      {article.title}
+                    </h4>
+                    <span className="mt-auto pt-2 inline-flex items-center gap-1.5 font-label text-label-sm text-light-secondary">
+                      <span>قراءة المقال</span>
+                      <ArrowLeft
+                        className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:-translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="flex flex-col gap-5">
             <div className="flex items-center justify-between gap-4 border-b border-gold-accent/25 pb-4">

@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# عند تعيين متغير البيئة VITE_SITE_URL=https://yourdomain.com أثناء البناء،
-# يتم إضافة سطر Sitemap بالرابط الكامل المطلق تلقائياً في dist/robots.txt
+Sitemap: https://warifmazalat.com/sitemap.xml

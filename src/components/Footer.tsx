@@ -6,15 +6,16 @@ import {
   SERVICES,
   type ServiceId,
 } from '../data/siteData';
-import { buildServiceRoutePath } from '../utils/quoteUtils';
+import { buildGeneralWhatsAppUrl, buildServiceRoutePath } from '../utils/quoteUtils';
 import { BrandLogo, WhatsAppIcon } from './Icons';
 
 interface FooterProps {
   onSelectServiceId: (serviceId: ServiceId) => void;
   onNavigateSection: (sectionId: string) => void;
+  onOpenArticles: () => void;
 }
 
-export function Footer({ onSelectServiceId, onNavigateSection }: FooterProps) {
+export function Footer({ onSelectServiceId, onNavigateSection, onOpenArticles }: FooterProps) {
   const handleServiceLink = (e: React.MouseEvent<HTMLAnchorElement>, serviceId: ServiceId) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
@@ -28,6 +29,10 @@ export function Footer({ onSelectServiceId, onNavigateSection }: FooterProps) {
       return;
     }
     e.preventDefault();
+    if (sectionId === 'articles') {
+      onOpenArticles();
+      return;
+    }
     onNavigateSection(sectionId);
   };
 
@@ -52,6 +57,9 @@ export function Footer({ onSelectServiceId, onNavigateSection }: FooterProps) {
               شركة متخصصة في تنفيذ أعمال المظلات والسواتر والبرجولات، إلى جانب الهناجر
               والمنشآت، وإنشاء وتجهيز محطات الوقود، وغرف الساندوتش بانل وأعمال المقاولات
               والإنشاءات.
+            </p>
+            <p className="font-label text-label-sm text-gold-bright/90">
+              الرياض — المملكة العربية السعودية
             </p>
           </div>
 
@@ -101,7 +109,7 @@ export function Footer({ onSelectServiceId, onNavigateSection }: FooterProps) {
               <span dir="ltr">{CONTACT_INFO.phoneDisplay}</span>
             </a>
             <a
-              href={CONTACT_INFO.whatsappHref}
+              href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-whatsapp text-on-whatsapp font-label text-label-md hover:bg-whatsapp-hover active:scale-[0.98] transition-all self-start"

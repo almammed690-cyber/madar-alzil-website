@@ -5,6 +5,7 @@ import type {
   ProjectItem,
   ServiceId,
 } from '../data/siteData';
+import { ARTICLE_SLUGS } from '../data/articlesMeta';
 
 export interface QuoteFormInput {
   fullName: string;
@@ -123,6 +124,13 @@ const VALID_SERVICE_IDS: readonly ServiceId[] = [
   'misc',
 ] as const;
 
+export type AppRoute =
+  | { type: 'home' }
+  | { type: 'service'; serviceId: ServiceId }
+  | { type: 'articles' }
+  | { type: 'article'; slug: string }
+  | { type: 'not-found' };
+
 export function isValidServiceId(value: string): value is ServiceId {
   return (VALID_SERVICE_IDS as readonly string[]).includes(value);
 }
@@ -135,6 +143,14 @@ export function buildServiceRouteHash(serviceId: ServiceId): string {
   return `#/services/${serviceId}`;
 }
 
+export function buildArticlesRoutePath(): string {
+  return '/articles';
+}
+
+export function buildArticleRoutePath(slug: string): string {
+  return `/articles/${slug}`;
+}
+
 export function parseServiceRoute(routeOrHash: string): ServiceId | null {
   const cleaned = routeOrHash.trim().replace(/^#/, '');
   const match = cleaned.match(/^\/services\/([a-z-]+)\/?$/);
@@ -145,6 +161,65 @@ export function parseServiceRoute(routeOrHash: string): ServiceId | null {
 
 export function parseServiceLocation(pathname: string, hash = ''): ServiceId | null {
   return parseServiceRoute(pathname) ?? parseServiceRoute(hash);
+}
+
+export function parseArticleSlug(routeOrHash: string): string | null {
+  const cleaned = routeOrHash.trim().replace(/^#/, '');
+  const match = cleaned.match(/^\/articles\/([a-z0-9-]+)\/?$/i);
+  if (!match) return null;
+  const candidate = match[1].toLowerCase();
+  return ARTICLE_SLUGS.includes(candidate) ? candidate : null;
+}
+
+export function isArticlesHubRoute(routeOrHash: string): boolean {
+  const cleaned = routeOrHash.trim().replace(/^#/, '');
+  return /^\/articles\/?$/i.test(cleaned);
+}
+
+export function parseAppLocation(pathname: string, hash = ''): AppRoute {
+  const normalizedPath = (pathname || '/').trim().replace(/\/+$/, '') || '/';
+  const normalizedHash = (hash || '').trim();
+
+  const serviceFromPath = parseServiceRoute(normalizedPath);
+  if (serviceFromPath) {
+    return { type: 'service', serviceId: serviceFromPath };
+  }
+
+  if (isArticlesHubRoute(normalizedPath)) {
+    return { type: 'articles' };
+  }
+
+  const articleFromPath = parseArticleSlug(normalizedPath);
+  if (articleFromPath) {
+    return { type: 'article', slug: articleFromPath };
+  }
+
+  if (normalizedPath === '/' || normalizedPath === '/index.html') {
+    const serviceFromHash = parseServiceRoute(normalizedHash);
+    if (serviceFromHash) {
+      return { type: 'service', serviceId: serviceFromHash };
+    }
+    if (isArticlesHubRoute(normalizedHash)) {
+      return { type: 'articles' };
+    }
+    const articleFromHash = parseArticleSlug(normalizedHash);
+    if (articleFromHash) {
+      return { type: 'article', slug: articleFromHash };
+    }
+    return { type: 'home' };
+  }
+
+  return { type: 'not-found' };
+}
+
+export const DEFAULT_WHATSAPP_INQUIRY =
+  'السلام عليكم، أرغب في الاستفسار وطلب عرض سعر من شركة وارف للمظلات والسواتر.';
+
+export function buildGeneralWhatsAppUrl(phoneDigits: string, serviceTitle?: string): string {
+  if (serviceTitle && serviceTitle.trim()) {
+    return buildServiceWhatsAppUrl(phoneDigits, serviceTitle.trim());
+  }
+  return buildWhatsAppUrl(phoneDigits, DEFAULT_WHATSAPP_INQUIRY);
 }
 
 export function buildServiceWhatsAppUrl(phoneDigits: string, serviceTitle: string): string {

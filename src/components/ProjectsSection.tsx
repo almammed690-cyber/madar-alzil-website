@@ -52,7 +52,7 @@ export function ProjectsSection({
                 <span>معرض الأعمال</span>
               </span>
               <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
-                نماذج من أعمالنا المنفذة
+                نماذج من التصاميم والأعمال
               </h2>
             </div>
             <p className="font-body text-body-sm text-light-on-surface-variant">
@@ -147,13 +147,16 @@ export function ProjectsSection({
                       </span>
                     </div>
 
-                    <div className="p-5 lg:p-6 flex flex-col gap-1.5 flex-1 w-full">
+                    <div className="p-5 lg:p-6 flex flex-col gap-2 flex-1 w-full">
                       <span className="font-label text-label-sm text-light-secondary">
                         {project.categoryLabel}
                       </span>
                       <h3 className="font-headline text-headline-sm text-light-on-surface group-hover:text-light-secondary transition-colors">
                         {project.title}
                       </h3>
+                      <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed line-clamp-2">
+                        {project.description}
+                      </p>
                     </div>
                   </button>
                 </ShowcaseImageFrame>

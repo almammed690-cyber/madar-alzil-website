@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildArticleRoutePath,
+  buildArticlesRoutePath,
+  buildGeneralWhatsAppUrl,
   buildQuoteSummaryText,
   buildServiceRouteHash,
   buildServiceWhatsAppUrl,
@@ -14,13 +17,20 @@ import {
   getConfirmedStats,
   getGalleryCardSpan,
   getProjectImagePositionClass,
+  isArticlesHubRoute,
   isValidPhone,
   normalizeDigits,
+  parseAppLocation,
+  parseArticleSlug,
   parseServiceRoute,
   sanitizePhone,
   toggleAccordionId,
   validateQuoteForm,
 } from './quoteUtils';
+import {
+  ARTICLES_META,
+  filterArticlesByCategory,
+} from '../data/articlesMeta';
 import {
   BRAND_INFO,
   COMPANY_OVERVIEW,
@@ -149,12 +159,38 @@ test('service page routing parses valid service hashes and ignores section ancho
   assert.equal(parseServiceRoute(''), null);
 });
 
-test('buildServiceWhatsAppUrl generates pre-filled Arabic quote message for the selected service', () => {
-  const url = buildServiceWhatsAppUrl('+966559688954', 'مظلات السيارات');
-  assert.ok(url.startsWith('https://wa.me/966559688954?text='));
-  const decoded = decodeURIComponent(url.split('?text=')[1]);
-  assert.match(decoded, /مظلات السيارات/);
-  assert.match(decoded, /وارف للمظلات والسواتر/);
+test('buildServiceWhatsAppUrl and buildGeneralWhatsAppUrl generate pre-filled Arabic quote messages', () => {
+  const serviceUrl = buildServiceWhatsAppUrl('+966559688954', 'مظلات السيارات');
+  assert.ok(serviceUrl.startsWith('https://wa.me/966559688954?text='));
+  const decodedService = decodeURIComponent(serviceUrl.split('?text=')[1]);
+  assert.match(decodedService, /مظلات السيارات/);
+  assert.match(decodedService, /وارف للمظلات والسواتر/);
+
+  const generalUrl = buildGeneralWhatsAppUrl('+966559688954');
+  assert.ok(generalUrl.startsWith('https://wa.me/966559688954?text='));
+  const decodedGeneral = decodeURIComponent(generalUrl.split('?text=')[1]);
+  assert.match(decodedGeneral, /عرض سعر/);
+  assert.match(decodedGeneral, /وارف للمظلات والسواتر/);
+
+  assert.equal(buildGeneralWhatsAppUrl('+966559688954', 'أعمال السواتر').includes('text='), true);
+});
+
+test('all 5 services include 4 tailored FAQs with zero fabricated prices or warranties', () => {
+  const seenIds = new Set<string>();
+  for (const service of SERVICES) {
+    assert.ok(service.faqs.length >= 4, `Expected at least 4 FAQs for ${service.id}`);
+    const serviceFaqCorpus = service.faqs.map((f) => `${f.question}\n${f.answer}`).join('\n');
+    assert.match(serviceFaqCorpus, /\+966559688954/);
+    assert.doesNotMatch(
+      serviceFaqCorpus,
+      /\d+\s*(?:ريال|ر\.س|SAR)|ضمان\s*\d+\s*سنوات|خصم\s*\d+%/i
+    );
+    for (const faq of service.faqs) {
+      assert.equal(seenIds.has(faq.id), false, `Duplicate FAQ id: ${faq.id}`);
+      seenIds.add(faq.id);
+      assert.ok(faq.question.trim().endsWith('؟'), `Expected Arabic question mark on ${faq.id}`);
+    }
+  }
 });
 
 test('computeSubtleTilt clamps rotation gently and stays zero at center or degenerate rect', () => {
@@ -283,4 +319,41 @@ test('getProjectImagePositionClass maps every project crop focus to a clean stat
       `Unexpected imageCropFocus for ${project.id}: ${project.imageCropFocus}`
     );
   }
+});
+
+test('parseAppLocation handles home, services, articles hub, all 10 article slugs, trailing slashes, and 404 fallback', () => {
+  assert.deepEqual(parseAppLocation('/', ''), { type: 'home' });
+  assert.deepEqual(parseAppLocation('/index.html', ''), { type: 'home' });
+  assert.deepEqual(parseAppLocation('/', '#faq'), { type: 'home' });
+  assert.deepEqual(parseAppLocation('/services/car-shades/', ''), {
+    type: 'service',
+    serviceId: 'car-shades',
+  });
+  assert.equal(buildArticlesRoutePath(), '/articles');
+  assert.equal(isArticlesHubRoute('/articles/'), true);
+  assert.deepEqual(parseAppLocation('/articles', ''), { type: 'articles' });
+  assert.deepEqual(parseAppLocation('/articles/', ''), { type: 'articles' });
+  assert.deepEqual(parseAppLocation('/', '#/articles'), { type: 'articles' });
+
+  for (const article of ARTICLES_META) {
+    const path = buildArticleRoutePath(article.slug);
+    assert.equal(parseArticleSlug(path), article.slug);
+    assert.deepEqual(parseAppLocation(path, ''), { type: 'article', slug: article.slug });
+    assert.deepEqual(parseAppLocation(`${path}/`, ''), { type: 'article', slug: article.slug });
+  }
+
+  assert.deepEqual(parseAppLocation('/articles/non-existent-article', ''), {
+    type: 'not-found',
+  });
+  assert.deepEqual(parseAppLocation('/some-unknown-page', ''), { type: 'not-found' });
+});
+
+test('filterArticlesByCategory returns all 10 articles or filtered category subsets cleanly', () => {
+  assert.equal(filterArticlesByCategory(ARTICLES_META, 'all').length, 10);
+  const carShades = filterArticlesByCategory(ARTICLES_META, 'car-shades');
+  const fences = filterArticlesByCategory(ARTICLES_META, 'fences');
+  assert.ok(carShades.length >= 3);
+  assert.ok(fences.length >= 2);
+  assert.ok(carShades.every((item) => item.categoryId === 'car-shades'));
+  assert.ok(fences.every((item) => item.categoryId === 'fences'));
 });

@@ -3,15 +3,25 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
-import { SERVICES } from './src/data/siteData.ts';
+import { ARTICLES_META } from './src/data/articlesMeta.ts';
+import { getArticleContentBySlug } from './src/data/articlesContent.ts';
+import { PROJECTS, SERVICES } from './src/data/siteData.ts';
 import {
+  ARTICLES_HUB_SEO_META,
   HOME_SEO_META,
+  NOT_FOUND_SEO_META,
   SERVICE_SEO_META,
   buildAbsoluteAssetUrl,
+  buildArticleJsonLd,
+  buildArticlesHubJsonLd,
   buildCanonicalUrl,
   buildHomeJsonLd,
+  buildOrganizationSchemaNode,
+  buildRobotsTxt,
   buildServiceJsonLd,
-  normalizeBaseUrl,
+  buildSitemapXml,
+  getArticleSeoMeta,
+  resolveOfficialSiteBaseUrl,
 } from './src/utils/seo.ts';
 import { buildOptimizedWebpSrcSet } from './src/utils/imageUtils.ts';
 
@@ -88,6 +98,8 @@ function applySeoToHtml(
     canonicalUrl: string;
     ogImageUrl: string;
     ogImageAlt: string;
+    ogType?: 'website' | 'article';
+    robots?: string;
     jsonLd: Record<string, unknown>;
     gscVerification?: string;
     noscriptHtml?: string;
@@ -98,6 +110,12 @@ function applySeoToHtml(
   let html = templateHtml;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(options.title)}</title>`);
   html = replaceCanonicalLink(html, options.canonicalUrl);
+  if (options.robots) {
+    html = replaceMetaTag(html, 'name', 'robots', options.robots);
+  }
+  if (options.ogType) {
+    html = replaceMetaTag(html, 'property', 'og:type', options.ogType);
+  }
   html = replaceMetaTag(html, 'name', 'description', options.description);
   html = replaceMetaTag(html, 'property', 'og:title', options.title);
   html = replaceMetaTag(html, 'property', 'og:description', options.description);
@@ -130,7 +148,9 @@ function applySeoToHtml(
 
 export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const siteBaseUrl = normalizeBaseUrl(env.VITE_SITE_URL || process.env.VITE_SITE_URL || '');
+  const siteBaseUrl = resolveOfficialSiteBaseUrl(
+    env.VITE_SITE_URL || process.env.VITE_SITE_URL
+  );
   const gscVerification = (env.VITE_GSC_VERIFICATION || process.env.VITE_GSC_VERIFICATION || '').trim();
 
   return {
@@ -163,7 +183,26 @@ export default defineConfig(({ command, mode }) => {
       // syncs sitemap.xml / robots.txt / GSC verification tag at build time.
       {
         name: 'waref-seo-static-pages',
-        apply: 'build',
+        configureServer(server): void {
+          server.middlewares.use((req, res, next) => {
+            const urlPath = (req.url || '').split('?')[0];
+            if (urlPath === '/sitemap.xml') {
+              res.statusCode = 200;
+              res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+              res.setHeader('Cache-Control', 'no-cache');
+              res.end(buildSitemapXml(siteBaseUrl, SERVICES, ARTICLES_META, PROJECTS));
+              return;
+            }
+            if (urlPath === '/robots.txt') {
+              res.statusCode = 200;
+              res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+              res.setHeader('Cache-Control', 'no-cache');
+              res.end(buildRobotsTxt(siteBaseUrl));
+              return;
+            }
+            next();
+          });
+        },
         closeBundle(error?: Error): void {
           if (error) {
             return;
@@ -197,9 +236,19 @@ export default defineConfig(({ command, mode }) => {
             const noscriptHtml = `
       <div style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:sans-serif;direction:rtl;text-align:right;">
         <nav aria-label="مسار الصفحة"><a href="/">وارف للمظلات والسواتر والمقاولات</a> / <span>${escapeHtmlAttr(service.title)}</span></nav>
-        <h1>${escapeHtmlAttr(service.title)} — وارف للمظلات والسواتر والمقاولات</h1>
+        <h1>${escapeHtmlAttr(service.title)} بالرياض — وارف للمظلات والسواتر والمقاولات</h1>
         <p>${escapeHtmlAttr(service.description)}</p>
         <ul>${service.specs.map((spec) => `<li>${escapeHtmlAttr(spec)}</li>`).join('')}</ul>
+        ${
+          service.faqs.length > 0
+            ? `<section><h2>الأسئلة الشائعة حول ${escapeHtmlAttr(service.title)}</h2>${service.faqs
+                .map(
+                  (faq) =>
+                    `<div><h3>${escapeHtmlAttr(faq.question)}</h3><p>${escapeHtmlAttr(faq.answer)}</p></div>`
+                )
+                .join('')}</section>`
+            : ''
+        }
         <p>للتواصل المباشر وطلب عرض سعر: <a href="tel:+966559688954">+966559688954</a> | <a href="https://wa.me/966559688954">تواصل معنا عبر واتساب</a></p>
       </div>
     `;
@@ -219,8 +268,113 @@ export default defineConfig(({ command, mode }) => {
             fs.writeFileSync(path.join(routeDir, 'index.html'), serviceHtml, 'utf-8');
           }
 
-          // 3. Prune unreferenced backup/raw upload directories from production dist/ only
-          //    (original workspace assets under public/ remain completely untouched)
+          // 3. Pre-render /articles Hub page
+          const articlesDir = path.join(distDir, 'articles');
+          fs.mkdirSync(articlesDir, { recursive: true });
+          const articlesHubNoscript = `
+      <div style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:sans-serif;direction:rtl;text-align:right;">
+        <nav aria-label="مسار الصفحة"><a href="/">وارف للمظلات والسواتر والمقاولات</a> / <span>المقالات والنصائح</span></nav>
+        <h1>المقالات والنصائح — دليل المظلات والسواتر والبرجولات</h1>
+        <p>${escapeHtmlAttr(ARTICLES_HUB_SEO_META.description)}</p>
+        <ul>
+          ${ARTICLES_META.map(
+            (article) =>
+              `<li><a href="/articles/${escapeHtmlAttr(article.slug)}">${escapeHtmlAttr(article.title)}</a> — ${escapeHtmlAttr(article.excerpt)}</li>`
+          ).join('')}
+        </ul>
+      </div>
+    `;
+          const articlesHubHtml = applySeoToHtml(baseIndexHtml, {
+            title: ARTICLES_HUB_SEO_META.title,
+            description: ARTICLES_HUB_SEO_META.description,
+            canonicalUrl: buildCanonicalUrl('/articles', siteBaseUrl),
+            ogImageUrl: buildAbsoluteAssetUrl(ARTICLES_HUB_SEO_META.ogImage, siteBaseUrl),
+            ogImageAlt: ARTICLES_HUB_SEO_META.ogImageAlt,
+            ogType: 'website',
+            jsonLd: buildArticlesHubJsonLd(siteBaseUrl, ARTICLES_META),
+            gscVerification,
+            noscriptHtml: articlesHubNoscript,
+            lcpImagePath: ARTICLES_META[0]?.coverImage.url,
+            lcpImageSizes: '(max-width: 767px) 94vw, (max-width: 1279px) 48vw, 680px',
+          });
+          fs.writeFileSync(path.join(articlesDir, 'index.html'), articlesHubHtml, 'utf-8');
+
+          // 4. Pre-render each standalone /articles/<slug> page
+          for (const article of ARTICLES_META) {
+            const meta = getArticleSeoMeta(article);
+            const content = getArticleContentBySlug(article.slug);
+            const relatedService = SERVICES.find((item) => item.id === article.serviceId) ?? null;
+            const slugDir = path.join(articlesDir, article.slug);
+            fs.mkdirSync(slugDir, { recursive: true });
+
+            const sectionsHtml = content
+              ? content.sections
+                  .map(
+                    (section) =>
+                      `<section><h2>${escapeHtmlAttr(section.heading)}</h2>${section.paragraphs
+                        .map((p) => `<p>${escapeHtmlAttr(p)}</p>`)
+                        .join('')}${
+                        section.bullets && section.bullets.length > 0
+                          ? `<ul>${section.bullets.map((b) => `<li>${escapeHtmlAttr(b)}</li>`).join('')}</ul>`
+                          : ''
+                      }</section>`
+                  )
+                  .join('')
+              : `<p>${escapeHtmlAttr(article.excerpt)}</p>`;
+
+            const articleNoscript = `
+      <article style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:sans-serif;direction:rtl;text-align:right;">
+        <nav aria-label="مسار المقال"><a href="/">وارف</a> / <a href="/articles">المقالات والنصائح</a> / <span>${escapeHtmlAttr(article.title)}</span></nav>
+        <h1>${escapeHtmlAttr(article.title)}</h1>
+        <p>${escapeHtmlAttr(article.publishedLabel)} · ${escapeHtmlAttr(article.categoryLabel)}</p>
+        ${sectionsHtml}
+        ${relatedService ? `<p>الخدمة المرتبطة: <a href="/services/${escapeHtmlAttr(relatedService.id)}">${escapeHtmlAttr(relatedService.title)}</a></p>` : ''}
+        <p>للتواصل المباشر وطلب عرض سعر: <a href="tel:+966559688954">+966559688954</a> | <a href="https://wa.me/966559688954">تواصل معنا عبر واتساب</a></p>
+      </article>
+    `;
+
+            const articleHtml = applySeoToHtml(baseIndexHtml, {
+              title: meta.title,
+              description: meta.description,
+              canonicalUrl: buildCanonicalUrl(meta.path, siteBaseUrl),
+              ogImageUrl: buildAbsoluteAssetUrl(meta.ogImage, siteBaseUrl),
+              ogImageAlt: meta.ogImageAlt,
+              ogType: 'article',
+              jsonLd: buildArticleJsonLd(siteBaseUrl, article, relatedService),
+              gscVerification,
+              noscriptHtml: articleNoscript,
+              lcpImagePath: article.coverImage.url,
+              lcpImageSizes: '(max-width: 1023px) 94vw, 48vw',
+            });
+            fs.writeFileSync(path.join(slugDir, 'index.html'), articleHtml, 'utf-8');
+          }
+
+          // 5. Pre-render dist/404.html with explicit noindex, nofollow for Cloudflare Pages
+          const notFoundNoscript = `
+      <div style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:sans-serif;direction:rtl;text-align:right;">
+        <h1>الصفحة المطلوبة غير موجودة (404) — وارف للمظلات والسواتر</h1>
+        <p>${escapeHtmlAttr(NOT_FOUND_SEO_META.description)}</p>
+        <p><a href="/">العودة إلى الصفحة الرئيسية</a> | <a href="/articles">المقالات والنصائح</a></p>
+      </div>
+    `;
+          const notFoundHtml = applySeoToHtml(baseIndexHtml, {
+            title: NOT_FOUND_SEO_META.title,
+            description: NOT_FOUND_SEO_META.description,
+            canonicalUrl: buildCanonicalUrl(NOT_FOUND_SEO_META.path, siteBaseUrl),
+            ogImageUrl: buildAbsoluteAssetUrl(NOT_FOUND_SEO_META.ogImage, siteBaseUrl),
+            ogImageAlt: NOT_FOUND_SEO_META.ogImageAlt,
+            ogType: 'website',
+            robots: NOT_FOUND_SEO_META.robots,
+            jsonLd: {
+              '@context': 'https://schema.org',
+              '@graph': [buildOrganizationSchemaNode(siteBaseUrl)],
+            },
+            gscVerification,
+            noscriptHtml: notFoundNoscript,
+          });
+          fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');
+
+          // 6. Prune unreferenced backup/raw upload directories from production dist/ only
           for (const unusedRelPath of [
             'assets/aistudio',
             'images/excluded',
@@ -232,35 +386,28 @@ export default defineConfig(({ command, mode }) => {
             }
           }
 
-          // 4. Sync dist/sitemap.xml, dist/robots.txt, and dist/llms.txt with VITE_SITE_URL when provided
-          if (siteBaseUrl && /^https?:\/\//i.test(siteBaseUrl)) {
-            const distSitemap = path.join(distDir, 'sitemap.xml');
-            if (fs.existsSync(distSitemap)) {
-              const rawXml = fs.readFileSync(distSitemap, 'utf-8');
-              fs.writeFileSync(
-                distSitemap,
-                rawXml.replace(/https:\/\/example\.com/g, siteBaseUrl),
-                'utf-8'
-              );
-            }
-            const distRobots = path.join(distDir, 'robots.txt');
-            if (fs.existsSync(distRobots)) {
-              const rawRobots = fs.readFileSync(distRobots, 'utf-8').trimEnd();
-              const sitemapLine = `Sitemap: ${siteBaseUrl}/sitemap.xml`;
-              const updatedRobots = /^Sitemap:/im.test(rawRobots)
-                ? rawRobots.replace(/^Sitemap:.*$/im, sitemapLine)
-                : `${rawRobots}\n\n${sitemapLine}\n`;
-              fs.writeFileSync(distRobots, updatedRobots, 'utf-8');
-            }
-            const distLlms = path.join(distDir, 'llms.txt');
-            if (fs.existsSync(distLlms)) {
-              const rawLlms = fs.readFileSync(distLlms, 'utf-8');
-              const updatedLlms = rawLlms.replace(
-                /\]\(\/(services\/[a-z-]+|sitemap\.xml)?\)/g,
+          // 7. Generate dist/sitemap.xml & dist/robots.txt programmatically from project routes & assets
+          //    and keep dist/llms.txt synced with official siteBaseUrl
+          fs.writeFileSync(
+            path.join(distDir, 'sitemap.xml'),
+            buildSitemapXml(siteBaseUrl, SERVICES, ARTICLES_META, PROJECTS),
+            'utf-8'
+          );
+          fs.writeFileSync(
+            path.join(distDir, 'robots.txt'),
+            buildRobotsTxt(siteBaseUrl),
+            'utf-8'
+          );
+          const distLlms = path.join(distDir, 'llms.txt');
+          if (fs.existsSync(distLlms)) {
+            const rawLlms = fs.readFileSync(distLlms, 'utf-8');
+            const updatedLlms = rawLlms
+              .replace(/https:\/\/warifmazalat\.com/g, siteBaseUrl)
+              .replace(
+                /\]\(\/(services\/[a-z-]+|articles(?:\/[a-z0-9-]+)?|sitemap\.xml)?\)/g,
                 (_match, subPath?: string) => `](${siteBaseUrl}/${subPath ?? ''})`
               );
-              fs.writeFileSync(distLlms, updatedLlms, 'utf-8');
-            }
+            fs.writeFileSync(distLlms, updatedLlms, 'utf-8');
           }
         },
       },

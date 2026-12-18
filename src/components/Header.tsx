@@ -8,17 +8,24 @@ import {
 } from 'motion/react';
 import { Menu, Phone, X } from 'lucide-react';
 import { BRAND_INFO, CONTACT_INFO, NAV_ITEMS } from '../data/siteData';
+import { buildGeneralWhatsAppUrl } from '../utils/quoteUtils';
 import { BrandLogo, WhatsAppIcon } from './Icons';
 
 interface HeaderProps {
   activeSection: string;
   onQuoteClick: () => void;
   onNavigateSection: (sectionId: string) => void;
+  onNavigateArticles: () => void;
 }
 
 const MENU_EASE = [0.22, 1, 0.36, 1] as const;
 
-export function Header({ activeSection, onQuoteClick, onNavigateSection }: HeaderProps) {
+export function Header({
+  activeSection,
+  onQuoteClick,
+  onNavigateSection,
+  onNavigateArticles,
+}: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { scrollY, scrollYProgress } = useScroll();
@@ -55,6 +62,10 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
     }
     e.preventDefault();
     setMobileMenuOpen(false);
+    if (sectionId === 'articles') {
+      onNavigateArticles();
+      return;
+    }
     onNavigateSection(sectionId);
   };
 
@@ -72,7 +83,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
           : 'border-gold-accent/20 shadow-none'
       }`}
     >
-      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10 h-16 lg:h-20 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+      <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-6 xl:px-10 h-16 lg:h-20 flex items-center justify-between gap-2 sm:gap-4 lg:gap-3 xl:gap-6">
         <a
           href="/"
           onClick={(e) => handleNavClick(e, 'hero')}
@@ -82,7 +93,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
           <BrandLogo />
         </a>
 
-        <nav aria-label="التنقل الرئيسي" className="hidden lg:flex items-center gap-5 xl:gap-7">
+        <nav aria-label="التنقل الرئيسي" className="hidden lg:flex items-center gap-2.5 xl:gap-5 2xl:gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -91,7 +102,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={(e) => handleNavClick(e, item.id)}
-                className={`relative py-2 font-label text-label-md whitespace-nowrap shrink-0 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-bright rounded-sm ${
+                className={`relative py-2 font-label text-[13px] xl:text-label-md whitespace-nowrap shrink-0 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-bright rounded-sm ${
                   isActive
                     ? 'text-gold-bright'
                     : 'text-on-obsidian-elevated/90 hover:text-gold-bright/90'
@@ -122,7 +133,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
           </a>
 
           <a
-            href={CONTACT_INFO.whatsappHref}
+            href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`مراسلة عبر واتساب على الرقم ${CONTACT_INFO.phoneDisplay}`}
@@ -231,7 +242,7 @@ export function Header({ activeSection, onQuoteClick, onNavigateSection }: Heade
                         <span dir="ltr">{CONTACT_INFO.phoneDisplay}</span>
                       </a>
                       <a
-                        href={CONTACT_INFO.whatsappHref}
+                        href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center justify-center gap-2 min-h-[44px] py-2.5 px-3 rounded-sm bg-whatsapp text-on-whatsapp font-label text-label-md active:scale-[0.98] transition-all hover:bg-whatsapp-hover"

@@ -9,7 +9,7 @@
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <link rel="icon" type="image/svg+xml" href="/images/brand/logo-waref.svg" />
-    <!-- waref-canonical -->
+    <link rel="canonical" href="https://warifmazalat.com/" />
     <title>وارف للمظلات والسواتر | مظلات وسواتر وبرجولات الرياض</title>
     <meta
       name="description"
@@ -26,14 +26,14 @@
     />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ar_SA" />
-    <meta property="og:url" content="/" />
+    <meta property="og:url" content="https://warifmazalat.com/" />
     <meta
       property="og:image"
-      content="/images/enhanced/waref-riyadh-shades-pergolas-hero.jpg"
+      content="https://warifmazalat.com/images/enhanced/waref-riyadh-shades-pergolas-hero.jpg"
     />
     <meta
       property="og:image:alt"
-      content="برجولة ومجلس زجاجي خارجي بإطارات معدنية داكنة وإضاءة مسائية دافئة من تنفيذ وارف"
+      content="برجولة ومجلس زجاجي خارجي بإطارات معدنية داكنة وإضاءة مسائية دافئة"
     />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
@@ -46,11 +46,11 @@
     />
     <meta
       name="twitter:image"
-      content="/images/enhanced/waref-riyadh-shades-pergolas-hero.jpg"
+      content="https://warifmazalat.com/images/enhanced/waref-riyadh-shades-pergolas-hero.jpg"
     />
     <meta
       name="twitter:image:alt"
-      content="برجولة ومجلس زجاجي خارجي بإطارات معدنية داكنة وإضاءة مسائية دافئة من تنفيذ وارف"
+      content="برجولة ومجلس زجاجي خارجي بإطارات معدنية داكنة وإضاءة مسائية دافئة"
     />
     <!-- يُحقن وسم Google Search Console تلقائياً عند ضبط VITE_GSC_VERIFICATION أثناء البناء -->
     <link
@@ -66,15 +66,35 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "HomeAndConstructionBusiness",
-            "@id": "/#business",
+            "@type": "Organization",
+            "@id": "https://warifmazalat.com/#organization",
             "name": "وارف للمظلات والسواتر",
             "alternateName": ["وارف", "وارف للمظلات والسواتر والمقاولات"],
-            "description": "نقدم حلولًا متكاملة في تنفيذ المظلات والسواتر والمشاريع الإنشائية، إلى جانب أعمال المقاولات والهناجر وتجهيز محطات الوقود، مع الاهتمام بالتفاصيل ودقة التنفيذ بما يتناسب مع طبيعة كل مشروع.",
-            "url": "/",
+            "url": "https://warifmazalat.com/",
+            "logo": "https://warifmazalat.com/images/brand/logo-waref.svg",
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "telephone": "+966559688954",
+                "contactType": "customer service",
+                "areaServed": "SA",
+                "availableLanguage": ["ar"]
+              }
+            ]
+          },
+          {
+            "@type": "HomeAndConstructionBusiness",
+            "@id": "https://warifmazalat.com/#business",
+            "name": "وارف للمظلات والسواتر",
+            "alternateName": ["وارف", "وارف للمظلات والسواتر والمقاولات"],
+            "description": "وارف للمظلات والسواتر الرياض – تركيب مظلات سيارات ومظلات منازل، سواتر شرائح حديد وقص ليزر، برجولات وجلسات خارجية، وغرف ساندوتش بانل بتشطيب متقن. اطلب عرض سعر الآن.",
+            "url": "https://warifmazalat.com/",
             "telephone": "+966559688954",
-            "logo": "/images/brand/logo-waref.svg",
-            "image": "/images/enhanced/waref-riyadh-shades-pergolas-hero.jpg",
+            "logo": "https://warifmazalat.com/images/brand/logo-waref.svg",
+            "image": "https://warifmazalat.com/images/enhanced/waref-riyadh-shades-pergolas-hero.jpg",
+            "parentOrganization": {
+              "@id": "https://warifmazalat.com/#organization"
+            },
             "areaServed": {
               "@type": "City",
               "name": "الرياض",
@@ -101,7 +121,7 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "مظلات السيارات",
-                    "url": "/services/car-shades"
+                    "url": "https://warifmazalat.com/services/car-shades"
                   }
                 },
                 {
@@ -109,7 +129,7 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "المظلات الخارجية",
-                    "url": "/services/outdoor-shades"
+                    "url": "https://warifmazalat.com/services/outdoor-shades"
                   }
                 },
                 {
@@ -117,7 +137,7 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "أعمال السواتر",
-                    "url": "/services/fences"
+                    "url": "https://warifmazalat.com/services/fences"
                   }
                 },
                 {
@@ -125,7 +145,7 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "البرجولات والجلسات الخارجية",
-                    "url": "/services/pergolas"
+                    "url": "https://warifmazalat.com/services/pergolas"
                   }
                 },
                 {
@@ -133,7 +153,7 @@
                   "itemOffered": {
                     "@type": "Service",
                     "name": "أعمال المقاولات والإنشاءات",
-                    "url": "/services/misc"
+                    "url": "https://warifmazalat.com/services/misc"
                   }
                 }
               ]
@@ -141,17 +161,17 @@
           },
           {
             "@type": "WebSite",
-            "@id": "/#website",
+            "@id": "https://warifmazalat.com/#website",
             "name": "وارف للمظلات والسواتر",
-            "url": "/",
+            "url": "https://warifmazalat.com/",
             "inLanguage": "ar",
             "publisher": {
-              "@id": "/#business"
+              "@id": "https://warifmazalat.com/#organization"
             }
           },
           {
             "@type": "FAQPage",
-            "@id": "/#faq",
+            "@id": "https://warifmazalat.com/#faq",
             "mainEntity": [
               {
                 "@type": "Question",
@@ -242,6 +262,7 @@
             <li><a href="/services/fences">أعمال السواتر</a></li>
             <li><a href="/services/pergolas">البرجولات والجلسات الخارجية</a></li>
             <li><a href="/services/misc">أعمال المقاولات والإنشاءات والهناجر ومحطات الوقود والساندوتش بانل</a></li>
+            <li><a href="/articles">المقالات والنصائح</a></li>
           </ul>
         </nav>
         <p>

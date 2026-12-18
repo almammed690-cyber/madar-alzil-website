@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
+import { ArticlesPreviewSection } from './components/ArticlesPreviewSection';
 import { ContactSection } from './components/ContactSection';
 import type { ModalSelection } from './components/DetailModal';
 import { FaqSection } from './components/FaqSection';
@@ -11,6 +12,7 @@ import { ProjectGuideSection } from './components/ProjectGuideSection';
 import { ProjectsSection } from './components/ProjectsSection';
 import { ServicesSection } from './components/ServicesSection';
 import { WhyUsSection } from './components/WhyUsSection';
+import { getArticleSummaryBySlug } from './data/articlesMeta';
 import {
   NAV_ITEMS,
   SERVICES,
@@ -18,8 +20,15 @@ import {
   type ProjectItem,
   type ServiceId,
 } from './data/siteData';
-import { buildServiceRoutePath, parseServiceLocation } from './utils/quoteUtils';
-import { applyPageSeo } from './utils/seo';
+import {
+  buildArticleRoutePath,
+  buildArticlesRoutePath,
+  buildServiceRoutePath,
+  parseAppLocation,
+  type AppRoute,
+} from './utils/quoteUtils';
+import { initGoogleAnalytics, trackPageView } from './utils/analytics';
+import { applyPageSeo, type PageSeoContext } from './utils/seo';
 
 const DetailModal = lazy(() =>
   import('./components/DetailModal').then((module) => ({ default: module.DetailModal }))
@@ -31,13 +40,46 @@ const ServiceDetailPage = lazy(() =>
   }))
 );
 
+const ArticlesPage = lazy(() =>
+  import('./components/ArticlesPage').then((module) => ({
+    default: module.ArticlesPage,
+  }))
+);
+
+const ArticleDetailPage = lazy(() =>
+  import('./components/ArticleDetailPage').then((module) => ({
+    default: module.ArticleDetailPage,
+  }))
+);
+
+const NotFoundPage = lazy(() =>
+  import('./components/NotFoundPage').then((module) => ({
+    default: module.NotFoundPage,
+  }))
+);
+
 const PAGE_TRANSITION_EASE = [0.22, 1, 0.36, 1] as const;
 
+function getCanonicalRoutePath(route: AppRoute): string | null {
+  switch (route.type) {
+    case 'service':
+      return buildServiceRoutePath(route.serviceId);
+    case 'articles':
+      return buildArticlesRoutePath();
+    case 'article':
+      return buildArticleRoutePath(route.slug);
+    case 'home':
+    case 'not-found':
+    default:
+      return null;
+  }
+}
+
 export default function App() {
-  const [activeServicePage, setActiveServicePage] = useState<ServiceId | null>(() =>
+  const [route, setRoute] = useState<AppRoute>(() =>
     typeof window !== 'undefined'
-      ? parseServiceLocation(window.location.pathname, window.location.hash)
-      : null
+      ? parseAppLocation(window.location.pathname, window.location.hash)
+      : { type: 'home' }
   );
   const [activeSection, setActiveSection] = useState<string>('hero');
   const [activeProjectFilter, setActiveProjectFilter] = useState<ProjectCategory>('all');
@@ -51,26 +93,29 @@ export default function App() {
   const pendingFocusQuoteRef = useRef<boolean>(false);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
-  const currentService = activeServicePage
-    ? SERVICES.find((s) => s.id === activeServicePage) ?? null
-    : null;
+  const currentService =
+    route.type === 'service' ? SERVICES.find((s) => s.id === route.serviceId) ?? null : null;
+  const currentArticle =
+    route.type === 'article' ? getArticleSummaryBySlug(route.slug) : null;
 
-  // تحويل روابط الهاش القديمة (#/services/...) إلى مسارات نظيفة قابلة للأرشفة (/services/...)
+  // تحويل روابط الهاش القديمة والمسارات ذات الشرطة المائلة النهائية إلى مسارات نظيفة
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (activeServicePage && window.location.pathname !== buildServiceRoutePath(activeServicePage)) {
-      window.history.replaceState(null, '', buildServiceRoutePath(activeServicePage));
+    const expectedPath = getCanonicalRoutePath(route);
+    if (expectedPath && window.location.pathname !== expectedPath) {
+      window.history.replaceState(null, '', expectedPath);
     }
-  }, [activeServicePage]);
+  }, [route]);
 
-  // مزامنة مسار صفحات الخدمات مع شريط العنوان وزر الرجوع في المتصفح
+  // مزامنة المسارات مع شريط العنوان وزر الرجوع في المتصفح
   useEffect(() => {
     const syncFromLocation = () => {
-      const parsed = parseServiceLocation(window.location.pathname, window.location.hash);
-      setActiveServicePage(parsed);
+      const parsed = parseAppLocation(window.location.pathname, window.location.hash);
+      setRoute(parsed);
       setModalSelection(null);
-      if (parsed && window.location.pathname !== buildServiceRoutePath(parsed)) {
-        window.history.replaceState(null, '', buildServiceRoutePath(parsed));
+      const expectedPath = getCanonicalRoutePath(parsed);
+      if (expectedPath && window.location.pathname !== expectedPath) {
+        window.history.replaceState(null, '', expectedPath);
       }
     };
     window.addEventListener('popstate', syncFromLocation);
@@ -81,10 +126,35 @@ export default function App() {
     };
   }, []);
 
+  // تهيئة Google Analytics 4 تلقائياً فقط عند توفر معرف قياس حقيقي مضبوط في البيئة
+  useEffect(() => {
+    initGoogleAnalytics();
+  }, []);
+
   // تحديث بيانات SEO والبيانات المنظمة Schema والرابط الأساسي Canonical بحسب الصفحة المعروضة
   useEffect(() => {
-    applyPageSeo(currentService);
-  }, [currentService]);
+    let seoContext: PageSeoContext;
+    let trackedPath = '/';
+    if (route.type === 'service' && currentService) {
+      seoContext = { view: 'service', service: currentService };
+      trackedPath = buildServiceRoutePath(currentService.id);
+    } else if (route.type === 'articles') {
+      seoContext = { view: 'articles' };
+      trackedPath = buildArticlesRoutePath();
+    } else if (route.type === 'article' && currentArticle) {
+      seoContext = { view: 'article', article: currentArticle };
+      trackedPath = buildArticleRoutePath(currentArticle.slug);
+    } else if (route.type === 'not-found') {
+      seoContext = { view: 'not-found' };
+      trackedPath =
+        typeof window !== 'undefined' ? window.location.pathname || '/404.html' : '/404.html';
+    } else {
+      seoContext = { view: 'home' };
+      trackedPath = '/';
+    }
+    applyPageSeo(seoContext);
+    trackPageView(trackedPath, document.title);
+  }, [route, currentService, currentArticle]);
 
   const flushPendingHomeScroll = useCallback(() => {
     const targetId = pendingScrollTargetRef.current;
@@ -112,7 +182,7 @@ export default function App() {
   }, []);
 
   const handleViewExitComplete = useCallback(() => {
-    if (activeServicePage !== null) {
+    if (route.type !== 'home') {
       window.scrollTo({ top: 0, behavior: 'instant' });
       return;
     }
@@ -121,11 +191,11 @@ export default function App() {
     } else {
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-  }, [activeServicePage, flushPendingHomeScroll]);
+  }, [route.type, flushPendingHomeScroll]);
 
   // تتبع القسم النشط في الصفحة الرئيسية فقط
   useEffect(() => {
-    if (activeServicePage !== null) return;
+    if (route.type !== 'home') return;
 
     const sectionIds = NAV_ITEMS.map((item) => item.id);
     const elements = sectionIds
@@ -151,12 +221,30 @@ export default function App() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [activeServicePage]);
+  }, [route.type]);
 
   const handleOpenServicePage = (serviceId: ServiceId) => {
     setModalSelection(null);
-    setActiveServicePage(serviceId);
+    setRoute({ type: 'service', serviceId });
     const targetPath = buildServiceRoutePath(serviceId);
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState(null, '', targetPath);
+    }
+  };
+
+  const handleOpenArticlesHub = () => {
+    setModalSelection(null);
+    setRoute({ type: 'articles' });
+    const targetPath = buildArticlesRoutePath();
+    if (window.location.pathname !== targetPath || window.location.hash) {
+      window.history.pushState(null, '', targetPath);
+    }
+  };
+
+  const handleOpenArticle = (slug: string) => {
+    setModalSelection(null);
+    setRoute({ type: 'article', slug });
+    const targetPath = buildArticleRoutePath(slug);
     if (window.location.pathname !== targetPath || window.location.hash) {
       window.history.pushState(null, '', targetPath);
     }
@@ -165,9 +253,9 @@ export default function App() {
   const handleNavigateHomeSection = (sectionId: string) => {
     setModalSelection(null);
     const nextUrl = sectionId === 'hero' ? '/' : `/#${sectionId}`;
-    if (activeServicePage !== null) {
+    if (route.type !== 'home') {
       pendingScrollTargetRef.current = sectionId;
-      setActiveServicePage(null);
+      setRoute({ type: 'home' });
       window.history.pushState(null, '', nextUrl);
       return;
     }
@@ -193,10 +281,10 @@ export default function App() {
       setPrefillDetails((prev) => ({ text: note, key: prev.key + 1 }));
     }
 
-    if (activeServicePage !== null) {
+    if (route.type !== 'home') {
       pendingScrollTargetRef.current = 'quote-form';
       pendingFocusQuoteRef.current = true;
-      setActiveServicePage(null);
+      setRoute({ type: 'home' });
       window.history.pushState(null, '', '/#quote-form');
       return;
     }
@@ -229,6 +317,17 @@ export default function App() {
     });
   };
 
+  const headerActiveSection =
+    route.type === 'service'
+      ? 'services'
+      : route.type === 'articles' || route.type === 'article'
+        ? 'articles'
+        : route.type === 'not-found'
+          ? ''
+          : activeSection;
+
+  const activeServiceForQuote = currentService?.id ?? currentArticle?.serviceId;
+
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
@@ -241,9 +340,10 @@ export default function App() {
           </a>
 
           <Header
-            activeSection={activeServicePage ? 'services' : activeSection}
-            onQuoteClick={() => scrollToQuoteForm(activeServicePage ?? undefined)}
+            activeSection={headerActiveSection}
+            onQuoteClick={() => scrollToQuoteForm(activeServiceForQuote)}
             onNavigateSection={handleNavigateHomeSection}
+            onNavigateArticles={handleOpenArticlesHub}
           />
 
           <main id="main-content" className="flex-1">
@@ -252,7 +352,7 @@ export default function App() {
               initial={false}
               onExitComplete={handleViewExitComplete}
             >
-              {currentService ? (
+              {route.type === 'service' && currentService ? (
                 <m.div
                   key={`service-${currentService.id}`}
                   initial={{ opacity: 0, y: 12 }}
@@ -267,6 +367,59 @@ export default function App() {
                       onSelectOtherService={handleOpenServicePage}
                       onSelectProject={handleSelectGalleryProject}
                       onRequestQuote={(serviceId, note) => scrollToQuoteForm(serviceId, note)}
+                      onOpenArticle={handleOpenArticle}
+                      onOpenArticlesHub={handleOpenArticlesHub}
+                    />
+                  </Suspense>
+                </m.div>
+              ) : route.type === 'articles' ? (
+                <m.div
+                  key="articles-hub"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.26, ease: PAGE_TRANSITION_EASE }}
+                >
+                  <Suspense fallback={<div className="min-h-[70vh] bg-obsidian" />}>
+                    <ArticlesPage
+                      onBackHome={() => handleNavigateHomeSection('hero')}
+                      onSelectArticle={handleOpenArticle}
+                      onSelectService={handleOpenServicePage}
+                      onRequestQuote={() => scrollToQuoteForm()}
+                    />
+                  </Suspense>
+                </m.div>
+              ) : route.type === 'article' && currentArticle ? (
+                <m.div
+                  key={`article-${currentArticle.slug}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.26, ease: PAGE_TRANSITION_EASE }}
+                >
+                  <Suspense fallback={<div className="min-h-[70vh] bg-obsidian" />}>
+                    <ArticleDetailPage
+                      article={currentArticle}
+                      onBackToArticles={handleOpenArticlesHub}
+                      onBackHome={() => handleNavigateHomeSection('hero')}
+                      onSelectArticle={handleOpenArticle}
+                      onSelectService={handleOpenServicePage}
+                      onRequestQuote={(serviceId, note) => scrollToQuoteForm(serviceId, note)}
+                    />
+                  </Suspense>
+                </m.div>
+              ) : route.type === 'not-found' ? (
+                <m.div
+                  key="not-found"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: PAGE_TRANSITION_EASE }}
+                >
+                  <Suspense fallback={<div className="min-h-[70vh] bg-obsidian" />}>
+                    <NotFoundPage
+                      onBackHome={() => handleNavigateHomeSection('hero')}
+                      onOpenArticles={handleOpenArticlesHub}
                     />
                   </Suspense>
                 </m.div>
@@ -278,34 +431,39 @@ export default function App() {
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.24, ease: PAGE_TRANSITION_EASE }}
                 >
-                <HeroSection
-                  onQuoteClick={() => scrollToQuoteForm()}
-                  onOpenServicePage={handleOpenServicePage}
-                />
+                  <HeroSection
+                    onQuoteClick={() => scrollToQuoteForm()}
+                    onOpenServicePage={handleOpenServicePage}
+                  />
 
-                <ServicesSection onOpenServicePage={handleOpenServicePage} />
+                  <ServicesSection onOpenServicePage={handleOpenServicePage} />
 
-                <ProjectsSection
-                  activeFilter={activeProjectFilter}
-                  onFilterChange={setActiveProjectFilter}
-                  onSelectProject={handleSelectGalleryProject}
-                />
+                  <ProjectsSection
+                    activeFilter={activeProjectFilter}
+                    onFilterChange={setActiveProjectFilter}
+                    onSelectProject={handleSelectGalleryProject}
+                  />
 
-                <WhyUsSection />
+                  <WhyUsSection />
 
-                <ProjectGuideSection
-                  onQuoteClick={() => scrollToQuoteForm()}
-                  onOpenServicePage={handleOpenServicePage}
-                />
+                  <ProjectGuideSection
+                    onQuoteClick={() => scrollToQuoteForm()}
+                    onOpenServicePage={handleOpenServicePage}
+                  />
 
-                <FaqSection />
+                  <FaqSection />
 
-                <ContactSection
-                  selectedService={selectedService}
-                  onServiceChange={setSelectedService}
-                  prefill={prefillDetails}
-                  nameInputRef={nameInputRef}
-                />
+                  <ArticlesPreviewSection
+                    onOpenArticlesHub={handleOpenArticlesHub}
+                    onOpenArticle={handleOpenArticle}
+                  />
+
+                  <ContactSection
+                    selectedService={selectedService}
+                    onServiceChange={setSelectedService}
+                    prefill={prefillDetails}
+                    nameInputRef={nameInputRef}
+                  />
                 </m.div>
               )}
             </AnimatePresence>
@@ -314,9 +472,17 @@ export default function App() {
           <Footer
             onSelectServiceId={handleOpenServicePage}
             onNavigateSection={handleNavigateHomeSection}
+            onOpenArticles={handleOpenArticlesHub}
           />
 
-          <FloatingWhatsApp />
+          <FloatingWhatsApp
+            activeServiceTitle={
+              currentService?.title ??
+              (currentArticle
+                ? SERVICES.find((s) => s.id === currentArticle.serviceId)?.title
+                : undefined)
+            }
+          />
 
           {modalSelection && (
             <Suspense fallback={null}>
@@ -333,3 +499,4 @@ export default function App() {
     </LazyMotion>
   );
 }
+

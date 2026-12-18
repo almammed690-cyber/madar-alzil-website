@@ -15,7 +15,11 @@ import {
   HERO_IMAGE,
   type ServiceId,
 } from '../data/siteData';
-import { buildServiceRoutePath, getAdjacentIndex } from '../utils/quoteUtils';
+import {
+  buildGeneralWhatsAppUrl,
+  buildServiceRoutePath,
+  getAdjacentIndex,
+} from '../utils/quoteUtils';
 import { WhatsAppIcon } from './Icons';
 import { ResilientImage } from './ResilientImage';
 
@@ -36,7 +40,7 @@ const HERO_SLIDES: HeroSlide[] = [
     id: 'hero-car-shade',
     label: 'مظلات السيارات',
     url: '/images/enhanced/riyadh-car-shade-cantilever-night.jpg',
-    alt: 'مظلة سيارات كابولي مقوسة بإضاءة ليلية وزخرفة قص ليزر من تنفيذ وارف',
+    alt: 'مظلة سيارات كابولي مقوسة بإضاءة ليلية وزخرفة قص ليزر',
   },
   {
     id: 'hero-majlis',
@@ -215,7 +219,7 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
               </a>
 
               <a
-                href={CONTACT_INFO.whatsappHref}
+                href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-whatsapp text-on-whatsapp rounded-sm font-label text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change hover:bg-whatsapp-hover active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-whatsapp"
