@@ -126,6 +126,9 @@ export function ArticlesPage({
                 />
               </button>
               <a
+                id="btn-whatsapp-articles-hero"
+                data-event="click_whatsapp"
+                data-location="articles_hero"
                 href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -225,22 +228,25 @@ export function ArticlesPage({
                     </a>
 
                     <div className="p-6 sm:p-7 flex flex-col gap-3 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 font-label text-label-sm text-light-secondary">
-                        <span>{article.categoryLabel}</span>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 font-label text-label-sm">
+                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-sm bg-obsidian text-gold-bright">
+                          {article.categoryLabel}
+                        </span>
+                        <time
+                          dateTime={article.publishedAt}
+                          className="text-light-on-surface-variant"
+                        >
+                          النشر: {article.publishedLabel}
+                        </time>
                         <span aria-hidden="true" className="text-gold-accent/65">
                           ·
                         </span>
-                        <span className="text-light-on-surface-variant">{article.publishedLabel}</span>
-                        {article.updatedAt && article.updatedLabel && (
-                          <>
-                            <span aria-hidden="true" className="text-gold-accent/65">
-                              ·
-                            </span>
-                            <span className="text-light-on-surface-variant">
-                              تحديث: {article.updatedLabel}
-                            </span>
-                          </>
-                        )}
+                        <time
+                          dateTime={article.updatedAt}
+                          className="text-light-secondary"
+                        >
+                          آخر تحديث: {article.updatedLabel}
+                        </time>
                       </div>
 
                       <h2 className="font-headline text-headline-sm text-light-on-surface text-pretty leading-snug">
@@ -267,6 +273,25 @@ export function ArticlesPage({
                           >
                             {linkedService.title}
                           </a>
+                          {article.secondaryServiceId && (() => {
+                            const secondaryService = SERVICES.find(
+                              (s) => s.id === article.secondaryServiceId
+                            );
+                            if (!secondaryService) return null;
+                            return (
+                              <>
+                                {' '}
+                                و{' '}
+                                <a
+                                  href={buildServiceRoutePath(secondaryService.id)}
+                                  onClick={(e) => handleServiceClick(e, secondaryService.id)}
+                                  className="font-label text-light-secondary underline decoration-gold-accent/55 underline-offset-4 hover:text-light-on-surface transition-colors"
+                                >
+                                  {secondaryService.title}
+                                </a>
+                              </>
+                            );
+                          })()}
                         </p>
                       )}
 
@@ -314,6 +339,9 @@ export function ArticlesPage({
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a
+                id="btn-call-articles"
+                data-event="click_call"
+                data-location="articles_cta"
                 href={CONTACT_INFO.phoneHref}
                 aria-label={`اتصال مباشر على الرقم ${CONTACT_INFO.phoneDisplay}`}
                 className="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-obsidian border border-gold-accent/45 text-on-obsidian rounded-sm font-mono text-label-md whitespace-nowrap hover:border-gold-bright hover:text-gold-bright transition-all"
@@ -324,6 +352,9 @@ export function ArticlesPage({
                 </span>
               </a>
               <a
+                id="btn-whatsapp-articles-cta"
+                data-event="click_whatsapp"
+                data-location="articles_cta"
                 href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
                 target="_blank"
                 rel="noopener noreferrer"

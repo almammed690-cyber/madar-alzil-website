@@ -18,6 +18,7 @@ interface ArticleDetailPageProps {
   onBackHome: () => void;
   onSelectArticle: (slug: string) => void;
   onSelectService: (serviceId: ServiceId) => void;
+  onNavigatePath?: (path: string) => void;
   onRequestQuote: (serviceId: ServiceId, note: string) => void;
 }
 
@@ -27,11 +28,15 @@ export function ArticleDetailPage({
   onBackHome,
   onSelectArticle,
   onSelectService,
+  onNavigatePath,
   onRequestQuote,
 }: ArticleDetailPageProps) {
   const fullContent = getArticleContentBySlug(article.slug);
   const relatedService =
     SERVICES.find((item) => item.id === article.serviceId) ?? SERVICES[0];
+  const secondaryService = article.secondaryServiceId
+    ? SERVICES.find((item) => item.id === article.secondaryServiceId) ?? null
+    : null;
   const relatedArticles = article.relatedSlugs
     .map((slug) => getArticleSummaryBySlug(slug))
     .filter((item): item is ArticleSummary => item !== null);
@@ -58,6 +63,12 @@ export function ArticleDetailPage({
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
     e.preventDefault();
     onSelectArticle(slug);
+  };
+
+  const handleInternalLink = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (!onNavigatePath || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    onNavigatePath(path);
   };
 
   const whatsappUrl = buildServiceWhatsAppUrl(CONTACT_INFO.phoneDisplay, relatedService.title);
@@ -113,24 +124,19 @@ export function ArticleDetailPage({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-6 flex flex-col gap-4">
-              <div className="flex flex-wrap items-center gap-2.5 font-label text-label-sm text-gold-bright">
-                <span>{article.categoryLabel}</span>
-                <span aria-hidden="true" className="text-gold-accent/45">
-                  ·
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 font-label text-label-sm text-gold-bright">
+                <span className="px-2.5 py-0.5 rounded-sm bg-gold-bright/15 border border-gold-bright/40">
+                  {article.categoryLabel}
                 </span>
                 <time dateTime={article.publishedAt} className="text-on-obsidian-elevated/90">
                   تاريخ النشر: {article.publishedLabel}
                 </time>
-                {article.updatedAt && article.updatedLabel && (
-                  <>
-                    <span aria-hidden="true" className="text-gold-accent/45">
-                      ·
-                    </span>
-                    <time dateTime={article.updatedAt} className="text-on-obsidian-elevated/90">
-                      آخر تحديث: {article.updatedLabel}
-                    </time>
-                  </>
-                )}
+                <span aria-hidden="true" className="text-gold-accent/45">
+                  ·
+                </span>
+                <time dateTime={article.updatedAt} className="text-gold-bright">
+                  آخر تحديث: {article.updatedLabel}
+                </time>
                 <span aria-hidden="true" className="text-gold-accent/45">
                   ·
                 </span>
@@ -170,7 +176,23 @@ export function ArticleDetailPage({
       <section className="section-gold-wash-light py-section-sm lg:py-section-lg">
         <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-12 items-start">
-            <div className="lg:col-span-8 flex flex-col gap-8">
+            <div className="lg:col-span-8 flex flex-col gap-9">
+              {/* الإجابة المباشرة (في أول 60 كلمة) */}
+              {fullContent?.directAnswer && (
+                <div className="relative overflow-hidden card-gold-frame-dark text-on-obsidian rounded-lg p-6 sm:p-7 flex flex-col gap-2.5">
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent"
+                  />
+                  <span className="font-label text-label-sm text-gold-bright">
+                    الإجابة المباشرة
+                  </span>
+                  <p className="font-body text-body-md lg:text-body-lg text-on-obsidian leading-[1.85] text-pretty">
+                    {fullContent.directAnswer}
+                  </p>
+                </div>
+              )}
+
               {fullContent && fullContent.keyTakeaways.length > 0 && (
                 <div className="relative overflow-hidden card-gold-frame rounded-lg p-6 sm:p-7 flex flex-col gap-3.5">
                   <div
@@ -197,11 +219,11 @@ export function ArticleDetailPage({
                 </div>
               )}
 
-              {fullContent?.sections.map((sec) => (
+              {fullContent?.sections.map((sec, sIdx) => (
                 <section
                   key={sec.id}
                   id={sec.id}
-                  className="scroll-mt-24 flex flex-col gap-4 pb-6 border-b border-gold-accent/25 last:border-b-0"
+                  className="scroll-mt-24 flex flex-col gap-5 pb-7 border-b border-gold-accent/25"
                 >
                   <h2 className="font-headline text-headline-md text-light-on-surface text-balance">
                     {sec.heading}
@@ -230,8 +252,224 @@ export function ArticleDetailPage({
                       ))}
                     </ul>
                   )}
+
+                  {sec.subsections && sec.subsections.length > 0 && (
+                    <div className="flex flex-col gap-5 pt-2">
+                      {sec.subsections.map((sub) => (
+                        <div key={sub.heading} className="flex flex-col gap-2.5 pr-4 border-r-2 border-gold-accent/55">
+                          <h3 className="font-headline text-title-lg text-light-on-surface">
+                            {sub.heading}
+                          </h3>
+                          {sub.paragraphs.map((p, idx) => (
+                            <p
+                              key={`${sub.heading}-p-${idx}`}
+                              className="font-body text-body-md text-light-on-surface/90 leading-[1.85] text-pretty"
+                            >
+                              {p}
+                            </p>
+                          ))}
+                          {sub.bullets && sub.bullets.length > 0 && (
+                            <ul className="flex flex-col gap-2 pt-1">
+                              {sub.bullets.map((bullet) => (
+                                <li
+                                  key={bullet}
+                                  className="flex items-start gap-2.5 font-body text-body-sm text-light-on-surface leading-relaxed"
+                                >
+                                  <Check
+                                    className="w-4 h-4 text-light-secondary shrink-0 mt-1"
+                                    aria-hidden="true"
+                                  />
+                                  <span>{bullet}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {/* توزيع الصور التحريرية الحقيقية داخل المقال */}
+                  {sIdx === 0 && fullContent.images[0] && (
+                    <figure className="mt-2 overflow-hidden rounded-lg border-2 border-[#B48936] bg-[#FFFDF8]">
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-obsidian">
+                        <ResilientImage
+                          src={fullContent.images[0].url}
+                          alt={fullContent.images[0].alt}
+                          variant="card"
+                          sizes="(max-width: 1023px) 94vw, 820px"
+                          width={1600}
+                          height={1200}
+                          loading="lazy"
+                          fallbackTitle={fullContent.images[0].caption}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <figcaption className="px-4 py-3 font-body text-body-sm text-light-on-surface-variant border-t border-gold-accent/35">
+                        {fullContent.images[0].caption}
+                      </figcaption>
+                    </figure>
+                  )}
+
+                  {sIdx === 1 && fullContent.images[1] && (
+                    <figure className="mt-2 overflow-hidden rounded-lg border-2 border-[#B48936] bg-[#FFFDF8]">
+                      <div className="aspect-[16/10] w-full overflow-hidden bg-obsidian">
+                        <ResilientImage
+                          src={fullContent.images[1].url}
+                          alt={fullContent.images[1].alt}
+                          variant="card"
+                          sizes="(max-width: 1023px) 94vw, 820px"
+                          width={1600}
+                          height={1200}
+                          loading="lazy"
+                          fallbackTitle={fullContent.images[1].caption}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <figcaption className="px-4 py-3 font-body text-body-sm text-light-on-surface-variant border-t border-gold-accent/35">
+                        {fullContent.images[1].caption}
+                      </figcaption>
+                    </figure>
+                  )}
                 </section>
               ))}
+
+              {/* جدول المقارنة الفني (HTML table) */}
+              {fullContent?.comparisonTable && (
+                <section id="comparison-table" className="scroll-mt-24 flex flex-col gap-4">
+                  <h2 className="font-headline text-headline-md text-light-on-surface">
+                    جدول مقارنة فنية سريع
+                  </h2>
+                  <div className="overflow-x-auto rounded-lg card-gold-frame bg-[#FFFDF8]">
+                    <table className="w-full text-right border-collapse min-w-[640px]">
+                      <caption className="px-5 py-3 text-right font-body text-body-sm text-light-on-surface-variant border-b border-gold-accent/35 bg-light-surface-container-low/60">
+                        {fullContent.comparisonTable.caption}
+                      </caption>
+                      <thead className="bg-obsidian text-on-obsidian">
+                        <tr>
+                          {fullContent.comparisonTable.headers.map((header) => (
+                            <th
+                              key={header}
+                              scope="col"
+                              className="px-4 py-3.5 font-headline text-label-md border-b border-gold-accent/40 whitespace-nowrap"
+                            >
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {fullContent.comparisonTable.rows.map((row, rIdx) => (
+                          <tr
+                            key={`row-${rIdx}`}
+                            className="border-b border-gold-accent/25 last:border-b-0 even:bg-light-surface-container-low/45"
+                          >
+                            {row.map((cell, cIdx) => (
+                              <td
+                                key={`cell-${rIdx}-${cIdx}`}
+                                className={`px-4 py-3.5 text-body-sm leading-relaxed ${
+                                  cIdx === 0
+                                    ? 'font-headline text-light-on-surface whitespace-nowrap'
+                                    : 'font-body text-light-on-surface/90'
+                                }`}
+                              >
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              )}
+
+              {/* الصورة التحريرية الثالثة */}
+              {fullContent?.images[2] && (
+                <figure className="overflow-hidden rounded-lg border-2 border-[#B48936] bg-[#FFFDF8]">
+                  <div className="aspect-[16/10] w-full overflow-hidden bg-obsidian">
+                    <ResilientImage
+                      src={fullContent.images[2].url}
+                      alt={fullContent.images[2].alt}
+                      variant="card"
+                      sizes="(max-width: 1023px) 94vw, 820px"
+                      width={1600}
+                      height={1200}
+                      loading="lazy"
+                      fallbackTitle={fullContent.images[2].caption}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <figcaption className="px-4 py-3 font-body text-body-sm text-light-on-surface-variant border-t border-gold-accent/35">
+                    {fullContent.images[2].caption}
+                  </figcaption>
+                </figure>
+              )}
+
+              {/* خطوات التنفيذ المرقّمة */}
+              {fullContent && fullContent.steps.length > 0 && (
+                <section id="execution-steps" className="scroll-mt-24 flex flex-col gap-5">
+                  <h2 className="font-headline text-headline-md text-light-on-surface">
+                    {fullContent.stepsTitle}
+                  </h2>
+                  <ol className="flex flex-col gap-3.5">
+                    {fullContent.steps.map((step, idx) => (
+                      <li
+                        key={step.title}
+                        className="card-gold-frame rounded-lg p-5 flex items-start gap-4"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="w-9 h-9 shrink-0 rounded-md bg-obsidian text-gold-bright font-headline text-title-md flex items-center justify-center tabular-nums"
+                        >
+                          {idx + 1}
+                        </span>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="font-headline text-title-md text-light-on-surface">
+                            {step.title}
+                          </h3>
+                          <p className="font-body text-body-sm lg:text-body-md text-light-on-surface-variant leading-relaxed">
+                            {step.detail}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              {/* روابط داخلية طبيعية للخدمات والأدلة */}
+              {fullContent && fullContent.internalLinks.length > 0 && (
+                <section
+                  id="related-links"
+                  className="card-gold-frame rounded-lg p-6 sm:p-7 flex flex-col gap-4"
+                >
+                  <h2 className="font-headline text-title-lg text-light-on-surface">
+                    خدمات وأدلة مرتبطة بهذا الموضوع
+                  </h2>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {fullContent.internalLinks.map((item) => (
+                      <a
+                        key={item.path}
+                        href={item.path}
+                        onClick={(e) => handleInternalLink(e, item.path)}
+                        className="group p-4 rounded-md border border-gold-accent/45 bg-[#FFFDF8] hover:border-light-secondary transition-colors flex flex-col gap-1"
+                      >
+                        <span className="inline-flex items-center justify-between gap-2 font-headline text-body-md text-light-on-surface group-hover:text-light-secondary">
+                          <span>{item.label}</span>
+                          <ArrowLeft
+                            className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-1"
+                            aria-hidden="true"
+                          />
+                        </span>
+                        <span className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
+                          {item.note}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </section>
+              )}
             </div>
 
             <aside className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-24">
@@ -250,13 +488,35 @@ export function ArticleDetailPage({
                           href={`#${sec.id}`}
                           className="inline-flex items-baseline gap-2 font-body text-body-sm text-light-on-surface-variant hover:text-light-secondary transition-colors"
                         >
-                          <span className="font-mono text-label-sm text-light-secondary tabular-nums">
+                          <span className="font-headline text-label-sm text-light-secondary tabular-nums">
                             {idx + 1}.
                           </span>
                           <span>{sec.heading}</span>
                         </a>
                       </li>
                     ))}
+                    <li>
+                      <a
+                        href="#comparison-table"
+                        className="inline-flex items-baseline gap-2 font-body text-body-sm text-light-on-surface-variant hover:text-light-secondary transition-colors"
+                      >
+                        <span className="font-headline text-label-sm text-light-secondary tabular-nums">
+                          {fullContent.sections.length + 1}.
+                        </span>
+                        <span>جدول مقارنة فنية سريع</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href="#execution-steps"
+                        className="inline-flex items-baseline gap-2 font-body text-body-sm text-light-on-surface-variant hover:text-light-secondary transition-colors"
+                      >
+                        <span className="font-headline text-label-sm text-light-secondary tabular-nums">
+                          {fullContent.sections.length + 2}.
+                        </span>
+                        <span>{fullContent.stepsTitle}</span>
+                      </a>
+                    </li>
                   </ul>
                 </nav>
               )}
@@ -268,10 +528,12 @@ export function ArticleDetailPage({
                   className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent"
                 />
                 <span className="font-label text-label-sm text-light-secondary">
-                  الخدمة المرتبطة بهذا المقال
+                  {secondaryService ? 'الخدمات المرتبطة بهذا المقال' : 'الخدمة المرتبطة بهذا المقال'}
                 </span>
                 <h2 className="font-headline text-headline-sm text-light-on-surface">
-                  {relatedService.title}
+                  {secondaryService
+                    ? `${relatedService.title} و${secondaryService.title}`
+                    : relatedService.title}
                 </h2>
                 <div className="aspect-[16/10] rounded-md overflow-hidden border border-gold-accent/55 bg-obsidian">
                   <ResilientImage
@@ -301,6 +563,19 @@ export function ArticleDetailPage({
                       aria-hidden="true"
                     />
                   </a>
+                  {secondaryService && (
+                    <a
+                      href={buildServiceRoutePath(secondaryService.id)}
+                      onClick={(e) => handleLinkService(e, secondaryService.id)}
+                      className="group inline-flex items-center justify-center gap-2 px-5 py-3 bg-obsidian/90 text-gold-bright border border-gold-accent/60 rounded-sm font-label text-label-md hover:bg-gold-bright hover:text-on-gold-bright transition-all"
+                    >
+                      <span>استعراض قسم {secondaryService.title}</span>
+                      <ArrowLeft
+                        className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:-translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={() =>
@@ -325,6 +600,9 @@ export function ArticleDetailPage({
                   لمناقشة مقاسات موقعك أو طلب تقييم فني للخامات المناسبة:
                 </p>
                 <a
+                  id="btn-call-article"
+                  data-event="click_call"
+                  data-location="article_sidebar"
                   href={CONTACT_INFO.phoneHref}
                   aria-label={`اتصال مباشر على الرقم ${CONTACT_INFO.phoneDisplay}`}
                   className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-sm bg-obsidian border border-gold-accent/45 text-gold-bright font-mono text-label-md hover:border-gold-bright transition-colors"
@@ -335,6 +613,9 @@ export function ArticleDetailPage({
                   </span>
                 </a>
                 <a
+                  id="btn-whatsapp-article"
+                  data-event="click_whatsapp"
+                  data-location="article_sidebar"
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"

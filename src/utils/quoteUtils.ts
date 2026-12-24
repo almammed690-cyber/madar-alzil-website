@@ -6,6 +6,10 @@ import type {
   ServiceId,
 } from '../data/siteData';
 import { ARTICLE_SLUGS } from '../data/articlesMeta';
+import {
+  EXTENDED_SERVICE_IDS,
+  type ExtendedServiceId,
+} from '../data/extendedServices';
 
 export interface QuoteFormInput {
   fullName: string;
@@ -124,9 +128,30 @@ const VALID_SERVICE_IDS: readonly ServiceId[] = [
   'misc',
 ] as const;
 
+export type StaticPageId =
+  | 'about'
+  | 'contact'
+  | 'projects'
+  | 'warranty'
+  | 'privacy-policy'
+  | 'prices'
+  | 'balady-car-shade-rules';
+
+const VALID_STATIC_PAGE_IDS: readonly StaticPageId[] = [
+  'about',
+  'contact',
+  'projects',
+  'warranty',
+  'privacy-policy',
+  'prices',
+  'balady-car-shade-rules',
+] as const;
+
 export type AppRoute =
   | { type: 'home' }
   | { type: 'service'; serviceId: ServiceId }
+  | { type: 'extended-service'; extendedServiceId: ExtendedServiceId }
+  | { type: 'static-page'; pageId: StaticPageId }
   | { type: 'articles' }
   | { type: 'article'; slug: string }
   | { type: 'not-found' };
@@ -135,8 +160,20 @@ export function isValidServiceId(value: string): value is ServiceId {
   return (VALID_SERVICE_IDS as readonly string[]).includes(value);
 }
 
-export function buildServiceRoutePath(serviceId: ServiceId): string {
+export function isValidExtendedServiceId(value: string): value is ExtendedServiceId {
+  return (EXTENDED_SERVICE_IDS as readonly string[]).includes(value);
+}
+
+export function isValidStaticPageId(value: string): value is StaticPageId {
+  return (VALID_STATIC_PAGE_IDS as readonly string[]).includes(value);
+}
+
+export function buildServiceRoutePath(serviceId: ServiceId | ExtendedServiceId): string {
   return `/services/${serviceId}`;
+}
+
+export function buildStaticPageRoutePath(pageId: StaticPageId): string {
+  return `/${pageId}`;
 }
 
 export function buildServiceRouteHash(serviceId: ServiceId): string {
@@ -157,6 +194,20 @@ export function parseServiceRoute(routeOrHash: string): ServiceId | null {
   if (!match) return null;
   const candidate = match[1];
   return isValidServiceId(candidate) ? candidate : null;
+}
+
+export function parseExtendedServiceRoute(routeOrHash: string): ExtendedServiceId | null {
+  const cleaned = routeOrHash.trim().replace(/^#/, '');
+  const match = cleaned.match(/^\/services\/([a-z-]+)\/?$/);
+  if (!match) return null;
+  const candidate = match[1];
+  return isValidExtendedServiceId(candidate) ? candidate : null;
+}
+
+export function parseStaticPageRoute(routeOrHash: string): StaticPageId | null {
+  const cleaned = routeOrHash.trim().replace(/^#/, '').replace(/\/+$/, '');
+  const candidate = cleaned.replace(/^\//, '');
+  return isValidStaticPageId(candidate) ? candidate : null;
 }
 
 export function parseServiceLocation(pathname: string, hash = ''): ServiceId | null {
@@ -185,6 +236,16 @@ export function parseAppLocation(pathname: string, hash = ''): AppRoute {
     return { type: 'service', serviceId: serviceFromPath };
   }
 
+  const extendedServiceFromPath = parseExtendedServiceRoute(normalizedPath);
+  if (extendedServiceFromPath) {
+    return { type: 'extended-service', extendedServiceId: extendedServiceFromPath };
+  }
+
+  const staticPageFromPath = parseStaticPageRoute(normalizedPath);
+  if (staticPageFromPath) {
+    return { type: 'static-page', pageId: staticPageFromPath };
+  }
+
   if (isArticlesHubRoute(normalizedPath)) {
     return { type: 'articles' };
   }
@@ -198,6 +259,14 @@ export function parseAppLocation(pathname: string, hash = ''): AppRoute {
     const serviceFromHash = parseServiceRoute(normalizedHash);
     if (serviceFromHash) {
       return { type: 'service', serviceId: serviceFromHash };
+    }
+    const extendedServiceFromHash = parseExtendedServiceRoute(normalizedHash);
+    if (extendedServiceFromHash) {
+      return { type: 'extended-service', extendedServiceId: extendedServiceFromHash };
+    }
+    const staticPageFromHash = parseStaticPageRoute(normalizedHash);
+    if (staticPageFromHash) {
+      return { type: 'static-page', pageId: staticPageFromHash };
     }
     if (isArticlesHubRoute(normalizedHash)) {
       return { type: 'articles' };

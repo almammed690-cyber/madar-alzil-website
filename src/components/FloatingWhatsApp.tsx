@@ -16,6 +16,9 @@ export function FloatingWhatsApp({ activeServiceTitle }: FloatingWhatsAppProps) 
       className="fixed bottom-5 left-4 sm:bottom-6 sm:left-5 z-40 flex flex-col items-center gap-3"
     >
       <a
+        id="btn-call-floating"
+        data-event="click_call"
+        data-location="floating"
         href={CONTACT_INFO.phoneHref}
         title={`اتصال مباشر: ${CONTACT_INFO.phoneDisplay}`}
         aria-label={`اتصال مباشر على الرقم ${CONTACT_INFO.phoneDisplay}`}
@@ -25,6 +28,9 @@ export function FloatingWhatsApp({ activeServiceTitle }: FloatingWhatsAppProps) 
       </a>
 
       <a
+        id="btn-whatsapp-floating"
+        data-event="click_whatsapp"
+        data-location="floating"
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"

@@ -44,6 +44,9 @@ export function FaqSection() {
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
+                id="btn-whatsapp-faq"
+                data-event="click_whatsapp"
+                data-location="faq"
                 href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -53,6 +56,9 @@ export function FaqSection() {
                 <span>تواصل معنا</span>
               </a>
               <a
+                id="btn-call-faq"
+                data-event="click_call"
+                data-location="faq"
                 href={CONTACT_INFO.phoneHref}
                 className="inline-flex items-center gap-2 px-4 py-2.5 bg-obsidian text-on-obsidian rounded-md font-mono text-label-md whitespace-nowrap hover:bg-obsidian-elevated active:scale-[0.98] transition-all"
               >

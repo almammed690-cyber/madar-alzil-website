@@ -1,16 +1,20 @@
 import { ARTICLES_META, type ArticleSummary } from '../data/articlesMeta.ts';
+import type { ArticleFullContent } from '../data/articleTypes.ts';
+import {
+  EXTENDED_SERVICES,
+  type ExtendedServiceItem,
+} from '../data/extendedServices.ts';
 import {
   BRAND_INFO,
   CONTACT_INFO,
-  FAQ_ITEMS,
   HERO_IMAGE,
   PROJECTS,
   SERVICES,
-  type FaqItem,
   type ProjectItem,
   type ServiceId,
   type ServiceItem,
 } from '../data/siteData.ts';
+import type { StaticPageId } from './quoteUtils.ts';
 
 export const OFFICIAL_SITE_URL = 'https://warifmazalat.com';
 
@@ -106,6 +110,83 @@ export const SERVICE_SEO_META: Record<ServiceId, PageSeoMeta> = {
   },
 };
 
+export const STATIC_PAGES_SEO_META: Record<StaticPageId, PageSeoMeta> = {
+  about: {
+    path: '/about',
+    title: 'من نحن — خبرة وارف للمظلات والسواتر والمقاولات بالرياض',
+    description:
+      'تعرف على مؤسسة وارف للمظلات والسواتر بالرياض وهويتنا السعودية ومعاييرنا في اللحام والدهان الحراري وتنفيذ المظلات والسواتر والبرجولات والساندوتش بانل.',
+    ogImage: HERO_IMAGE.url,
+    ogImageAlt: HERO_IMAGE.alt,
+    ogType: 'website',
+  },
+  contact: {
+    path: '/contact',
+    title: 'تواصل معنا وطلب معاينة وعرض سعر بالرياض | وارف',
+    description:
+      'تواصل مع وارف للمظلات والسواتر في الرياض لحجز معاينة ميدانية وطلب عرض سعر عبر الهاتف أو واتساب أو نموذج التواصل المباشر.',
+    ogImage: '/images/enhanced/riyadh-car-shade-cantilever-night.jpg',
+    ogImageAlt: 'تواصل مع وارف للمظلات والسواتر لطلب عرض سعر بالرياض',
+    ogType: 'website',
+  },
+  projects: {
+    path: '/projects',
+    title: 'معرض الأعمال — مظلات سيارات وسواتر وبرجولات وساندوتش بانل | وارف',
+    description:
+      'تصفح معرض أعمال وارف للمظلات والسواتر بالرياض مصنفاً حسب مظلات السيارات، السواتر، البرجولات والجلسات الخارجية، وأعمال الساندوتش بانل.',
+    ogImage: '/images/enhanced/riyadh-glass-majlis-outdoor-seating.jpg',
+    ogImageAlt: 'معرض أعمال وارف للمظلات والسواتر والبرجولات بالرياض',
+    ogType: 'website',
+  },
+  warranty: {
+    path: '/warranty',
+    title: 'الضمان ومعايير الجودة وآلية استلام العمل | وارف',
+    description:
+      'اطلع على سياسة الضمان المكتوب ومعايير الجودة والفحص الفني وآلية استلام مشاريع المظلات والسواتر والبرجولات لدى وارف بالرياض.',
+    ogImage: '/images/enhanced/riyadh-outdoor-gold-canopy-shade.jpg',
+    ogImageAlt: 'معايير الجودة والضمان في وارف للمظلات والسواتر',
+    ogType: 'website',
+  },
+  'privacy-policy': {
+    path: '/privacy-policy',
+    title: 'سياسة الخصوصية وحماية البيانات | وارف للمظلات والسواتر',
+    description:
+      'توضح سياسة الخصوصية كيفية التعامل مع البيانات التي تزودنا بها عبر نموذج طلب عرض السعر أو واتساب في موقع وارف للمظلات والسواتر.',
+    ogImage: HERO_IMAGE.url,
+    ogImageAlt: HERO_IMAGE.alt,
+    ogType: 'website',
+  },
+  prices: {
+    path: '/prices',
+    title: 'أسعار المظلات والسواتر بالرياض للمتر المربع (جدول استرشادي) | وارف',
+    description:
+      'جدول منظم للأسعار الاسترشادية بالريال للمتر المربع لمظلات PVC وبولي إيثيلين ولكسان وسواتر الحديد وقص الليزر والبرجولات والساندوتش بانل بالرياض.',
+    ogImage: '/images/enhanced/riyadh-car-shade-pyramid-tensile.jpg',
+    ogImageAlt: 'جدول أسعار المظلات والسواتر الاسترشادية بالرياض',
+    ogType: 'website',
+  },
+  'balady-car-shade-rules': {
+    path: '/balady-car-shade-rules',
+    title: 'دليل اشتراطات تصاريح مظلات السيارات عبر منصة بلدي | وارف',
+    description:
+      'شرح منظم لخطوات استخراج تصريح مظلة سيارة عبر منصة بلدي، المستندات المطلوبة، ضوابط عدم التعدي على الأرصفة، وروابط وزارة البلديات والإسكان.',
+    ogImage: '/images/enhanced/riyadh-garage-car-shade-entry.jpg',
+    ogImageAlt: 'دليل اشتراطات تصاريح مظلات السيارات عبر منصة بلدي',
+    ogType: 'article',
+  },
+};
+
+export function getExtendedServiceSeoMeta(service: ExtendedServiceItem): PageSeoMeta {
+  return {
+    path: `/services/${service.id}`,
+    title: service.seoTitle,
+    description: service.metaDescription,
+    ogImage: service.primaryImage.url,
+    ogImageAlt: service.primaryImage.alt,
+    ogType: 'website',
+  };
+}
+
 const PLACEHOLDER_HOST_PATTERN = /(^|\.)(example\.(com|org|net)|yourdomain\.com|localhost|127\.0\.0\.1)$/i;
 
 export function normalizeBaseUrl(rawUrl?: string): string {
@@ -122,6 +203,9 @@ export function resolveOfficialSiteBaseUrl(rawUrl?: string): string {
       return OFFICIAL_SITE_URL;
     }
     if (PLACEHOLDER_HOST_PATTERN.test(parsed.hostname)) {
+      return OFFICIAL_SITE_URL;
+    }
+    if (/^(www\.)?warifmazalat\.com$/i.test(parsed.hostname)) {
       return OFFICIAL_SITE_URL;
     }
     return normalized;
@@ -175,11 +259,13 @@ export function buildOrganizationSchemaNode(baseUrl: string) {
     name: BRAND_INFO.fullName,
     alternateName: [BRAND_INFO.shortName, BRAND_INFO.contractingTitle],
     url: siteUrl,
+    email: CONTACT_INFO.email,
     logo: buildAbsoluteAssetUrl('/images/brand/logo-waref.svg', baseUrl),
     contactPoint: [
       {
         '@type': 'ContactPoint',
         telephone: CONTACT_INFO.phoneDisplay,
+        email: CONTACT_INFO.email,
         contactType: 'customer service',
         areaServed: 'SA',
         availableLanguage: ['ar'],
@@ -200,6 +286,7 @@ export function buildBusinessSchemaNode(baseUrl: string, services: readonly Serv
     description: HOME_SEO_META.description,
     url: siteUrl,
     telephone: CONTACT_INFO.phoneDisplay,
+    email: CONTACT_INFO.email,
     logo: buildAbsoluteAssetUrl('/images/brand/logo-waref.svg', baseUrl),
     image: buildAbsoluteAssetUrl(HERO_IMAGE.url, baseUrl),
     parentOrganization: {
@@ -217,6 +304,7 @@ export function buildBusinessSchemaNode(baseUrl: string, services: readonly Serv
       {
         '@type': 'ContactPoint',
         telephone: CONTACT_INFO.phoneDisplay,
+        email: CONTACT_INFO.email,
         contactType: 'customer service',
         areaServed: 'SA',
         availableLanguage: ['ar'],
@@ -240,8 +328,7 @@ export function buildBusinessSchemaNode(baseUrl: string, services: readonly Serv
 
 export function buildHomeJsonLd(
   baseUrl: string,
-  services: readonly ServiceItem[] = SERVICES,
-  faqs: readonly FaqItem[] = FAQ_ITEMS
+  services: readonly ServiceItem[] = SERVICES
 ): Record<string, unknown> {
   const siteUrl = buildCanonicalUrl('/', baseUrl);
 
@@ -259,18 +346,6 @@ export function buildHomeJsonLd(
         publisher: {
           '@id': `${siteUrl}#organization`,
         },
-      },
-      {
-        '@type': 'FAQPage',
-        '@id': `${siteUrl}#faq`,
-        mainEntity: faqs.map((faq) => ({
-          '@type': 'Question',
-          name: faq.question,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: faq.answer,
-          },
-        })),
       },
     ],
   };
@@ -334,22 +409,6 @@ export function buildServiceJsonLd(
           },
         ],
       },
-      ...(service.faqs && service.faqs.length > 0
-        ? [
-            {
-              '@type': 'FAQPage',
-              '@id': `${serviceUrl}#faq`,
-              mainEntity: service.faqs.map((faq) => ({
-                '@type': 'Question',
-                name: faq.question,
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: faq.answer,
-                },
-              })),
-            },
-          ]
-        : []),
     ],
   };
 }
@@ -411,12 +470,48 @@ export function buildArticlesHubJsonLd(
 export function buildArticleJsonLd(
   baseUrl: string,
   article: ArticleSummary,
-  relatedService?: ServiceItem | null
+  relatedService?: ServiceItem | null,
+  content?: ArticleFullContent | null
 ): Record<string, unknown> {
   const siteUrl = buildCanonicalUrl('/', baseUrl);
   const hubUrl = buildCanonicalUrl('/articles', baseUrl);
   const articleUrl = buildCanonicalUrl(`/articles/${article.slug}`, baseUrl);
   const serviceUrl = buildCanonicalUrl(`/services/${article.serviceId}`, baseUrl);
+
+  const imageUrls = Array.from(
+    new Set([
+      buildAbsoluteAssetUrl(article.coverImage.url, baseUrl),
+      ...(content ? content.images.map((img) => buildAbsoluteAssetUrl(img.url, baseUrl)) : []),
+    ])
+  );
+
+  const wordCount = content
+    ? [
+        content.directAnswer,
+        ...content.keyTakeaways,
+        ...content.sections.flatMap((sec) => [
+          sec.heading,
+          ...sec.paragraphs,
+          ...(sec.bullets ?? []),
+          ...(sec.subsections ?? []).flatMap((sub) => [
+            sub.heading,
+            ...sub.paragraphs,
+            ...(sub.bullets ?? []),
+          ]),
+        ]),
+        content.comparisonTable.caption,
+        ...content.comparisonTable.headers,
+        ...content.comparisonTable.rows.flat(),
+        content.stepsTitle,
+        ...content.steps.flatMap((step) => [step.title, step.detail]),
+        ...content.images.map((img) => img.caption),
+      ]
+        .join(' ')
+        .replace(/[^\p{L}\p{N}\s]+/gu, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean).length
+    : undefined;
 
   return {
     '@context': 'https://schema.org',
@@ -427,11 +522,12 @@ export function buildArticleJsonLd(
         '@id': `${articleUrl}#article`,
         headline: article.title,
         description: article.metaDescription,
-        image: [buildAbsoluteAssetUrl(article.coverImage.url, baseUrl)],
+        image: imageUrls,
         datePublished: article.publishedAt,
         dateModified: article.updatedAt || article.publishedAt,
         inLanguage: 'ar',
         articleSection: article.categoryLabel,
+        ...(wordCount ? { wordCount } : {}),
         mainEntityOfPage: {
           '@type': 'WebPage',
           '@id': articleUrl,
@@ -482,6 +578,161 @@ export function buildArticleJsonLd(
   };
 }
 
+export function buildExtendedServiceJsonLd(
+  baseUrl: string,
+  service: ExtendedServiceItem
+): Record<string, unknown> {
+  const siteUrl = buildCanonicalUrl('/', baseUrl);
+  const serviceUrl = buildCanonicalUrl(`/services/${service.id}`, baseUrl);
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationSchemaNode(baseUrl),
+      buildBusinessSchemaNode(baseUrl, SERVICES),
+      {
+        '@type': 'Service',
+        '@id': `${serviceUrl}#service`,
+        name: service.title,
+        serviceType: service.subtitle,
+        description: service.description,
+        url: serviceUrl,
+        image: service.galleryImages.map((img) => buildAbsoluteAssetUrl(img.url, baseUrl)),
+        areaServed: {
+          '@type': 'City',
+          name: 'الرياض',
+          containedInPlace: {
+            '@type': 'Country',
+            name: 'المملكة العربية السعودية',
+          },
+        },
+        provider: {
+          '@id': `${siteUrl}#business`,
+        },
+      },
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${serviceUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'الرئيسية',
+            item: siteUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: 'الخدمات',
+            item: `${siteUrl}#services`,
+          },
+          {
+            '@type': 'ListItem',
+            position: 3,
+            name: service.title,
+            item: serviceUrl,
+          },
+        ],
+      },
+    ],
+  };
+}
+
+export function buildStaticPageJsonLd(
+  baseUrl: string,
+  pageId: StaticPageId
+): Record<string, unknown> {
+  const siteUrl = buildCanonicalUrl('/', baseUrl);
+  const meta = STATIC_PAGES_SEO_META[pageId];
+  const pageUrl = buildCanonicalUrl(meta.path, baseUrl);
+
+  const schemaType =
+    pageId === 'about'
+      ? 'AboutPage'
+      : pageId === 'contact'
+        ? 'ContactPage'
+        : pageId === 'projects'
+          ? 'CollectionPage'
+          : pageId === 'balady-car-shade-rules'
+            ? 'Article'
+            : 'WebPage';
+
+  const breadcrumbName: Record<StaticPageId, string> = {
+    about: 'من نحن',
+    contact: 'تواصل معنا',
+    projects: 'معرض الأعمال',
+    warranty: 'الضمان ومعايير الجودة',
+    'privacy-policy': 'سياسة الخصوصية',
+    prices: 'أسعار المظلات والسواتر',
+    'balady-car-shade-rules': 'دليل تصاريح مظلات السيارات عبر منصة بلدي',
+  };
+
+  const mainNode =
+    schemaType === 'Article'
+      ? {
+          '@type': 'Article',
+          '@id': `${pageUrl}#article`,
+          headline: meta.title,
+          description: meta.description,
+          url: pageUrl,
+          image: [buildAbsoluteAssetUrl(meta.ogImage, baseUrl)],
+          inLanguage: 'ar',
+          mainEntityOfPage: {
+            '@type': 'WebPage',
+            '@id': pageUrl,
+          },
+          author: {
+            '@type': 'Organization',
+            '@id': `${siteUrl}#organization`,
+            name: BRAND_INFO.fullName,
+          },
+          publisher: {
+            '@id': `${siteUrl}#organization`,
+          },
+        }
+      : {
+          '@type': schemaType,
+          '@id': `${pageUrl}#webpage`,
+          name: meta.title,
+          description: meta.description,
+          url: pageUrl,
+          inLanguage: 'ar',
+          isPartOf: {
+            '@id': `${siteUrl}#website`,
+          },
+          about: {
+            '@id': `${siteUrl}#business`,
+          },
+        };
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      buildOrganizationSchemaNode(baseUrl),
+      buildBusinessSchemaNode(baseUrl, SERVICES),
+      mainNode,
+      {
+        '@type': 'BreadcrumbList',
+        '@id': `${pageUrl}#breadcrumb`,
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: 'الرئيسية',
+            item: siteUrl,
+          },
+          {
+            '@type': 'ListItem',
+            position: 2,
+            name: breadcrumbName[pageId],
+            item: pageUrl,
+          },
+        ],
+      },
+    ],
+  };
+}
+
 function upsertMetaTag(attr: 'name' | 'property', key: string, content: string): void {
   if (typeof document === 'undefined') return;
   let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
@@ -519,6 +770,8 @@ function upsertJsonLdScript(data: Record<string, unknown>): void {
 export type PageSeoContext =
   | { view: 'home' }
   | { view: 'service'; service: ServiceItem }
+  | { view: 'extended-service'; service: ExtendedServiceItem }
+  | { view: 'static-page'; pageId: StaticPageId }
   | { view: 'articles' }
   | { view: 'article'; article: ArticleSummary }
   | { view: 'not-found' };
@@ -536,12 +789,20 @@ export function applyPageSeo(
 
   if (target === null) {
     meta = HOME_SEO_META;
-    schemaData = buildHomeJsonLd(baseUrl, SERVICES, FAQ_ITEMS);
+    schemaData = buildHomeJsonLd(baseUrl, SERVICES);
   } else if ('view' in target) {
     switch (target.view) {
       case 'service':
         meta = getPageSeoMeta(target.service.id);
         schemaData = buildServiceJsonLd(baseUrl, target.service, PROJECTS);
+        break;
+      case 'extended-service':
+        meta = getExtendedServiceSeoMeta(target.service);
+        schemaData = buildExtendedServiceJsonLd(baseUrl, target.service);
+        break;
+      case 'static-page':
+        meta = STATIC_PAGES_SEO_META[target.pageId];
+        schemaData = buildStaticPageJsonLd(baseUrl, target.pageId);
         break;
       case 'articles':
         meta = ARTICLES_HUB_SEO_META;
@@ -563,7 +824,7 @@ export function applyPageSeo(
       case 'home':
       default:
         meta = HOME_SEO_META;
-        schemaData = buildHomeJsonLd(baseUrl, SERVICES, FAQ_ITEMS);
+        schemaData = buildHomeJsonLd(baseUrl, SERVICES);
         break;
     }
   } else {
@@ -667,6 +928,24 @@ export function buildSitemapXml(
         ]),
       };
     }),
+    ...EXTENDED_SERVICES.map((service): SitemapUrlEntry => ({
+      loc: buildCanonicalUrl(`/services/${service.id}`, baseUrl),
+      images: deduplicateImages(
+        service.galleryImages.map((img) => ({
+          loc: buildAbsoluteAssetUrl(img.url, baseUrl),
+          title: img.alt,
+        }))
+      ),
+    })),
+    ...(Object.values(STATIC_PAGES_SEO_META) as PageSeoMeta[]).map((pageMeta): SitemapUrlEntry => ({
+      loc: buildCanonicalUrl(pageMeta.path, baseUrl),
+      images: [
+        {
+          loc: buildAbsoluteAssetUrl(pageMeta.ogImage, baseUrl),
+          title: pageMeta.ogImageAlt,
+        },
+      ],
+    })),
     {
       loc: buildCanonicalUrl('/articles', baseUrl),
       ...(latestArticleDate ? { lastmod: latestArticleDate } : {}),

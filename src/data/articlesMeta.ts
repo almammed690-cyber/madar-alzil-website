@@ -3,9 +3,9 @@ import type { ServiceId } from './siteData';
 export type ArticleCategoryId =
   | 'all'
   | 'car-shades'
-  | 'shades-materials'
   | 'fences'
-  | 'pergolas-guides';
+  | 'pergolas'
+  | 'tips-prices';
 
 export interface ArticleCategoryOption {
   id: ArticleCategoryId;
@@ -22,15 +22,16 @@ export interface ArticleSummary {
   categoryId: Exclude<ArticleCategoryId, 'all'>;
   categoryLabel: string;
   serviceId: ServiceId;
+  /** خدمة إضافية مرتبطة (تُستخدم عند ربط المقال بأكثر من قسم خدمة أساسي) */
+  secondaryServiceId?: ServiceId;
   coverImage: {
     url: string;
     alt: string;
   };
   publishedAt: string;
   publishedLabel: string;
-  /** يُضاف فقط عند وجود تحديث فعلي وموثق على محتوى المقال */
-  updatedAt?: string;
-  updatedLabel?: string;
+  updatedAt: string;
+  updatedLabel: string;
   readingMinutes: number;
   featuredOnHome?: boolean;
   relatedSlugs: [string, string, string];
@@ -38,10 +39,10 @@ export interface ArticleSummary {
 
 export const ARTICLE_CATEGORIES: ArticleCategoryOption[] = [
   { id: 'all', label: 'الكل' },
-  { id: 'car-shades', label: 'مظلات السيارات' },
-  { id: 'shades-materials', label: 'أنواع المظلات والخامات' },
-  { id: 'fences', label: 'أعمال السواتر' },
-  { id: 'pergolas-guides', label: 'البرجولات ونصائح الاختيار' },
+  { id: 'car-shades', label: 'مظلات سيارات' },
+  { id: 'fences', label: 'سواتر' },
+  { id: 'pergolas', label: 'برجولات' },
+  { id: 'tips-prices', label: 'نصائح وأسعار' },
 ];
 
 export const ARTICLES_META: ArticleSummary[] = [
@@ -51,11 +52,11 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'أفضل أنواع مظلات السيارات في الرياض وكيف تختار المظلة المناسبة؟',
     seoTitle: 'أفضل أنواع مظلات السيارات في الرياض وكيف تختار المناسب | وارف',
     metaDescription:
-      'دليل عملي يوضح أبرز أنظمة مظلات السيارات في الرياض مثل الكابولي والشد الإنشائي الهرمي والقوسي، وكيفية اختيار النظام الملائم لمساحة الموقف.',
+      'دليل عملي شامل يوضح أبرز أنظمة مظلات السيارات في الرياض مثل الكابولي والشد الإنشائي الهرمي والقوسي، مع المواصفات الفنية ومعايير اختيار المظلة المناسبة.',
     excerpt:
-      'مقارنة عملية بين أنظمة مظلات الكابولي والشد الإنشائي الهرمي والقوسي، مع المعايير الهندسية لاختيار التصميم الأنسب لمدخل الفيلا أو المواقف المتعددة في الرياض.',
+      'مقارنة هندسية شاملة بين أنظمة مظلات الكابولي والشد الإنشائي الهرمي والقوسي، مع جداول مقارنة للسماكات والأقمشة ومعايير اختيار النظام الأنسب لموقفك في الرياض.',
     categoryId: 'car-shades',
-    categoryLabel: 'مظلات السيارات',
+    categoryLabel: 'مظلات سيارات',
     serviceId: 'car-shades',
     coverImage: {
       url: '/images/enhanced/riyadh-car-shade-cantilever-night.jpg',
@@ -63,9 +64,9 @@ export const ARTICLES_META: ArticleSummary[] = [
     },
     publishedAt: '2026-11-18',
     publishedLabel: '١٨ نوفمبر ٢٠٢٦',
-    updatedAt: '2026-12-15',
-    updatedLabel: '١٥ ديسمبر ٢٠٢٦',
-    readingMinutes: 5,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     featuredOnHome: true,
     relatedSlugs: [
       'pvc-vs-polycarbonate-shades',
@@ -79,11 +80,11 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'الفرق بين مظلات PVC ومظلات البولي كربونيت',
     seoTitle: 'الفرق بين مظلات PVC ومظلات البولي كربونيت وخصائص كل خامة | وارف',
     metaDescription:
-      'مقارنة دقيقة بين تغطيات PVC وألواح البولي كربونيت من حيث نفاذية الضوء، العزل الحراري، الشكل المعماري، والاستخدام المناسب للمواقف والمداخل.',
+      'مقارنة فنية دقيقة بين أقمشة PVC الكوري والألماني وألواح البولي كربونيت (اللكسان) من حيث الوزن والسماكة ونفاذية الضوء والعزل الحراري والاستخدام الأمثل.',
     excerpt:
-      'تعرّف على الفروق الفعلية بين أقمشة الشد الإنشائي PVC وألواح البولي كربونيت الصلبة، ومتى يُنصح بكل خامة في مواقف السيارات أو الممرات والمداخل.',
-    categoryId: 'shades-materials',
-    categoryLabel: 'أنواع المظلات والخامات',
+      'دليل تفصيلي يقارن بين أقمشة الشد الإنشائي PVC وألواح البولي كربونيت الصلبة (اللكسان) بالأرقام والمواصفات، لتختار التغطية الأنسب لمواقف السيارات أو المداخل.',
+    categoryId: 'tips-prices',
+    categoryLabel: 'نصائح وأسعار',
     serviceId: 'car-shades',
     coverImage: {
       url: '/images/enhanced/riyadh-polycarbonate-door-canopy.jpg',
@@ -91,7 +92,9 @@ export const ARTICLES_META: ArticleSummary[] = [
     },
     publishedAt: '2026-11-22',
     publishedLabel: '٢٢ نوفمبر ٢٠٢٦',
-    readingMinutes: 5,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     relatedSlugs: [
       'best-car-shades-riyadh',
       'fixed-vs-retractable-shades',
@@ -104,11 +107,11 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'أسعار مظلات السيارات والعوامل التي تحدد التكلفة',
     seoTitle: 'أسعار مظلات السيارات والعوامل التي تحدد التكلفة | وارف',
     metaDescription:
-      'توضيح موضوعي لأهم العناصر المؤثرة في تسعير مظلات السيارات مثل المساحة، سماكة الحديد، نظام التثبيت، ونوع القماش أو التشطيب قبل طلب عرض السعر.',
+      'شرح موضوعي شامل لأهم العناصر المؤثرة في تسعير مظلات السيارات مثل المساحة وسماكات الحديد وأوزان PVC ونظام التثبيت وطريقة المقارنة بين عروض الأسعار.',
     excerpt:
-      'لماذا تختلف عروض أسعار مظلات السيارات من موقع لآخر؟ تعرف على المعايير الحقيقية التي تُحتسب بناءً عليها التكلفة عند تقييم المشروع.',
-    categoryId: 'car-shades',
-    categoryLabel: 'مظلات السيارات',
+      'لماذا تتفاوت عروض أسعار مظلات السيارات رغم تشابه المساحة؟ دليل فني يفكّك بنود التكلفة الحقيقية من سماكات القطاعات حتى التثبيت والتشطيب قبل التعاقد.',
+    categoryId: 'tips-prices',
+    categoryLabel: 'نصائح وأسعار',
     serviceId: 'car-shades',
     coverImage: {
       url: '/images/enhanced/riyadh-residential-parking-shades.jpg',
@@ -116,9 +119,9 @@ export const ARTICLES_META: ArticleSummary[] = [
     },
     publishedAt: '2026-11-25',
     publishedLabel: '٢٥ نوفمبر ٢٠٢٦',
-    updatedAt: '2026-12-14',
-    updatedLabel: '١٤ ديسمبر ٢٠٢٦',
-    readingMinutes: 4,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     relatedSlugs: [
       'best-car-shades-riyadh',
       'car-shade-installation-steps',
@@ -131,11 +134,11 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'أنواع السواتر ومميزات كل نوع',
     seoTitle: 'أنواع السواتر ومميزات كل نوع للأسوار والأسطح | وارف للمظلات والسواتر',
     metaDescription:
-      'دليل شامل لأنواع سواتر الأسوار والأسطح مثل شرائح الحديد الأفقية، الشرائح المجدولة، وسواتر قص الليزر، ومميزات كل خيار للخصوصية والتهوية.',
+      'دليل شامل لأنواع سواتر الأسوار والأسطح في الرياض: شرائح الحديد الأفقية، الشرائح المجدولة، سواتر قص الليزر، والقماش، مع مقارنة فنية للسماكات والتهوية والخصوصية.',
     excerpt:
-      'استعراض واضح لأبرز أنظمة السواتر المعدنية والخشبية المخصصة للأسوار والأسطح، وكيفية الموازنة بين الخصوصية الكاملة، تمرير الهواء، وثبات الشكل.',
+      'مقارنة منظمة لأبرز أنظمة السواتر المعدنية والقماشية المخصصة للأسوار والأسطح، تساعدك على الموازنة بين الخصوصية الكاملة وتمرير الهواء ومقاومة الرياح.',
     categoryId: 'fences',
-    categoryLabel: 'أعمال السواتر',
+    categoryLabel: 'سواتر',
     serviceId: 'fences',
     coverImage: {
       url: '/images/enhanced/riyadh-woven-steel-home-screen.jpg',
@@ -143,7 +146,9 @@ export const ARTICLES_META: ArticleSummary[] = [
     },
     publishedAt: '2026-11-29',
     publishedLabel: '٢٩ نوفمبر ٢٠٢٦',
-    readingMinutes: 5,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     featuredOnHome: true,
     relatedSlugs: [
       'iron-and-laser-cut-fences',
@@ -157,11 +162,11 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'سواتر الحديد وقص الليزر ومميزاتها',
     seoTitle: 'سواتر الحديد وقص الليزر ومميزاتها للواجهات والأسوار | وارف',
     metaDescription:
-      'تعرّف على خصائص سواتر شرائح الحديد وألواح قص الليزر CNC من حيث المتانة، مقاومة الرياح، دقة النقوش، وتناسق الدهانات مع واجهة المنزل.',
+      'دليل فني متكامل عن سواتر شرائح الحديد وألواح قص الليزر CNC يشرح سماكات الصاج، معالجة الدهان الحراري، مقاومة الرياح، وخطوات التركيب الاحترافي على الأسوار.',
     excerpt:
-      'كيف تجمع سواتر الحديد وشرائح قص الليزر CNC بين صلابة الهيكل ومستوى الخصوصية وتنسيق النقوش المعمارية مع ألوان السور والواجهة.',
+      'تفاصيل هندسية حول سواتر الحديد وألواح قص الليزر CNC من حيث سماكة الصاج ونسبة التفريغ وجودة الدهان الحراري وتناسق النقوش مع الواجهات الحديثة.',
     categoryId: 'fences',
-    categoryLabel: 'أعمال السواتر',
+    categoryLabel: 'سواتر',
     serviceId: 'fences',
     coverImage: {
       url: '/images/enhanced/riyadh-cnc-laser-privacy-screen.jpg',
@@ -169,7 +174,9 @@ export const ARTICLES_META: ArticleSummary[] = [
     },
     publishedAt: '2026-12-02',
     publishedLabel: '٢ ديسمبر ٢٠٢٦',
-    readingMinutes: 4,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     relatedSlugs: [
       'types-of-privacy-fences',
       'choosing-outdoor-pergolas',
@@ -182,11 +189,11 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'كيف تختار البرجولات المناسبة للجلسات الخارجية؟',
     seoTitle: 'كيف تختار البرجولات المناسبة للجلسات الخارجية والحدائق | وارف',
     metaDescription:
-      'معايير اختيار برجولات الحدائق والأفنية والأسطح والمجالس الزجاجية من حيث الخامة، اتجاه الظل، الإضاءة، وطبيعة الاستخدام طوال العام.',
+      'دليل عملي لاختيار برجولات الحدائق والأفنية والأسطح والمجالس الزجاجية في الرياض، مع مقارنة الحديد والألمنيوم واللكسان وخطوات التصميم والإنارة وتوجيه الظل.',
     excerpt:
-      'نقاط عملية تساعدك على اختيار تصميم البرجولة الملائم لحديقتك أو سطح منزلك، سواء عبر أسقف الشرائح وقص الليزر أو الجلسات والمجالس الزجاجية.',
-    categoryId: 'pergolas-guides',
-    categoryLabel: 'البرجولات ونصائح الاختيار',
+      'معايير فنية ومعمارية تساعدك على اختيار تصميم البرجولة الملائم لحديقتك أو سطح منزلك، ومقارنة الخامات وخيارات التغطية والإضاءة والزجاج السحاب.',
+    categoryId: 'pergolas',
+    categoryLabel: 'برجولات',
     serviceId: 'pergolas',
     coverImage: {
       url: '/images/enhanced/riyadh-poolside-laser-pergola.jpg',
@@ -194,7 +201,9 @@ export const ARTICLES_META: ArticleSummary[] = [
     },
     publishedAt: '2026-12-05',
     publishedLabel: '٥ ديسمبر ٢٠٢٦',
-    readingMinutes: 5,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     featuredOnHome: true,
     relatedSlugs: [
       'fixed-vs-retractable-shades',
@@ -208,11 +217,11 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'أفضل طرق حماية السيارات من حرارة الشمس',
     seoTitle: 'أفضل طرق حماية السيارات من حرارة الشمس في المواقف | وارف',
     metaDescription:
-      'إرشادات هندسية وميدانية لتقليل تأثر المركبات بحرارة الشمس والأشعة فوق البنفسجية عبر تصميم التظليل الصحيح وتوجيه المظلة وتهوية الموقف.',
+      'إرشادات هندسية وعملية لخفض حرارة مقصورة السيارة وحماية طلائها في الرياض عبر اختيار نسيج التظليل المناسب، ضبط ارتفاع المظلة، وتحسين التهوية الطبيعية للموقف.',
     excerpt:
-      'كيف يسهم التصميم السليم للمظلة في خفض الحرارة داخل المقصورة وحماية طلاء السيارة وأجزائها الداخلية من الشمس المباشرة خلال أشهر الصيف.',
+      'كيف يسهم تصميم المظلة ووزن القماش وارتفاع الذروة واتجاه التثبيت في تقليل الإشعاع الحراري وحماية طلاء السيارة وأجزائها الداخلية في صيف الرياض؟',
     categoryId: 'car-shades',
-    categoryLabel: 'مظلات السيارات',
+    categoryLabel: 'مظلات سيارات',
     serviceId: 'car-shades',
     coverImage: {
       url: '/images/enhanced/riyadh-car-shade-pyramid-tensile.jpg',
@@ -220,7 +229,9 @@ export const ARTICLES_META: ArticleSummary[] = [
     },
     publishedAt: '2026-12-08',
     publishedLabel: '٨ ديسمبر ٢٠٢٦',
-    readingMinutes: 4,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     relatedSlugs: [
       'best-car-shades-riyadh',
       'pvc-vs-polycarbonate-shades',
@@ -233,11 +244,11 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'مراحل تركيب مظلات السيارات',
     seoTitle: 'مراحل تركيب مظلات السيارات من المعاينة حتى التسليم | وارف',
     metaDescription:
-      'خطوات تنفيذ وتركيب مظلات السيارات بصورة احترافية: الرفع المساحي، تثبيت القواعد والأعمدة، تصنيع الهيكل واللحام، الدهان، ثم شد التغطية.',
+      'شرح تفصيلي مرقّم لمراحل تركيب مظلات السيارات من الرفع المساحي وتجهيز القواعد الخرسانية والبيليتات حتى اللحام والدهان الحراري وشد قماش PVC والفحص النهائي.',
     excerpt:
-      'نظرة مرتبة على خطوات تركيب مظلة السيارة في الموقع، وأهمية كل مرحلة في ثبات الهيكل أمام الرياح وتناسق الشكل النهائي.',
+      'دليل ميداني يوضح كل مرحلة من مراحل تصنيع وتركيب مظلة السيارة بالأرقام والسماكات ومعايير الفحص التي ينبغي التحقق منها قبل استلام المشروع.',
     categoryId: 'car-shades',
-    categoryLabel: 'مظلات السيارات',
+    categoryLabel: 'مظلات سيارات',
     serviceId: 'car-shades',
     coverImage: {
       url: '/images/enhanced/riyadh-car-shade-laser-cantilever.jpg',
@@ -245,7 +256,9 @@ export const ARTICLES_META: ArticleSummary[] = [
     },
     publishedAt: '2026-12-10',
     publishedLabel: '١٠ ديسمبر ٢٠٢٦',
-    readingMinutes: 5,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     relatedSlugs: [
       'best-car-shades-riyadh',
       'car-shade-cost-factors',
@@ -258,11 +271,11 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'الفرق بين المظلات الثابتة والمتحركة',
     seoTitle: 'الفرق بين المظلات الثابتة والمتحركة وأيهما يناسب مساحتك | وارف',
     metaDescription:
-      'مقارنة واضحة بين أنظمة التظليل الثابتة والمظلات القابلة للسحب للجلسات والمداخل والواجهات من حيث المرونة، التحمل، وطبيعة المكان.',
+      'مقارنة فنية شاملة بين أنظمة التظليل الثابتة والمظلات المتحركة الكهربائية بالريموت للجلسات والأفنية والمداخل من حيث التحمل والمرونة والصيانة والتشغيل.',
     excerpt:
-      'هل تحتاج مساحتك الخارجية إلى مظلة معدنية ثابتة أم نظام تظليل قابل للسحب؟ تعرف على الفوارق العملية لاتخاذ القرار الصحيح.',
-    categoryId: 'shades-materials',
-    categoryLabel: 'أنواع المظلات والخامات',
+      'هل تختار مظلة ثابتة عالية التحمل أم مظلة متحركة كهربائية بالريموت؟ مقارنة عملية توضح مزايا وقيود كل نظام لمساعدتك على قرار يتوافق مع استخدامك اليومي.',
+    categoryId: 'pergolas',
+    categoryLabel: 'برجولات',
     serviceId: 'outdoor-shades',
     coverImage: {
       url: '/images/enhanced/riyadh-retractable-outdoor-shade.jpg',
@@ -270,7 +283,9 @@ export const ARTICLES_META: ArticleSummary[] = [
     },
     publishedAt: '2026-12-12',
     publishedLabel: '١٢ ديسمبر ٢٠٢٦',
-    readingMinutes: 4,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     relatedSlugs: [
       'choosing-outdoor-pergolas',
       'pvc-vs-polycarbonate-shades',
@@ -283,19 +298,22 @@ export const ARTICLES_META: ArticleSummary[] = [
     title: 'كيف تختار شركة متخصصة في تركيب المظلات والسواتر؟',
     seoTitle: 'كيف تختار شركة متخصصة في تركيب المظلات والسواتر؟ | وارف',
     metaDescription:
-      'معايير مهنية لتقييم شركات تنفيذ المظلات والسواتر والإنشاءات: وضوح المواصفات الفنية في عرض السعر، جودة التثبيت، ومراجعة تفاصيل التنفيذ قبل التعاقد.',
+      'دليل مهني وقائمة فحص عملية لاختيار شركة تركيب مظلات السيارات والسواتر في الرياض، يشمل مراجعة سماكات الحديد والدهانات وجودة اللحام وبنود العقد والاستلام.',
     excerpt:
-      'قائمة فحص عملية تساعدك على مقارنة العروض الفنية واختيار الجهة التنفيذية الأنسب لمشروع المظلات أو السواتر أو البرجولات دون مفاجآت.',
-    categoryId: 'pergolas-guides',
-    categoryLabel: 'البرجولات ونصائح الاختيار',
-    serviceId: 'misc',
+      'خطوات فحص واضحة تساعدك على مقارنة العروض الفنية واختيار الجهة التنفيذية الأنسب لمشاريع مظلات السيارات وأعمال السواتر دون أخطاء أو تكاليف مخفية.',
+    categoryId: 'tips-prices',
+    categoryLabel: 'نصائح وأسعار',
+    serviceId: 'car-shades',
+    secondaryServiceId: 'fences',
     coverImage: {
       url: '/images/enhanced/riyadh-outdoor-gold-canopy-shade.jpg',
       alt: 'مظلة خارجية واسعة بتشطيب معدني دقيق وإضاءة خطية مدمجة',
     },
     publishedAt: '2026-12-15',
     publishedLabel: '١٥ ديسمبر ٢٠٢٦',
-    readingMinutes: 5,
+    updatedAt: '2026-12-21',
+    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    readingMinutes: 7,
     relatedSlugs: [
       'car-shade-cost-factors',
       'car-shade-installation-steps',

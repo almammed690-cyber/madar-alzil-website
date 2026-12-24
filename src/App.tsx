@@ -13,6 +13,7 @@ import { ProjectsSection } from './components/ProjectsSection';
 import { ServicesSection } from './components/ServicesSection';
 import { WhyUsSection } from './components/WhyUsSection';
 import { getArticleSummaryBySlug } from './data/articlesMeta';
+import { getExtendedServiceById } from './data/extendedServices';
 import {
   NAV_ITEMS,
   SERVICES,
@@ -24,6 +25,7 @@ import {
   buildArticleRoutePath,
   buildArticlesRoutePath,
   buildServiceRoutePath,
+  buildStaticPageRoutePath,
   parseAppLocation,
   type AppRoute,
 } from './utils/quoteUtils';
@@ -58,12 +60,44 @@ const NotFoundPage = lazy(() =>
   }))
 );
 
+const ExtendedServicePage = lazy(() =>
+  import('./components/ExtendedServicePage').then((module) => ({
+    default: module.ExtendedServicePage,
+  }))
+);
+
+const AboutPage = lazy(() =>
+  import('./components/StaticPages').then((module) => ({ default: module.AboutPage }))
+);
+const StandaloneContactPage = lazy(() =>
+  import('./components/StaticPages').then((module) => ({ default: module.StandaloneContactPage }))
+);
+const ProjectsGalleryPage = lazy(() =>
+  import('./components/StaticPages').then((module) => ({ default: module.ProjectsGalleryPage }))
+);
+const WarrantyPage = lazy(() =>
+  import('./components/StaticPages').then((module) => ({ default: module.WarrantyPage }))
+);
+const PrivacyPolicyPage = lazy(() =>
+  import('./components/StaticPages').then((module) => ({ default: module.PrivacyPolicyPage }))
+);
+const PricesPage = lazy(() =>
+  import('./components/StaticPages').then((module) => ({ default: module.PricesPage }))
+);
+const BaladyRulesPage = lazy(() =>
+  import('./components/StaticPages').then((module) => ({ default: module.BaladyRulesPage }))
+);
+
 const PAGE_TRANSITION_EASE = [0.22, 1, 0.36, 1] as const;
 
 function getCanonicalRoutePath(route: AppRoute): string | null {
   switch (route.type) {
     case 'service':
       return buildServiceRoutePath(route.serviceId);
+    case 'extended-service':
+      return buildServiceRoutePath(route.extendedServiceId);
+    case 'static-page':
+      return buildStaticPageRoutePath(route.pageId);
     case 'articles':
       return buildArticlesRoutePath();
     case 'article':
@@ -95,6 +129,10 @@ export default function App() {
 
   const currentService =
     route.type === 'service' ? SERVICES.find((s) => s.id === route.serviceId) ?? null : null;
+  const currentExtendedService =
+    route.type === 'extended-service'
+      ? getExtendedServiceById(route.extendedServiceId)
+      : null;
   const currentArticle =
     route.type === 'article' ? getArticleSummaryBySlug(route.slug) : null;
 
@@ -138,6 +176,12 @@ export default function App() {
     if (route.type === 'service' && currentService) {
       seoContext = { view: 'service', service: currentService };
       trackedPath = buildServiceRoutePath(currentService.id);
+    } else if (route.type === 'extended-service' && currentExtendedService) {
+      seoContext = { view: 'extended-service', service: currentExtendedService };
+      trackedPath = buildServiceRoutePath(currentExtendedService.id);
+    } else if (route.type === 'static-page') {
+      seoContext = { view: 'static-page', pageId: route.pageId };
+      trackedPath = buildStaticPageRoutePath(route.pageId);
     } else if (route.type === 'articles') {
       seoContext = { view: 'articles' };
       trackedPath = buildArticlesRoutePath();
@@ -154,7 +198,7 @@ export default function App() {
     }
     applyPageSeo(seoContext);
     trackPageView(trackedPath, document.title);
-  }, [route, currentService, currentArticle]);
+  }, [route, currentService, currentExtendedService, currentArticle]);
 
   const flushPendingHomeScroll = useCallback(() => {
     const targetId = pendingScrollTargetRef.current;
@@ -250,6 +294,26 @@ export default function App() {
     }
   };
 
+  const handleNavigatePath = (rawPath: string) => {
+    setModalSelection(null);
+    const [pathnamePart, hashPart] = rawPath.split('#');
+    const hash = hashPart ? `#${hashPart}` : '';
+    const pathname = pathnamePart || '/';
+
+    if (pathname === '/' && hashPart) {
+      handleNavigateHomeSection(hashPart);
+      return;
+    }
+
+    const parsed = parseAppLocation(pathname, hash);
+    setRoute(parsed);
+    const targetUrl = hash ? `${pathname}${hash}` : pathname;
+    if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
+      window.history.pushState(null, '', targetUrl);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
   const handleNavigateHomeSection = (sectionId: string) => {
     setModalSelection(null);
     const nextUrl = sectionId === 'hero' ? '/' : `/#${sectionId}`;
@@ -318,15 +382,20 @@ export default function App() {
   };
 
   const headerActiveSection =
-    route.type === 'service'
+    route.type === 'service' || route.type === 'extended-service'
       ? 'services'
-      : route.type === 'articles' || route.type === 'article'
-        ? 'articles'
-        : route.type === 'not-found'
-          ? ''
-          : activeSection;
+      : route.type === 'static-page'
+        ? route.pageId === 'about'
+          ? 'why-us'
+          : route.pageId
+        : route.type === 'articles' || route.type === 'article'
+          ? 'articles'
+          : route.type === 'not-found'
+            ? ''
+            : activeSection;
 
-  const activeServiceForQuote = currentService?.id ?? currentArticle?.serviceId;
+  const activeServiceForQuote =
+    currentService?.id ?? currentExtendedService?.parentServiceId ?? currentArticle?.serviceId;
 
   return (
     <LazyMotion features={domAnimation} strict>
@@ -344,6 +413,7 @@ export default function App() {
             onQuoteClick={() => scrollToQuoteForm(activeServiceForQuote)}
             onNavigateSection={handleNavigateHomeSection}
             onNavigateArticles={handleOpenArticlesHub}
+            onNavigatePath={handleNavigatePath}
           />
 
           <main id="main-content" className="flex-1">
@@ -369,7 +439,57 @@ export default function App() {
                       onRequestQuote={(serviceId, note) => scrollToQuoteForm(serviceId, note)}
                       onOpenArticle={handleOpenArticle}
                       onOpenArticlesHub={handleOpenArticlesHub}
+                      onNavigatePath={handleNavigatePath}
                     />
+                  </Suspense>
+                </m.div>
+              ) : route.type === 'extended-service' && currentExtendedService ? (
+                <m.div
+                  key={`ext-service-${currentExtendedService.id}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.26, ease: PAGE_TRANSITION_EASE }}
+                >
+                  <Suspense fallback={<div className="min-h-[70vh] bg-obsidian" />}>
+                    <ExtendedServicePage
+                      service={currentExtendedService}
+                      onNavigatePath={handleNavigatePath}
+                      onRequestQuote={(serviceId, note) => scrollToQuoteForm(serviceId, note)}
+                    />
+                  </Suspense>
+                </m.div>
+              ) : route.type === 'static-page' ? (
+                <m.div
+                  key={`static-${route.pageId}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.26, ease: PAGE_TRANSITION_EASE }}
+                >
+                  <Suspense fallback={<div className="min-h-[70vh] bg-obsidian" />}>
+                    {route.pageId === 'about' && <AboutPage onNavigatePath={handleNavigatePath} />}
+                    {route.pageId === 'contact' && (
+                      <StandaloneContactPage onNavigatePath={handleNavigatePath} />
+                    )}
+                    {route.pageId === 'projects' && (
+                      <ProjectsGalleryPage
+                        onNavigatePath={handleNavigatePath}
+                        onSelectProject={handleSelectGalleryProject}
+                      />
+                    )}
+                    {route.pageId === 'warranty' && (
+                      <WarrantyPage onNavigatePath={handleNavigatePath} />
+                    )}
+                    {route.pageId === 'privacy-policy' && (
+                      <PrivacyPolicyPage onNavigatePath={handleNavigatePath} />
+                    )}
+                    {route.pageId === 'prices' && (
+                      <PricesPage onNavigatePath={handleNavigatePath} />
+                    )}
+                    {route.pageId === 'balady-car-shade-rules' && (
+                      <BaladyRulesPage onNavigatePath={handleNavigatePath} />
+                    )}
                   </Suspense>
                 </m.div>
               ) : route.type === 'articles' ? (
@@ -404,6 +524,7 @@ export default function App() {
                       onBackHome={() => handleNavigateHomeSection('hero')}
                       onSelectArticle={handleOpenArticle}
                       onSelectService={handleOpenServicePage}
+                      onNavigatePath={handleNavigatePath}
                       onRequestQuote={(serviceId, note) => scrollToQuoteForm(serviceId, note)}
                     />
                   </Suspense>
@@ -473,11 +594,13 @@ export default function App() {
             onSelectServiceId={handleOpenServicePage}
             onNavigateSection={handleNavigateHomeSection}
             onOpenArticles={handleOpenArticlesHub}
+            onNavigatePath={handleNavigatePath}
           />
 
           <FloatingWhatsApp
             activeServiceTitle={
               currentService?.title ??
+              currentExtendedService?.title ??
               (currentArticle
                 ? SERVICES.find((s) => s.id === currentArticle.serviceId)?.title
                 : undefined)

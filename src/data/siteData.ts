@@ -105,7 +105,30 @@ export const CONTACT_INFO = {
   phoneDisplay: '+966559688954',
   phoneHref: 'tel:+966559688954',
   whatsappHref: 'https://wa.me/966559688954',
+  email: 'info@warifmazalat.com',
+  emailHref: 'mailto:info@warifmazalat.com',
+  commercialRegistration: '[اكتب رقم السجل هنا]',
+  workingHours: 'السبت – الخميس: [اكتب ساعات العمل هنا]',
+  serviceArea: 'الرياض وضواحيها — المملكة العربية السعودية',
 } as const;
+
+export interface SocialLinkItem {
+  id: 'whatsapp' | 'instagram' | 'x' | 'tiktok' | 'snapchat';
+  label: string;
+  href: string;
+  placeholderNote?: string;
+}
+
+/**
+ * روابط حسابات التواصل الاجتماعي — أضف الرابط الرسمي لكل منصة عند توفره ليُفعّل تلقائياً في التذييل.
+ */
+export const SOCIAL_LINKS: readonly SocialLinkItem[] = [
+  { id: 'whatsapp', label: 'واتساب', href: 'https://wa.me/966559688954' },
+  { id: 'instagram', label: 'إنستغرام', href: '', placeholderNote: '[أضف رابط الحساب]' },
+  { id: 'x', label: 'إكس', href: '', placeholderNote: '[أضف رابط الحساب]' },
+  { id: 'tiktok', label: 'تيك توك', href: '', placeholderNote: '[أضف رابط الحساب]' },
+  { id: 'snapchat', label: 'سناب شات', href: '', placeholderNote: '[أضف رابط الحساب]' },
+] as const;
 
 export const DEVELOPER_CREDIT = {
   label: 'تصميم وتطوير الموقع:',

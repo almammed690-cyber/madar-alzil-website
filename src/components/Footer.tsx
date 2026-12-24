@@ -1,9 +1,10 @@
-import { ArrowUp, Phone } from 'lucide-react';
+import { ArrowUp, Clock, FileText, Mail, MapPin, Phone } from 'lucide-react';
+import { EXTENDED_SERVICES } from '../data/extendedServices';
 import {
   BRAND_INFO,
   CONTACT_INFO,
-  NAV_ITEMS,
   SERVICES,
+  SOCIAL_LINKS,
   type ServiceId,
 } from '../data/siteData';
 import { buildGeneralWhatsAppUrl, buildServiceRoutePath } from '../utils/quoteUtils';
@@ -13,9 +14,25 @@ interface FooterProps {
   onSelectServiceId: (serviceId: ServiceId) => void;
   onNavigateSection: (sectionId: string) => void;
   onOpenArticles: () => void;
+  onNavigatePath?: (path: string) => void;
 }
 
-export function Footer({ onSelectServiceId, onNavigateSection, onOpenArticles }: FooterProps) {
+export function Footer({
+  onSelectServiceId,
+  onNavigateSection,
+  onOpenArticles,
+  onNavigatePath,
+}: FooterProps) {
+  const handleDirectPath = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    if (onNavigatePath) {
+      onNavigatePath(path);
+    }
+  };
+
   const handleServiceLink = (e: React.MouseEvent<HTMLAnchorElement>, serviceId: ServiceId) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
@@ -58,34 +75,56 @@ export function Footer({ onSelectServiceId, onNavigateSection, onOpenArticles }:
               والمنشآت، وإنشاء وتجهيز محطات الوقود، وغرف الساندوتش بانل وأعمال المقاولات
               والإنشاءات.
             </p>
-            <p className="font-label text-label-sm text-gold-bright/90">
-              الرياض — المملكة العربية السعودية
-            </p>
+            <div className="flex flex-col gap-2 pt-1 border-t border-on-obsidian/10">
+              <p className="inline-flex items-start gap-2 font-body text-body-sm text-gold-bright/90">
+                <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-gold-bright" aria-hidden="true" />
+                <span>نطاق الخدمة: {CONTACT_INFO.serviceArea}</span>
+              </p>
+              <p className="inline-flex items-start gap-2 font-body text-body-sm text-on-obsidian-elevated/85">
+                <FileText className="w-4 h-4 shrink-0 mt-0.5 text-gold-accent" aria-hidden="true" />
+                <span>السجل التجاري: {CONTACT_INFO.commercialRegistration}</span>
+              </p>
+              <p className="inline-flex items-start gap-2 font-body text-body-sm text-on-obsidian-elevated/85">
+                <Clock className="w-4 h-4 shrink-0 mt-0.5 text-gold-accent" aria-hidden="true" />
+                <span>ساعات العمل: {CONTACT_INFO.workingHours}</span>
+              </p>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="font-headline text-label-lg text-on-obsidian mb-1">أقسام الموقع</h3>
-            {NAV_ITEMS.map((item) => (
+          <div className="flex flex-col gap-2.5">
+            <h2 className="font-headline text-label-lg text-on-obsidian mb-1">صفحات الموقع</h2>
+            {[
+              { href: '/', label: 'الرئيسية' },
+              { href: '/about', label: 'من نحن' },
+              { href: '/projects', label: 'معرض الأعمال' },
+              { href: '/prices', label: 'أسعار المظلات والسواتر' },
+              { href: '/warranty', label: 'الضمان ومعايير الجودة' },
+              { href: '/balady-car-shade-rules', label: 'دليل تصاريح بلدي' },
+              { href: '/articles', label: 'المقالات والنصائح' },
+              { href: '/contact', label: 'تواصل معنا' },
+              { href: '/privacy-policy', label: 'سياسة الخصوصية' },
+            ].map((item) => (
               <a
-                key={item.id}
+                key={item.href}
                 href={item.href}
-                onClick={(e) => handleSectionLink(e, item.id)}
+                onClick={(e) => {
+                  if (item.href === '/') {
+                    handleSectionLink(e, 'hero');
+                  } else if (item.href === '/articles') {
+                    handleSectionLink(e, 'articles');
+                  } else {
+                    handleDirectPath(e, item.href);
+                  }
+                }}
                 className="font-body text-body-sm text-on-obsidian-elevated/85 hover:text-gold-bright transition-colors self-start"
               >
                 {item.label}
               </a>
             ))}
-            <a
-              href="/#guide"
-              onClick={(e) => handleSectionLink(e, 'guide')}
-              className="font-body text-body-sm text-on-obsidian-elevated/85 hover:text-gold-bright transition-colors self-start"
-            >
-              آلية التنفيذ
-            </a>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="font-headline text-label-lg text-on-obsidian mb-1">أقسام الخدمات</h3>
+          <div className="flex flex-col gap-2">
+            <h2 className="font-headline text-label-lg text-on-obsidian mb-1">أقسام الخدمات</h2>
             {SERVICES.map((service) => (
               <a
                 key={service.id}
@@ -96,11 +135,24 @@ export function Footer({ onSelectServiceId, onNavigateSection, onOpenArticles }:
                 {service.title}
               </a>
             ))}
+            {EXTENDED_SERVICES.map((service) => (
+              <a
+                key={service.id}
+                href={buildServiceRoutePath(service.id)}
+                onClick={(e) => handleDirectPath(e, buildServiceRoutePath(service.id))}
+                className="font-body text-body-sm text-on-obsidian-elevated/85 hover:text-gold-bright transition-colors self-start"
+              >
+                {service.title}
+              </a>
+            ))}
           </div>
 
           <div className="flex flex-col gap-3.5">
-            <h3 className="font-headline text-label-lg text-on-obsidian mb-1">التواصل المباشر</h3>
+            <h2 className="font-headline text-label-lg text-on-obsidian mb-1">التواصل المباشر</h2>
             <a
+              id="btn-call-footer"
+              data-event="click_call"
+              data-location="footer"
               href={CONTACT_INFO.phoneHref}
               aria-label={`الاتصال بالرقم ${CONTACT_INFO.phoneDisplay}`}
               className="inline-flex items-center gap-2.5 font-mono text-title-lg text-gold-bright hover:text-gold-accent transition-colors tabular-nums self-start"
@@ -109,6 +161,19 @@ export function Footer({ onSelectServiceId, onNavigateSection, onOpenArticles }:
               <span dir="ltr">{CONTACT_INFO.phoneDisplay}</span>
             </a>
             <a
+              id="btn-email-footer"
+              data-event="click_email"
+              data-location="footer"
+              href={CONTACT_INFO.emailHref}
+              className="inline-flex items-center gap-2 font-body text-body-sm text-on-obsidian-elevated/90 hover:text-gold-bright transition-colors self-start"
+            >
+              <Mail className="w-4 h-4 text-gold-accent shrink-0" aria-hidden="true" />
+              <span dir="ltr">{CONTACT_INFO.email}</span>
+            </a>
+            <a
+              id="btn-whatsapp-footer"
+              data-event="click_whatsapp"
+              data-location="footer"
               href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
               target="_blank"
               rel="noopener noreferrer"
@@ -117,6 +182,41 @@ export function Footer({ onSelectServiceId, onNavigateSection, onOpenArticles }:
               <WhatsAppIcon className="w-4 h-4 shrink-0" />
               <span>تواصل معنا</span>
             </a>
+
+            <div className="pt-3 border-t border-on-obsidian/10 flex flex-col gap-2">
+              <span className="font-label text-label-sm text-obsidian-muted">
+                التواصل الاجتماعي
+              </span>
+              <ul className="flex flex-wrap items-center gap-2">
+                {SOCIAL_LINKS.map((item) =>
+                  item.href ? (
+                    <li key={item.id}>
+                      <a
+                        id={`btn-social-${item.id}`}
+                        data-event={item.id === 'whatsapp' ? 'click_whatsapp' : 'click_social'}
+                        data-platform={item.id}
+                        data-location="footer"
+                        href={item.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center px-3 py-1.5 rounded-sm border border-gold-accent/40 bg-obsidian-elevated text-on-obsidian font-label text-label-sm hover:border-gold-bright hover:text-gold-bright transition-colors"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ) : (
+                    <li key={item.id}>
+                      <span
+                        className="inline-flex items-center px-3 py-1.5 rounded-sm border border-on-obsidian/15 bg-obsidian-elevated/60 text-obsidian-muted font-body text-[12px]"
+                        title={item.placeholderNote}
+                      >
+                        {item.label} {item.placeholderNote ?? ''}
+                      </span>
+                    </li>
+                  )
+                )}
+              </ul>
+            </div>
           </div>
         </div>
 
@@ -145,3 +245,4 @@ export function Footer({ onSelectServiceId, onNavigateSection, onOpenArticles }:
     </footer>
   );
 }
+

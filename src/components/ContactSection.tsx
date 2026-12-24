@@ -116,6 +116,9 @@ export function ContactSection({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-3.5">
               <a
+                id="btn-call-contact"
+                data-event="click_call"
+                data-location="contact_section"
                 href={CONTACT_INFO.phoneHref}
                 aria-label={`اتصال هاتفي مباشر على الرقم ${CONTACT_INFO.phoneDisplay}`}
                 className="flex flex-col justify-between gap-2 px-5 py-4 bg-obsidian text-on-obsidian border-2 border-gold-accent rounded-lg shadow-[inset_0_1px_0_rgba(242,214,148,0.35),0_16px_32px_-8px_rgba(14,16,18,0.58),0_6px_14px_-4px_rgba(14,16,18,0.40)] transition-all duration-200 hover:-translate-y-1.5 hover:bg-obsidian-elevated hover:border-gold-bright hover:shadow-[0_24px_44px_-10px_rgba(14,16,18,0.68),0_12px_26px_-10px_rgba(198,162,90,0.42)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary"
@@ -133,6 +136,9 @@ export function ContactSection({
               </a>
 
               <a
+                id="btn-whatsapp-contact"
+                data-event="click_whatsapp"
+                data-location="contact_section"
                 href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -262,6 +268,9 @@ export function ContactSection({
 
                 <div className="pt-3 flex flex-wrap items-center gap-3">
                   <a
+                    id="btn-whatsapp-quote-submit"
+                    data-event="submit_quote_whatsapp"
+                    data-location="quote_summary"
                     href={buildWhatsAppUrl(
                       CONTACT_INFO.phoneDisplay,
                       buildQuoteSummaryText(submittedQuote)
@@ -275,6 +284,9 @@ export function ContactSection({
                   </a>
 
                   <a
+                    id="btn-call-quote-summary"
+                    data-event="click_call"
+                    data-location="quote_summary"
                     href={CONTACT_INFO.phoneHref}
                     className="inline-flex items-center justify-center gap-2 px-5 py-3 bg-obsidian text-on-obsidian rounded-sm font-label text-label-md whitespace-nowrap hover:bg-obsidian-elevated transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-secondary"
                   >
@@ -314,6 +326,8 @@ export function ContactSection({
                 </m.div>
               ) : (
                 <m.form
+                  id="quote-request-form"
+                  data-event="quote_form"
                   key="quote-form-fields"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -433,6 +447,9 @@ export function ContactSection({
 
                 <div className="pt-2">
                   <button
+                    id="btn-submit-quote-form"
+                    data-event="submit_quote_form"
+                    data-location="contact_form"
                     type="submit"
                     className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 bg-obsidian text-on-obsidian rounded-md font-label text-label-lg whitespace-nowrap transition-all duration-state-change hover:bg-gold-bright hover:text-on-gold-bright hover:shadow-[0_12px_24px_-12px_rgba(198,162,90,0.45)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-secondary cursor-pointer"
                   >

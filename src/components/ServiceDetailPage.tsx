@@ -8,6 +8,7 @@ import {
   useTransform,
 } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Expand, Phone } from 'lucide-react';
+import { MISC_SPLIT_LINKS } from '../data/extendedServices';
 import { ARTICLES_META } from '../data/articlesMeta';
 import {
   CONTACT_INFO,
@@ -38,6 +39,7 @@ interface ServiceDetailPageProps {
   onRequestQuote: (serviceId: ServiceId, note: string) => void;
   onOpenArticle: (slug: string) => void;
   onOpenArticlesHub: () => void;
+  onNavigatePath?: (path: string) => void;
 }
 
 export function ServiceDetailPage({
@@ -48,6 +50,7 @@ export function ServiceDetailPage({
   onRequestQuote,
   onOpenArticle,
   onOpenArticlesHub,
+  onNavigatePath,
 }: ServiceDetailPageProps) {
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -176,6 +179,9 @@ export function ServiceDetailPage({
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
                 <a
+                  id="btn-whatsapp-service-hero"
+                  data-event="click_whatsapp"
+                  data-location="service_hero"
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -186,6 +192,9 @@ export function ServiceDetailPage({
                 </a>
 
                 <a
+                  id="btn-call-service-hero"
+                  data-event="click_call"
+                  data-location="service_hero"
                   href={CONTACT_INFO.phoneHref}
                   aria-label={`اتصال مباشر على الرقم ${CONTACT_INFO.phoneDisplay}`}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-obsidian-elevated text-on-obsidian border border-gold-accent/40 rounded-sm font-mono text-label-md whitespace-nowrap shrink-0 transition-all duration-state-change hover:border-gold-bright hover:text-gold-bright active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-bright"
@@ -243,6 +252,65 @@ export function ServiceDetailPage({
           </div>
         </div>
       </section>
+
+      {/* فهرس الصفحات الأربع المستقلة عند فتح صفحة المقاولات والإنشاءات */}
+      {service.id === 'misc' && (
+        <section
+          aria-labelledby="misc-split-heading"
+          className="section-gold-wash-warm py-section-sm lg:py-section-lg border-b border-gold-accent/25"
+        >
+          <div className="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 xl:px-10 flex flex-col gap-8">
+            <div className="flex flex-col gap-2 border-b border-gold-accent/25 pb-5">
+              <span className="inline-flex items-center gap-2.5 font-label text-label-md text-light-secondary">
+                <span aria-hidden="true" className="w-6 h-[1.5px] bg-gradient-to-l from-gold-accent to-gold-accent/20" />
+                <span>فهرس الخدمات الإنشائية</span>
+              </span>
+              <h2
+                id="misc-split-heading"
+                className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface"
+              >
+                اختر الخدمة الإنشائية المطلوبة بالتفصيل
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {MISC_SPLIT_LINKS.map((item) => {
+                const targetPath = `/services/${item.id}`;
+                return (
+                  <a
+                    key={item.id}
+                    href={targetPath}
+                    onClick={(e) => {
+                      if (!onNavigatePath || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      onNavigatePath(targetPath);
+                    }}
+                    className="group relative overflow-hidden card-gold-frame rounded-lg p-6 flex flex-col gap-3 hover:-translate-y-1 transition-all"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent"
+                    />
+                    <span className="font-label text-label-sm text-light-secondary tabular-nums">
+                      {item.order}
+                    </span>
+                    <h3 className="font-headline text-title-lg text-light-on-surface group-hover:text-light-secondary transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
+                      {item.shortDescription}
+                    </p>
+                    <span className="mt-auto pt-2 inline-flex items-center gap-1.5 font-label text-label-sm text-light-secondary">
+                      <span>فتح الصفحة المستقلة</span>
+                      <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* معرض صور خاص بهذه الخدمة فقط مع إمكانية التكبير والتنقل */}
       <section
@@ -452,6 +520,9 @@ export function ServiceDetailPage({
 
                 <div className="flex flex-wrap items-center gap-3 pt-1">
                   <a
+                    id="btn-whatsapp-service-faq"
+                    data-event="click_whatsapp"
+                    data-location="service_faq"
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -461,6 +532,9 @@ export function ServiceDetailPage({
                     <span>استفسار واتساب</span>
                   </a>
                   <a
+                    id="btn-call-service-faq"
+                    data-event="click_call"
+                    data-location="service_faq"
                     href={CONTACT_INFO.phoneHref}
                     className="inline-flex items-center gap-2 px-4 py-2.5 bg-obsidian text-on-obsidian rounded-md font-mono text-label-md whitespace-nowrap hover:bg-obsidian-elevated active:scale-[0.98] transition-all"
                   >
@@ -578,6 +652,9 @@ export function ServiceDetailPage({
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <a
+                id="btn-whatsapp-service-cta"
+                data-event="click_whatsapp"
+                data-location="service_cta"
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"

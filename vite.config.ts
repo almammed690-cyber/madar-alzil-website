@@ -5,25 +5,40 @@ import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
 import { ARTICLES_META } from './src/data/articlesMeta.ts';
 import { getArticleContentBySlug } from './src/data/articlesContent.ts';
+import { EXTENDED_SERVICES } from './src/data/extendedServices.ts';
 import { PROJECTS, SERVICES } from './src/data/siteData.ts';
 import {
   ARTICLES_HUB_SEO_META,
   HOME_SEO_META,
   NOT_FOUND_SEO_META,
   SERVICE_SEO_META,
+  STATIC_PAGES_SEO_META,
   buildAbsoluteAssetUrl,
   buildArticleJsonLd,
   buildArticlesHubJsonLd,
   buildCanonicalUrl,
+  buildExtendedServiceJsonLd,
   buildHomeJsonLd,
   buildOrganizationSchemaNode,
   buildRobotsTxt,
   buildServiceJsonLd,
   buildSitemapXml,
+  buildStaticPageJsonLd,
   getArticleSeoMeta,
+  getExtendedServiceSeoMeta,
   resolveOfficialSiteBaseUrl,
 } from './src/utils/seo.ts';
+import type { StaticPageId } from './src/utils/quoteUtils.ts';
 import { buildOptimizedWebpSrcSet } from './src/utils/imageUtils.ts';
+import {
+  renderArticlePrerenderHtml,
+  renderArticlesHubPrerenderHtml,
+  renderExtendedServicePrerenderHtml,
+  renderHomePrerenderHtml,
+  renderNotFoundPrerenderHtml,
+  renderServicePrerenderHtml,
+  renderStaticPagePrerenderHtml,
+} from './src/utils/prerenderHtml.ts';
 
 function escapeHtmlAttr(value: string): string {
   return value
@@ -102,7 +117,7 @@ function applySeoToHtml(
     robots?: string;
     jsonLd: Record<string, unknown>;
     gscVerification?: string;
-    noscriptHtml?: string;
+    rootHtml?: string;
     lcpImagePath?: string;
     lcpImageSizes?: string;
   }
@@ -136,10 +151,10 @@ function applySeoToHtml(
     html = replaceMetaTag(html, 'name', 'google-site-verification', options.gscVerification);
   }
 
-  if (options.noscriptHtml) {
+  if (options.rootHtml) {
     html = html.replace(
-      /<noscript\s+id="waref-noscript">[\s\S]*?<\/noscript>/i,
-      `<noscript id="waref-noscript">${options.noscriptHtml}</noscript>`
+      /<div\s+id="root">[\s\S]*?<\/div>/i,
+      `<div id="root">${options.rootHtml}</div>`
     );
   }
 
@@ -215,15 +230,16 @@ export default defineConfig(({ command, mode }) => {
 
           const baseIndexHtml = fs.readFileSync(indexPath, 'utf-8');
 
-          // 1. Update home dist/index.html with configured base URL & GSC tag if present
+          // 1. Update home dist/index.html with configured base URL, GSC tag & full pre-rendered HTML inside #root
           const updatedHomeHtml = applySeoToHtml(baseIndexHtml, {
             title: HOME_SEO_META.title,
             description: HOME_SEO_META.description,
             canonicalUrl: buildCanonicalUrl('/', siteBaseUrl),
             ogImageUrl: buildAbsoluteAssetUrl(HOME_SEO_META.ogImage, siteBaseUrl),
             ogImageAlt: HOME_SEO_META.ogImageAlt,
-            jsonLd: buildHomeJsonLd(siteBaseUrl),
+            jsonLd: buildHomeJsonLd(siteBaseUrl, SERVICES),
             gscVerification,
+            rootHtml: renderHomePrerenderHtml(SERVICES, PROJECTS, ARTICLES_META),
           });
           fs.writeFileSync(indexPath, updatedHomeHtml, 'utf-8');
 
@@ -233,26 +249,6 @@ export default defineConfig(({ command, mode }) => {
             const routeDir = path.join(distDir, 'services', service.id);
             fs.mkdirSync(routeDir, { recursive: true });
 
-            const noscriptHtml = `
-      <div style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:sans-serif;direction:rtl;text-align:right;">
-        <nav aria-label="مسار الصفحة"><a href="/">وارف للمظلات والسواتر والمقاولات</a> / <span>${escapeHtmlAttr(service.title)}</span></nav>
-        <h1>${escapeHtmlAttr(service.title)} بالرياض — وارف للمظلات والسواتر والمقاولات</h1>
-        <p>${escapeHtmlAttr(service.description)}</p>
-        <ul>${service.specs.map((spec) => `<li>${escapeHtmlAttr(spec)}</li>`).join('')}</ul>
-        ${
-          service.faqs.length > 0
-            ? `<section><h2>الأسئلة الشائعة حول ${escapeHtmlAttr(service.title)}</h2>${service.faqs
-                .map(
-                  (faq) =>
-                    `<div><h3>${escapeHtmlAttr(faq.question)}</h3><p>${escapeHtmlAttr(faq.answer)}</p></div>`
-                )
-                .join('')}</section>`
-            : ''
-        }
-        <p>للتواصل المباشر وطلب عرض سعر: <a href="tel:+966559688954">+966559688954</a> | <a href="https://wa.me/966559688954">تواصل معنا عبر واتساب</a></p>
-      </div>
-    `;
-
             const serviceHtml = applySeoToHtml(baseIndexHtml, {
               title: meta.title,
               description: meta.description,
@@ -261,29 +257,59 @@ export default defineConfig(({ command, mode }) => {
               ogImageAlt: meta.ogImageAlt,
               jsonLd: buildServiceJsonLd(siteBaseUrl, service),
               gscVerification,
-              noscriptHtml,
+              rootHtml: renderServicePrerenderHtml(service, PROJECTS, ARTICLES_META, SERVICES),
               lcpImagePath: service.primaryImage.url,
               lcpImageSizes: '(max-width: 1023px) 94vw, 48vw',
             });
             fs.writeFileSync(path.join(routeDir, 'index.html'), serviceHtml, 'utf-8');
           }
 
+          // 2b. Pre-render 8 new extended service pages (/services/sandwich-panel, hangars, gas-stations, contracting, lexan-shades, retractable-shades, garden-pool-school-shades, maintenance)
+          for (const extService of EXTENDED_SERVICES) {
+            const meta = getExtendedServiceSeoMeta(extService);
+            const routeDir = path.join(distDir, 'services', extService.id);
+            fs.mkdirSync(routeDir, { recursive: true });
+
+            const extHtml = applySeoToHtml(baseIndexHtml, {
+              title: meta.title,
+              description: meta.description,
+              canonicalUrl: buildCanonicalUrl(meta.path, siteBaseUrl),
+              ogImageUrl: buildAbsoluteAssetUrl(meta.ogImage, siteBaseUrl),
+              ogImageAlt: meta.ogImageAlt,
+              jsonLd: buildExtendedServiceJsonLd(siteBaseUrl, extService),
+              gscVerification,
+              rootHtml: renderExtendedServicePrerenderHtml(extService),
+              lcpImagePath: extService.primaryImage.url,
+              lcpImageSizes: '(max-width: 1023px) 94vw, 48vw',
+            });
+            fs.writeFileSync(path.join(routeDir, 'index.html'), extHtml, 'utf-8');
+          }
+
+          // 2c. Pre-render 7 new trust, commercial, and guide pages
+          for (const pageId of Object.keys(STATIC_PAGES_SEO_META) as StaticPageId[]) {
+            const meta = STATIC_PAGES_SEO_META[pageId];
+            const routeDir = path.join(distDir, pageId);
+            fs.mkdirSync(routeDir, { recursive: true });
+
+            const pageHtml = applySeoToHtml(baseIndexHtml, {
+              title: meta.title,
+              description: meta.description,
+              canonicalUrl: buildCanonicalUrl(meta.path, siteBaseUrl),
+              ogImageUrl: buildAbsoluteAssetUrl(meta.ogImage, siteBaseUrl),
+              ogImageAlt: meta.ogImageAlt,
+              ogType: meta.ogType,
+              jsonLd: buildStaticPageJsonLd(siteBaseUrl, pageId),
+              gscVerification,
+              rootHtml: renderStaticPagePrerenderHtml(pageId),
+              lcpImagePath: meta.ogImage,
+              lcpImageSizes: '(max-width: 1023px) 94vw, 48vw',
+            });
+            fs.writeFileSync(path.join(routeDir, 'index.html'), pageHtml, 'utf-8');
+          }
+
           // 3. Pre-render /articles Hub page
           const articlesDir = path.join(distDir, 'articles');
           fs.mkdirSync(articlesDir, { recursive: true });
-          const articlesHubNoscript = `
-      <div style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:sans-serif;direction:rtl;text-align:right;">
-        <nav aria-label="مسار الصفحة"><a href="/">وارف للمظلات والسواتر والمقاولات</a> / <span>المقالات والنصائح</span></nav>
-        <h1>المقالات والنصائح — دليل المظلات والسواتر والبرجولات</h1>
-        <p>${escapeHtmlAttr(ARTICLES_HUB_SEO_META.description)}</p>
-        <ul>
-          ${ARTICLES_META.map(
-            (article) =>
-              `<li><a href="/articles/${escapeHtmlAttr(article.slug)}">${escapeHtmlAttr(article.title)}</a> — ${escapeHtmlAttr(article.excerpt)}</li>`
-          ).join('')}
-        </ul>
-      </div>
-    `;
           const articlesHubHtml = applySeoToHtml(baseIndexHtml, {
             title: ARTICLES_HUB_SEO_META.title,
             description: ARTICLES_HUB_SEO_META.description,
@@ -293,7 +319,10 @@ export default defineConfig(({ command, mode }) => {
             ogType: 'website',
             jsonLd: buildArticlesHubJsonLd(siteBaseUrl, ARTICLES_META),
             gscVerification,
-            noscriptHtml: articlesHubNoscript,
+            rootHtml: renderArticlesHubPrerenderHtml(
+              ARTICLES_META,
+              ARTICLES_HUB_SEO_META.description
+            ),
             lcpImagePath: ARTICLES_META[0]?.coverImage.url,
             lcpImageSizes: '(max-width: 767px) 94vw, (max-width: 1279px) 48vw, 680px',
           });
@@ -304,34 +333,11 @@ export default defineConfig(({ command, mode }) => {
             const meta = getArticleSeoMeta(article);
             const content = getArticleContentBySlug(article.slug);
             const relatedService = SERVICES.find((item) => item.id === article.serviceId) ?? null;
+            const relatedArticles = article.relatedSlugs
+              .map((slug) => ARTICLES_META.find((item) => item.slug === slug))
+              .filter((item): item is NonNullable<typeof item> => Boolean(item));
             const slugDir = path.join(articlesDir, article.slug);
             fs.mkdirSync(slugDir, { recursive: true });
-
-            const sectionsHtml = content
-              ? content.sections
-                  .map(
-                    (section) =>
-                      `<section><h2>${escapeHtmlAttr(section.heading)}</h2>${section.paragraphs
-                        .map((p) => `<p>${escapeHtmlAttr(p)}</p>`)
-                        .join('')}${
-                        section.bullets && section.bullets.length > 0
-                          ? `<ul>${section.bullets.map((b) => `<li>${escapeHtmlAttr(b)}</li>`).join('')}</ul>`
-                          : ''
-                      }</section>`
-                  )
-                  .join('')
-              : `<p>${escapeHtmlAttr(article.excerpt)}</p>`;
-
-            const articleNoscript = `
-      <article style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:sans-serif;direction:rtl;text-align:right;">
-        <nav aria-label="مسار المقال"><a href="/">وارف</a> / <a href="/articles">المقالات والنصائح</a> / <span>${escapeHtmlAttr(article.title)}</span></nav>
-        <h1>${escapeHtmlAttr(article.title)}</h1>
-        <p>${escapeHtmlAttr(article.publishedLabel)} · ${escapeHtmlAttr(article.categoryLabel)}</p>
-        ${sectionsHtml}
-        ${relatedService ? `<p>الخدمة المرتبطة: <a href="/services/${escapeHtmlAttr(relatedService.id)}">${escapeHtmlAttr(relatedService.title)}</a></p>` : ''}
-        <p>للتواصل المباشر وطلب عرض سعر: <a href="tel:+966559688954">+966559688954</a> | <a href="https://wa.me/966559688954">تواصل معنا عبر واتساب</a></p>
-      </article>
-    `;
 
             const articleHtml = applySeoToHtml(baseIndexHtml, {
               title: meta.title,
@@ -340,9 +346,14 @@ export default defineConfig(({ command, mode }) => {
               ogImageUrl: buildAbsoluteAssetUrl(meta.ogImage, siteBaseUrl),
               ogImageAlt: meta.ogImageAlt,
               ogType: 'article',
-              jsonLd: buildArticleJsonLd(siteBaseUrl, article, relatedService),
+              jsonLd: buildArticleJsonLd(siteBaseUrl, article, relatedService, content),
               gscVerification,
-              noscriptHtml: articleNoscript,
+              rootHtml: renderArticlePrerenderHtml(
+                article,
+                content,
+                relatedService,
+                relatedArticles
+              ),
               lcpImagePath: article.coverImage.url,
               lcpImageSizes: '(max-width: 1023px) 94vw, 48vw',
             });
@@ -350,13 +361,6 @@ export default defineConfig(({ command, mode }) => {
           }
 
           // 5. Pre-render dist/404.html with explicit noindex, nofollow for Cloudflare Pages
-          const notFoundNoscript = `
-      <div style="max-width:960px;margin:0 auto;padding:32px 20px;font-family:sans-serif;direction:rtl;text-align:right;">
-        <h1>الصفحة المطلوبة غير موجودة (404) — وارف للمظلات والسواتر</h1>
-        <p>${escapeHtmlAttr(NOT_FOUND_SEO_META.description)}</p>
-        <p><a href="/">العودة إلى الصفحة الرئيسية</a> | <a href="/articles">المقالات والنصائح</a></p>
-      </div>
-    `;
           const notFoundHtml = applySeoToHtml(baseIndexHtml, {
             title: NOT_FOUND_SEO_META.title,
             description: NOT_FOUND_SEO_META.description,
@@ -370,7 +374,7 @@ export default defineConfig(({ command, mode }) => {
               '@graph': [buildOrganizationSchemaNode(siteBaseUrl)],
             },
             gscVerification,
-            noscriptHtml: notFoundNoscript,
+            rootHtml: renderNotFoundPrerenderHtml(NOT_FOUND_SEO_META.description),
           });
           fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');
 

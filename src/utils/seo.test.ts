@@ -2,8 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ARTICLES_CONTENT, getArticleContentBySlug } from '../data/articlesContent';
-import { ARTICLES_META } from '../data/articlesMeta';
+import {
+  ARTICLES_CONTENT,
+  countArticleWords,
+  countWords,
+  getArticleContentBySlug,
+} from '../data/articlesContent';
+import { ARTICLE_CATEGORIES, ARTICLES_META } from '../data/articlesMeta';
 import {
   COMPANY_OVERVIEW,
   FAQ_ITEMS,
@@ -14,24 +19,40 @@ import {
   SERVICES,
 } from '../data/siteData';
 import { buildArticleRoutePath, buildServiceRoutePath, parseServiceLocation } from './quoteUtils';
+import { EXTENDED_SERVICES } from '../data/extendedServices';
 import {
   ARTICLES_HUB_SEO_META,
   HOME_SEO_META,
   NOT_FOUND_SEO_META,
   OFFICIAL_SITE_URL,
   SERVICE_SEO_META,
+  STATIC_PAGES_SEO_META,
   buildAbsoluteAssetUrl,
   buildArticleJsonLd,
   buildArticlesHubJsonLd,
   buildCanonicalUrl,
+  buildExtendedServiceJsonLd,
   buildHomeJsonLd,
   buildRobotsTxt,
   buildServiceJsonLd,
   buildSitemapXml,
+  buildStaticPageJsonLd,
   getArticleSeoMeta,
+  getExtendedServiceSeoMeta,
   getSiteBaseUrl,
   resolveOfficialSiteBaseUrl,
 } from './seo';
+import type { StaticPageId } from './quoteUtils';
+
+import {
+  HOME_H1_TEXT,
+  renderArticlePrerenderHtml,
+  renderArticlesHubPrerenderHtml,
+  renderExtendedServicePrerenderHtml,
+  renderHomePrerenderHtml,
+  renderServicePrerenderHtml,
+  renderStaticPagePrerenderHtml,
+} from './prerenderHtml';
 
 test('official domain defaults to https://warifmazalat.com and rejects placeholder domains', () => {
   assert.equal(OFFICIAL_SITE_URL, 'https://warifmazalat.com');
@@ -40,6 +61,8 @@ test('official domain defaults to https://warifmazalat.com and rejects placehold
   assert.equal(resolveOfficialSiteBaseUrl('https://example.com/'), 'https://warifmazalat.com');
   assert.equal(resolveOfficialSiteBaseUrl('https://yourdomain.com'), 'https://warifmazalat.com');
   assert.equal(resolveOfficialSiteBaseUrl('http://localhost:3000'), 'https://warifmazalat.com');
+  assert.equal(resolveOfficialSiteBaseUrl('https://www.warifmazalat.com/'), 'https://warifmazalat.com');
+  assert.equal(resolveOfficialSiteBaseUrl('http://warifmazalat.com/'), 'https://warifmazalat.com');
   assert.equal(resolveOfficialSiteBaseUrl('https://warifmazalat.com/'), 'https://warifmazalat.com');
 });
 
@@ -80,6 +103,8 @@ test('all indexable pages (home, 5 services, articles hub, 10 articles) have uni
     HOME_SEO_META,
     ARTICLES_HUB_SEO_META,
     ...SERVICES.map((service) => SERVICE_SEO_META[service.id]),
+    ...EXTENDED_SERVICES.map((service) => getExtendedServiceSeoMeta(service)),
+    ...Object.values(STATIC_PAGES_SEO_META),
     ...ARTICLES_META.map((article) => getArticleSeoMeta(article)),
   ];
   const titles = new Set<string>();
@@ -111,7 +136,7 @@ test('all indexable pages (home, 5 services, articles hub, 10 articles) have uni
   assert.equal(NOT_FOUND_SEO_META.robots, 'noindex, nofollow');
 });
 
-test('home JSON-LD preserves literal title/description and includes Organization, Business, WebSite, and FAQPage with zero unverified claims', () => {
+test('home JSON-LD preserves literal title/description and includes Organization, Business, and WebSite without FAQPage or unverified claims', () => {
   assert.equal(
     HOME_SEO_META.title,
     'وارف للمظلات والسواتر | مظلات وسواتر وبرجولات الرياض'
@@ -121,30 +146,31 @@ test('home JSON-LD preserves literal title/description and includes Organization
     'وارف للمظلات والسواتر الرياض – تركيب مظلات سيارات ومظلات منازل، سواتر شرائح حديد وقص ليزر، برجولات وجلسات خارجية، وغرف ساندوتش بانل بتشطيب متقن. اطلب عرض سعر الآن.'
   );
 
-  const schema = buildHomeJsonLd('https://warifmazalat.com', SERVICES, FAQ_ITEMS);
+  const schema = buildHomeJsonLd('https://warifmazalat.com', SERVICES);
   const serialized = JSON.stringify(schema);
   const graph = schema['@graph'] as Array<Record<string, unknown>>;
 
   assert.equal(schema['@context'], 'https://schema.org');
-  assert.equal(graph.length, 4);
+  assert.equal(graph.length, 3);
 
   const org = graph.find((node) => node['@type'] === 'Organization');
   assert.ok(org);
   assert.equal(org.url, 'https://warifmazalat.com/');
+  assert.equal(org.email, 'info@warifmazalat.com');
 
   const business = graph.find((node) => node['@type'] === 'HomeAndConstructionBusiness');
   assert.ok(business);
   assert.equal(business.telephone, '+966559688954');
+  assert.equal(business.email, 'info@warifmazalat.com');
   assert.equal((business.areaServed as Record<string, unknown>).name, 'الرياض');
 
   const faqNode = graph.find((node) => node['@type'] === 'FAQPage');
-  assert.ok(faqNode);
-  assert.equal((faqNode.mainEntity as unknown[]).length, FAQ_ITEMS.length);
+  assert.equal(faqNode, undefined);
 
-  assert.doesNotMatch(serialized, /streetAddress|aggregateRating|"review"/i);
+  assert.doesNotMatch(serialized, /streetAddress|aggregateRating|"review"|FAQPage/i);
 });
 
-test('service, articles hub, and article JSON-LD generate valid schemas with clean warifmazalat.com URLs', () => {
+test('service, articles hub, and article JSON-LD generate valid schemas without FAQPage on warifmazalat.com', () => {
   for (const service of SERVICES) {
     const schema = buildServiceJsonLd('https://warifmazalat.com', service, PROJECTS);
     const graph = schema['@graph'] as Array<Record<string, unknown>>;
@@ -169,8 +195,7 @@ test('service, articles hub, and article JSON-LD generate valid schemas with cle
     );
     assert.ok(breadcrumb, `Missing BreadcrumbList schema for ${service.id}`);
     assert.equal((breadcrumb.itemListElement as unknown[]).length, 2);
-    assert.ok(faqNode, `Missing FAQPage schema for ${service.id}`);
-    assert.equal((faqNode.mainEntity as unknown[]).length, service.faqs.length);
+    assert.equal(faqNode, undefined, `Unexpected FAQPage schema for ${service.id}`);
   }
 
   const hubSchema = buildArticlesHubJsonLd('https://warifmazalat.com', ARTICLES_META);
@@ -190,6 +215,65 @@ test('service, articles hub, and article JSON-LD generate valid schemas with cle
     assert.equal(articleNode.datePublished, article.publishedAt);
     assert.ok(breadcrumb);
     assert.equal((breadcrumb.itemListElement as unknown[]).length, 3);
+  }
+});
+
+test('prerenderHtml produces complete semantic HTML with single H1, real images with dimensions, tracking attributes, and zero duplicate noscript fallbacks', () => {
+  const pages = [
+    renderHomePrerenderHtml(SERVICES, PROJECTS, ARTICLES_META),
+    ...SERVICES.map((service) =>
+      renderServicePrerenderHtml(service, PROJECTS, ARTICLES_META, SERVICES)
+    ),
+    ...EXTENDED_SERVICES.map((service) => renderExtendedServicePrerenderHtml(service)),
+    ...(Object.keys(STATIC_PAGES_SEO_META) as StaticPageId[]).map((pageId) =>
+      renderStaticPagePrerenderHtml(pageId)
+    ),
+    renderArticlesHubPrerenderHtml(ARTICLES_META, ARTICLES_HUB_SEO_META.description),
+    ...ARTICLES_META.map((article) =>
+      renderArticlePrerenderHtml(
+        article,
+        getArticleContentBySlug(article.slug),
+        SERVICES.find((s) => s.id === article.serviceId) ?? null,
+        []
+      )
+    ),
+  ];
+
+  // Validate JSON-LD for extended services and static pages has no FAQPage
+  for (const ext of EXTENDED_SERVICES) {
+    assert.doesNotMatch(
+      JSON.stringify(buildExtendedServiceJsonLd('https://warifmazalat.com', ext)),
+      /FAQPage/i
+    );
+  }
+  for (const pageId of Object.keys(STATIC_PAGES_SEO_META) as StaticPageId[]) {
+    assert.doesNotMatch(
+      JSON.stringify(buildStaticPageJsonLd('https://warifmazalat.com', pageId)),
+      /FAQPage/i
+    );
+  }
+
+  assert.ok(pages[0].includes(`<h1>${HOME_H1_TEXT}</h1>`));
+  assert.ok(pages[0].includes('info@warifmazalat.com'));
+  assert.ok(pages[0].includes('[اكتب رقم السجل هنا]'));
+
+  for (const html of pages) {
+    const h1Count = (html.match(/<h1[\s>]/g) ?? []).length;
+    assert.equal(h1Count, 1, `Expected exactly one H1, got ${h1Count}`);
+    assert.doesNotMatch(html, /<noscript/i);
+    assert.match(html, /data-event="click_call"/);
+    assert.match(html, /data-event="click_whatsapp"/);
+
+    const imgTags = html.match(/<img\s[^>]+>/g) ?? [];
+    const firstImg = imgTags[0];
+    assert.ok(firstImg, 'Expected at least one pre-rendered <img> tag');
+    assert.match(firstImg, /fetchpriority="high"/);
+    assert.match(firstImg, /loading="eager"/);
+    for (const img of imgTags) {
+      assert.match(img, /width="\d+"/);
+      assert.match(img, /height="\d+"/);
+      assert.match(img, /alt="[^"]+"/);
+    }
   }
 });
 
@@ -218,6 +302,35 @@ test('all 10 required articles have complete Arabic body sections, valid related
     assert.ok(content.keyTakeaways.length >= 3, `Too few takeaways in ${meta.slug}`);
     assert.ok(content.sections.length >= 2, `Too few sections in ${meta.slug}`);
     assert.equal(meta.relatedSlugs.length, 3, `Expected 3 related articles for ${meta.slug}`);
+    assert.ok(meta.publishedAt && meta.publishedLabel, `Missing publish date for ${meta.slug}`);
+    assert.ok(meta.updatedAt && meta.updatedLabel, `Missing updatedAt for ${meta.slug}`);
+    assert.ok(content.directAnswer.length > 0, `Missing directAnswer for ${meta.slug}`);
+    assert.ok(
+      countWords(content.directAnswer) <= 60,
+      `directAnswer exceeds 60 words in ${meta.slug}: ${countWords(content.directAnswer)}`
+    );
+    const totalWords = countArticleWords(content);
+    assert.ok(
+      totalWords >= 900 && totalWords <= 1200,
+      `Article word count out of 900-1200 range in ${meta.slug}: ${totalWords}`
+    );
+    assert.ok(content.comparisonTable.headers.length >= 3, `Missing comparison table headers in ${meta.slug}`);
+    assert.ok(content.comparisonTable.rows.length >= 3, `Missing comparison table rows in ${meta.slug}`);
+    assert.ok(content.steps.length >= 4, `Too few numbered steps in ${meta.slug}`);
+    assert.equal(content.images.length, 3, `Expected exactly 3 inline images in ${meta.slug}`);
+    const publicDir = path.resolve(process.cwd(), 'public');
+    for (const img of content.images) {
+      assert.ok(img.alt.trim().length >= 10, `Weak alt text in ${meta.slug}`);
+      assert.equal(
+        fs.existsSync(path.join(publicDir, img.url.replace(/^\//, ''))),
+        true,
+        `Missing article inline image on disk: ${img.url}`
+      );
+    }
+    assert.ok(
+      content.sections.some((sec) => sec.subsections && sec.subsections.length > 0),
+      `Expected H3 subsections in ${meta.slug}`
+    );
     for (const rel of meta.relatedSlugs) {
       assert.notEqual(rel, meta.slug);
       assert.ok(requiredSlugs.includes(rel), `Invalid relatedSlug ${rel} in ${meta.slug}`);
@@ -226,8 +339,20 @@ test('all 10 required articles have complete Arabic body sections, valid related
     const bodyText = [
       meta.title,
       meta.excerpt,
+      content.directAnswer,
       ...content.keyTakeaways,
-      ...content.sections.flatMap((s) => [s.heading, ...s.paragraphs, ...(s.bullets ?? [])]),
+      ...content.sections.flatMap((s) => [
+        s.heading,
+        ...s.paragraphs,
+        ...(s.bullets ?? []),
+        ...(s.subsections ?? []).flatMap((sub) => [
+          sub.heading,
+          ...sub.paragraphs,
+          ...(sub.bullets ?? []),
+        ]),
+      ]),
+      ...content.comparisonTable.rows.flat(),
+      ...content.steps.flatMap((st) => [st.title, st.detail]),
     ].join('\n');
 
     // No invented prices/warranties/fake stats
@@ -237,6 +362,39 @@ test('all 10 required articles have complete Arabic body sections, valid related
       `Found unverified price or warranty claim in ${meta.slug}`
     );
   }
+
+  // Categories match requested labels
+  assert.deepEqual(
+    ARTICLE_CATEGORIES.map((c) => c.label),
+    ['الكل', 'مظلات سيارات', 'سواتر', 'برجولات', 'نصائح وأسعار']
+  );
+
+  // Article 10 links directly to car-shades and fences instead of misc
+  const contractorMeta = ARTICLES_META.find((a) => a.slug === 'choosing-shades-and-fences-contractor');
+  const contractorContent = getArticleContentBySlug('choosing-shades-and-fences-contractor');
+  assert.ok(contractorMeta && contractorContent);
+  assert.equal(contractorMeta.serviceId, 'car-shades');
+  assert.equal(contractorMeta.secondaryServiceId, 'fences');
+  assert.ok(contractorContent.internalLinks.some((l) => l.path === '/services/car-shades'));
+  assert.ok(contractorContent.internalLinks.some((l) => l.path === '/services/fences'));
+  assert.equal(
+    contractorContent.internalLinks.some((l) => l.path === '/services/misc'),
+    false
+  );
+  const contractorHtml = renderArticlePrerenderHtml(
+    contractorMeta,
+    contractorContent,
+    SERVICES.find((s) => s.id === contractorMeta.serviceId) ?? null,
+    []
+  );
+  const contractorArticleBody =
+    contractorHtml.match(/<article>[\s\S]*?<\/article>/)?.[0] ?? contractorHtml;
+  assert.ok(contractorArticleBody.includes('href="/services/car-shades"'));
+  assert.ok(contractorArticleBody.includes('href="/services/fences"'));
+  assert.equal(contractorArticleBody.includes('href="/services/misc"'), false);
+  assert.ok(contractorArticleBody.includes('<table'));
+  assert.ok(contractorArticleBody.includes('<ol>'));
+  assert.ok(contractorArticleBody.includes('<h3>'));
 });
 
 test('all referenced SEO-renamed images (services, projects, and articles) exist on disk in public/', () => {
@@ -330,9 +488,9 @@ test('programmatic buildSitemapXml & public/sitemap.xml, robots.txt, and llms.tx
     (m) => m[1]
   );
 
-  // 1 home + 5 services + 1 articles hub + 10 articles = 17 unique canonical URLs
-  assert.equal(locs.length, 17);
-  assert.equal(new Set(locs).size, 17, 'Duplicate canonical URL found in sitemap');
+  // 1 home + 5 core services + 8 extended services + 7 static pages + 1 articles hub + 10 articles = 32 unique canonical URLs
+  assert.equal(locs.length, 32);
+  assert.equal(new Set(locs).size, 32, 'Duplicate canonical URL found in sitemap');
   for (const loc of locs) {
     assert.ok(loc.startsWith('https://warifmazalat.com/'), `Non-official loc URL: ${loc}`);
   }
@@ -341,7 +499,7 @@ test('programmatic buildSitemapXml & public/sitemap.xml, robots.txt, and llms.tx
   const lastmods = [...sitemapContent.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((m) => m[1]);
   assert.equal(lastmods.length, ARTICLES_META.length + 1);
 
-  assert.ok(imageLocs.length >= 17);
+  assert.ok(imageLocs.length >= 32);
   const publicDir = path.resolve(process.cwd(), 'public');
   for (const imgLoc of imageLocs) {
     assert.ok(imgLoc.startsWith('https://warifmazalat.com/images/'), `Bad image:loc: ${imgLoc}`);
@@ -353,6 +511,12 @@ test('programmatic buildSitemapXml & public/sitemap.xml, robots.txt, and llms.tx
   assert.ok(locs.includes('https://warifmazalat.com/articles'));
   for (const service of SERVICES) {
     assert.ok(locs.includes(`https://warifmazalat.com/services/${service.id}`));
+  }
+  for (const service of EXTENDED_SERVICES) {
+    assert.ok(locs.includes(`https://warifmazalat.com/services/${service.id}`));
+  }
+  for (const pageMeta of Object.values(STATIC_PAGES_SEO_META)) {
+    assert.ok(locs.includes(`https://warifmazalat.com${pageMeta.path}`));
   }
   for (const article of ARTICLES_META) {
     assert.ok(locs.includes(`https://warifmazalat.com${buildArticleRoutePath(article.slug)}`));

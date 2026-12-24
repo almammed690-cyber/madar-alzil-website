@@ -20,6 +20,7 @@ import {
   buildServiceRoutePath,
   getAdjacentIndex,
 } from '../utils/quoteUtils';
+import { HOME_H1_TEXT } from '../utils/prerenderHtml';
 import { WhatsAppIcon } from './Icons';
 import { ResilientImage } from './ResilientImage';
 
@@ -195,8 +196,8 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
               </p>
             </div>
 
-            <h1 className="font-display text-display-lg-mobile lg:text-display-lg text-on-obsidian text-balance drop-shadow-xs">
-              تنفيذ المظلات والسواتر وأعمال المقاولات والإنشاءات
+            <h1 className="font-display text-[26px] leading-[1.35] sm:text-[32px] lg:text-[40px] lg:leading-[1.28] font-extrabold text-on-obsidian text-balance drop-shadow-xs">
+              {HOME_H1_TEXT}
             </h1>
 
             <p className="font-body text-body-md lg:text-body-lg text-on-obsidian/92 text-pretty">
@@ -207,6 +208,9 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <a
+                id="btn-quote-hero"
+                data-event="click_quote_cta"
+                data-location="hero"
                 href="#quote-form"
                 onClick={handleQuoteCta}
                 className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-6 py-3.5 bg-gold-bright text-on-gold-bright rounded-sm font-label text-label-lg whitespace-nowrap shrink-0 transition-all duration-state-change hover:bg-gold-accent hover:shadow-[0_12px_26px_-10px_rgba(221,187,116,0.55)] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-bright"
@@ -219,6 +223,9 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
               </a>
 
               <a
+                id="btn-whatsapp-hero"
+                data-event="click_whatsapp"
+                data-location="hero"
                 href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -229,6 +236,9 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
               </a>
 
               <a
+                id="btn-call-hero"
+                data-event="click_call"
+                data-location="hero"
                 href={CONTACT_INFO.phoneHref}
                 aria-label={`اتصال مباشر على الرقم ${CONTACT_INFO.phoneDisplay}`}
                 className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-obsidian/55 backdrop-blur-sm text-on-obsidian border border-gold-accent/45 rounded-sm font-mono text-label-md whitespace-nowrap shrink-0 transition-all duration-state-change hover:border-gold-bright hover:text-gold-bright active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-bright"
