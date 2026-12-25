@@ -1,4 +1,5 @@
 import { ARTICLES_META, type ArticleSummary } from '../data/articlesMeta.ts';
+import { getArticleContentBySlug } from '../data/articlesContent.ts';
 import type { ArticleFullContent } from '../data/articleTypes.ts';
 import {
   EXTENDED_SERVICES,
@@ -921,7 +922,7 @@ export function buildSitemapXml(
             loc: buildAbsoluteAssetUrl(service.primaryImage.url, baseUrl),
             title: service.primaryImage.alt,
           },
-          ...serviceProjects.slice(0, 4).map((project) => ({
+          ...serviceProjects.map((project) => ({
             loc: buildAbsoluteAssetUrl(project.imageUrl, baseUrl),
             title: project.imageAlt,
           })),
@@ -937,15 +938,32 @@ export function buildSitemapXml(
         }))
       ),
     })),
-    ...(Object.values(STATIC_PAGES_SEO_META) as PageSeoMeta[]).map((pageMeta): SitemapUrlEntry => ({
-      loc: buildCanonicalUrl(pageMeta.path, baseUrl),
-      images: [
-        {
-          loc: buildAbsoluteAssetUrl(pageMeta.ogImage, baseUrl),
-          title: pageMeta.ogImageAlt,
-        },
-      ],
-    })),
+    ...(Object.values(STATIC_PAGES_SEO_META) as PageSeoMeta[]).map((pageMeta): SitemapUrlEntry => {
+      if (pageMeta.path === '/projects') {
+        return {
+          loc: buildCanonicalUrl(pageMeta.path, baseUrl),
+          images: deduplicateImages([
+            {
+              loc: buildAbsoluteAssetUrl(pageMeta.ogImage, baseUrl),
+              title: pageMeta.ogImageAlt,
+            },
+            ...projects.map((project) => ({
+              loc: buildAbsoluteAssetUrl(project.imageUrl, baseUrl),
+              title: project.imageAlt,
+            })),
+          ]),
+        };
+      }
+      return {
+        loc: buildCanonicalUrl(pageMeta.path, baseUrl),
+        images: [
+          {
+            loc: buildAbsoluteAssetUrl(pageMeta.ogImage, baseUrl),
+            title: pageMeta.ogImageAlt,
+          },
+        ],
+      };
+    }),
     {
       loc: buildCanonicalUrl('/articles', baseUrl),
       ...(latestArticleDate ? { lastmod: latestArticleDate } : {}),
@@ -957,16 +975,25 @@ export function buildSitemapXml(
       ],
     },
     ...articles.map(
-      (article): SitemapUrlEntry => ({
-        loc: buildCanonicalUrl(`/articles/${article.slug}`, baseUrl),
-        lastmod: article.updatedAt || article.publishedAt,
-        images: [
-          {
-            loc: buildAbsoluteAssetUrl(article.coverImage.url, baseUrl),
-            title: article.coverImage.alt,
-          },
-        ],
-      })
+      (article): SitemapUrlEntry => {
+        const content = getArticleContentBySlug(article.slug);
+        return {
+          loc: buildCanonicalUrl(`/articles/${article.slug}`, baseUrl),
+          lastmod: article.updatedAt || article.publishedAt,
+          images: deduplicateImages([
+            {
+              loc: buildAbsoluteAssetUrl(article.coverImage.url, baseUrl),
+              title: article.coverImage.alt,
+            },
+            ...(content
+              ? content.images.map((img) => ({
+                  loc: buildAbsoluteAssetUrl(img.url, baseUrl),
+                  title: img.alt,
+                }))
+              : []),
+          ]),
+        };
+      }
     ),
   ];
 

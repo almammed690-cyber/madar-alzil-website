@@ -101,6 +101,36 @@ export const BRAND_INFO = {
   contractingTitle: 'وارف للمظلات والسواتر والمقاولات',
 } as const;
 
+export interface HeroPromoOffer {
+  /**
+   * لا يُعرض الخصم كعرض دائم — اجعل القيمة true فقط عندما يكون العرض التجاري معتمداً وسارياً.
+   */
+  readonly isActive: boolean;
+  readonly prefix: string;
+  readonly highlight: string;
+  readonly suffix: string;
+  /**
+   * تاريخ انتهاء اختياري بصيغة ISO (مثال: '2026-12-31T23:59:59+03:00'). عند انتهائه يُخفى العرض تلقائياً.
+   */
+  readonly expiresAt: string | null;
+}
+
+export const HERO_PROMO_OFFER: HeroPromoOffer = {
+  isActive: true,
+  prefix: 'خصم',
+  highlight: '30%',
+  suffix: '',
+  expiresAt: null,
+};
+
+export function isPromoOfferActive(offer: HeroPromoOffer, now: Date = new Date()): boolean {
+  if (!offer.isActive) return false;
+  if (!offer.expiresAt) return true;
+  const expiryMs = Date.parse(offer.expiresAt);
+  if (Number.isNaN(expiryMs)) return false;
+  return now.getTime() <= expiryMs;
+}
+
 export const CONTACT_INFO = {
   phoneDisplay: '+966559688954',
   phoneHref: 'tel:+966559688954',

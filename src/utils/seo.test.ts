@@ -14,6 +14,8 @@ import {
   FAQ_ITEMS,
   HERO_HIGHLIGHTS,
   HERO_IMAGE,
+  HERO_PROMO_OFFER,
+  isPromoOfferActive,
   PROJECT_GUIDE_CARDS,
   PROJECTS,
   SERVICES,
@@ -46,6 +48,9 @@ import type { StaticPageId } from './quoteUtils';
 
 import {
   HOME_H1_TEXT,
+  HOME_HERO_DESCRIPTION,
+  HOME_HERO_EYEBROW,
+  HOME_HERO_TAGLINE,
   renderArticlePrerenderHtml,
   renderArticlesHubPrerenderHtml,
   renderExtendedServicePrerenderHtml,
@@ -253,7 +258,55 @@ test('prerenderHtml produces complete semantic HTML with single H1, real images 
     );
   }
 
+  assert.equal(HOME_HERO_EYEBROW, 'تركيب مظلات سيارات، سواتر، برجولات ومقاولات');
+  assert.equal(HOME_H1_TEXT, 'مظلات وسواتر الرياض');
+  assert.equal(
+    HOME_HERO_DESCRIPTION,
+    'ننفذ المظلات والسواتر والبرجولات والمشاريع الإنشائية بالرياض بجودة عالية وضمان واضح، مع تسعير سريع عبر الواتساب.'
+  );
+  assert.equal(HOME_HERO_TAGLINE, 'مظلات وسواتر وصلت إلى الرياض');
+  assert.ok(pages[0].includes(`<p>${HOME_HERO_EYEBROW}</p>`));
   assert.ok(pages[0].includes(`<h1>${HOME_H1_TEXT}</h1>`));
+  assert.ok(pages[0].includes(`<p>${HOME_HERO_DESCRIPTION}</p>`));
+  assert.ok(pages[0].includes(`<p>${HOME_HERO_TAGLINE}</p>`));
+  assert.ok(pages[0].includes('<p>خصم 30%</p>'));
+  assert.ok(!pages[0].includes('على خدمات المظلات والسواتر'));
+  assert.ok(
+    pages[0].indexOf(`<h1>${HOME_H1_TEXT}</h1>`) > pages[0].indexOf(`<p>${HOME_HERO_EYEBROW}</p>`)
+  );
+  assert.ok(
+    pages[0].indexOf(`<p>${HOME_HERO_DESCRIPTION}</p>`) >
+      pages[0].indexOf(`<h1>${HOME_H1_TEXT}</h1>`)
+  );
+  assert.ok(
+    pages[0].indexOf(`<p>${HOME_HERO_TAGLINE}</p>`) >
+      pages[0].indexOf(`<p>${HOME_HERO_DESCRIPTION}</p>`)
+  );
+  assert.ok(
+    pages[0].indexOf('<p>خصم 30%</p>') > pages[0].indexOf(`<p>${HOME_HERO_TAGLINE}</p>`)
+  );
+  assert.ok(
+    !pages[0].includes('وارف للمظلات والسواتر بالرياض — تركيب مظلات سيارات وسواتر وبرجولات بضمان معتمد')
+  );
+  assert.equal(isPromoOfferActive({ ...HERO_PROMO_OFFER, isActive: false }), false);
+  assert.equal(
+    isPromoOfferActive(
+      { ...HERO_PROMO_OFFER, isActive: true, expiresAt: '2026-01-01T00:00:00Z' },
+      new Date('2026-06-01T00:00:00Z')
+    ),
+    false
+  );
+  assert.equal(
+    isPromoOfferActive(
+      { ...HERO_PROMO_OFFER, isActive: true, expiresAt: '2027-01-01T00:00:00Z' },
+      new Date('2026-06-01T00:00:00Z')
+    ),
+    true
+  );
+  assert.equal(
+    isPromoOfferActive({ ...HERO_PROMO_OFFER, isActive: true, expiresAt: 'invalid-date' }),
+    false
+  );
   assert.ok(pages[0].includes('info@warifmazalat.com'));
   assert.ok(pages[0].includes('[اكتب رقم السجل هنا]'));
 
@@ -501,6 +554,17 @@ test('programmatic buildSitemapXml & public/sitemap.xml, robots.txt, and llms.tx
 
   assert.ok(imageLocs.length >= 32);
   const publicDir = path.resolve(process.cwd(), 'public');
+  const uniqueSitemapImages = new Set(imageLocs);
+  const enhancedFiles = fs
+    .readdirSync(path.join(publicDir, 'images', 'enhanced'))
+    .filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
+  for (const filename of enhancedFiles) {
+    assert.equal(
+      uniqueSitemapImages.has(`https://warifmazalat.com/images/enhanced/${filename}`),
+      true,
+      `Enhanced image missing from sitemap.xml: ${filename}`
+    );
+  }
   for (const imgLoc of imageLocs) {
     assert.ok(imgLoc.startsWith('https://warifmazalat.com/images/'), `Bad image:loc: ${imgLoc}`);
     const relPath = imgLoc.replace('https://warifmazalat.com/', '');

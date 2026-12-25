@@ -13,6 +13,8 @@ import {
   FAQ_ITEMS,
   HERO_HIGHLIGHTS,
   HERO_IMAGE,
+  HERO_PROMO_OFFER,
+  isPromoOfferActive,
   NAV_ITEMS,
   PROJECT_GUIDE_CARDS,
   PROJECTS,
@@ -35,8 +37,14 @@ import {
   type StaticPageId,
 } from './quoteUtils.ts';
 
-export const HOME_H1_TEXT =
-  'وارف للمظلات والسواتر بالرياض — تركيب مظلات سيارات وسواتر وبرجولات بضمان معتمد';
+export const HOME_HERO_EYEBROW = 'تركيب مظلات سيارات، سواتر، برجولات ومقاولات';
+
+export const HOME_H1_TEXT = 'مظلات وسواتر الرياض';
+
+export const HOME_HERO_DESCRIPTION =
+  'ننفذ المظلات والسواتر والبرجولات والمشاريع الإنشائية بالرياض بجودة عالية وضمان واضح، مع تسعير سريع عبر الواتساب.';
+
+export const HOME_HERO_TAGLINE = 'مظلات وسواتر وصلت إلى الرياض';
 
 function escapeHtml(value: string): string {
   return value
@@ -207,11 +215,19 @@ export function renderHomePrerenderHtml(
     </section>`
       : '';
 
+  const promoText = [HERO_PROMO_OFFER.prefix, HERO_PROMO_OFFER.highlight, HERO_PROMO_OFFER.suffix]
+    .filter(Boolean)
+    .join(' ');
+  const promoHtml = isPromoOfferActive(HERO_PROMO_OFFER)
+    ? `\n      <p>${escapeHtml(promoText)}</p>`
+    : '';
+
   const mainHtml = `    <section id="hero">
       <img src="${escapeHtml(heroImageUrl)}" alt="${escapeHtml(heroImageAlt)}" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
-      <p>${escapeHtml(BRAND_INFO.contractingTitle)}</p>
+      <p>${escapeHtml(HOME_HERO_EYEBROW)}</p>
       <h1>${escapeHtml(HOME_H1_TEXT)}</h1>
-      <p>نقدم حلولًا متكاملة في تنفيذ المظلات والسواتر والمشاريع الإنشائية، إلى جانب أعمال المقاولات والهناجر وتجهيز محطات الوقود، مع الاهتمام بالتفاصيل ودقة التنفيذ بما يتناسب مع طبيعة كل مشروع.</p>
+      <p>${escapeHtml(HOME_HERO_DESCRIPTION)}</p>
+      <p>${escapeHtml(HOME_HERO_TAGLINE)}</p>${promoHtml}
       <div>
         <a href="#quote-form">اطلب عرض سعر</a>
         <a id="btn-whatsapp-hero" data-event="click_whatsapp" data-location="hero" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">تواصل معنا عبر واتساب</a>
@@ -678,7 +694,7 @@ export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
       <nav aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <span>من نحن</span></nav>
       <h1>من نحن — وارف للمظلات والسواتر والمقاولات</h1>
       <p>مؤسسة سعودية متخصصة في الرياض في تنفيذ أعمال المظلات والسواتر والبرجولات والمجالس الزجاجية وغرف الساندوتش بانل والهناجر ومظلات محطات الوقود، مع التزام واضح بجودة اللحام والدهان الحراري ودقة المواعيد.</p>
-      <img src="${escapeHtml(HERO_IMAGE.url)}" alt="${escapeHtml(HERO_IMAGE.alt)}" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
+      <img src="${escapeHtml(HERO_IMAGE.url)}" alt="${escapeHtml(HERO_IMAGE.alt)}" width="1600" height="900" loading="eager" fetchpriority="high" decoding="sync" />
     </section>
     <section>
       <h2>ركائزنا في التنفيذ والجودة</h2>
@@ -748,7 +764,7 @@ export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
       mainHtml = `    <section>
       <nav aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <span>سياسة الخصوصية</span></nav>
       <h1>سياسة الخصوصية — وارف للمظلات والسواتر</h1>
-      <img src="${escapeHtml(HERO_IMAGE.url)}" alt="${escapeHtml(HERO_IMAGE.alt)}" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
+      <img src="${escapeHtml(HERO_IMAGE.url)}" alt="${escapeHtml(HERO_IMAGE.alt)}" width="1600" height="900" loading="eager" fetchpriority="high" decoding="sync" />
     </section>
     <section>
       ${PRIVACY_SECTIONS.map(

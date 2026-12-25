@@ -12,136 +12,201 @@ interface BrandLogoProps {
 export function BrandLogo({ size = 'header', className = '' }: BrandLogoProps) {
   const uid = useId().replace(/:/g, '');
   const goldMainId = `waref-gold-main-${uid}`;
-  const goldArchId = `waref-gold-arch-${uid}`;
+  const goldLightId = `waref-gold-light-${uid}`;
   const goldDeepId = `waref-gold-deep-${uid}`;
+  const goldArchId = `waref-gold-arch-${uid}`;
+  const obsidianId = `waref-obsidian-${uid}`;
 
-  const plateClasses =
-    size === 'footer'
-      ? 'px-4 py-2 rounded-sm bg-[#FAF9F6] border border-gold-accent/65 shadow-sm'
-      : size === 'compact'
-        ? 'px-2.5 py-1 rounded-sm bg-[#FAF9F6] border border-gold-accent/55'
-        : 'px-2.5 py-1 lg:px-3.5 lg:py-1 rounded-sm bg-[#FAF9F6] border border-gold-accent/65 shadow-xs';
+  const isFooter = size === 'footer';
+  const isCompact = size === 'compact';
 
-  const emblemClasses =
-    size === 'footer'
-      ? 'w-[126px] sm:w-[144px] h-auto'
-      : size === 'compact'
-        ? 'w-[78px] h-auto'
-        : 'w-[84px] sm:w-[96px] lg:w-[108px] h-auto';
+  // إطار المستطيل الأفقي الأبيض النقي بحدود ذهبية معدنية رفيعة وحواف دائرية خفيفة
+  const plateClasses = isFooter
+    ? 'rounded-[8px] px-4 py-2.5 sm:px-5 sm:py-3 gap-3 sm:gap-4 shadow-[0_8px_22px_-12px_rgba(0,0,0,0.55)]'
+    : isCompact
+      ? 'rounded-[5px] px-2 py-1 gap-1.5 shadow-xs'
+      : 'rounded-[6px] px-1.5 py-1.5 min-h-[34px] min-[386px]:px-1.5 min-[386px]:py-1.5 min-[386px]:min-h-[38px] sm:px-2 sm:py-1.5 min-[1360px]:px-3 gap-1 min-[386px]:gap-1.5 sm:gap-2 min-[1360px]:gap-2.5 shadow-[0_4px_14px_-8px_rgba(0,0,0,0.5)]';
 
-  const wordmarkClasses =
-    size === 'footer'
-      ? 'text-[28px] sm:text-[32px] leading-[1.02]'
-      : size === 'compact'
-        ? 'text-[18px] leading-[1.02]'
-        : 'text-[19px] sm:text-[21px] lg:text-[24px] leading-[1.02]';
+  const emblemClasses = isFooter
+    ? 'w-[86px] sm:w-[104px] h-auto'
+    : isCompact
+      ? 'w-[48px] h-auto'
+      : 'w-[36px] min-[386px]:w-[42px] sm:w-[64px] lg:w-[68px] min-[1360px]:w-[82px] h-auto';
 
-  const subtitleClasses =
-    size === 'footer'
-      ? 'text-[10.5px] sm:text-[11.5px]'
-      : size === 'compact'
-        ? 'text-[7.5px]'
-        : 'text-[7.5px] sm:text-[8.5px] lg:text-[9.5px]';
+  const dividerHeight = isFooter
+    ? 'h-9 sm:h-11'
+    : isCompact
+      ? 'h-6'
+      : 'hidden sm:block sm:h-7 lg:h-8';
 
-  const ruleWidth =
-    size === 'footer'
-      ? 'w-5 sm:w-6'
-      : size === 'compact'
-        ? 'w-2.5'
-        : 'w-3 sm:w-3.5 lg:w-4';
+  const wordmarkClasses = isFooter
+    ? 'text-[27px] sm:text-[32px] leading-[0.98]'
+    : isCompact
+      ? 'text-[16px] leading-[0.98]'
+      : 'text-[14px] min-[386px]:text-[15.5px] sm:text-[20px] lg:text-[21px] min-[1360px]:text-[24px] leading-[0.98]';
+
+  const subtitleClasses = isFooter
+    ? 'text-[10.5px] sm:text-[11.5px] tracking-[0.01em]'
+    : isCompact
+      ? 'text-[6.5px]'
+      : 'text-[5.8px] min-[386px]:text-[6.2px] sm:text-[8.2px] lg:text-[8.8px] min-[1360px]:text-[9.8px]';
+
+  const ruleWidth = isFooter
+    ? 'w-3.5 sm:w-4'
+    : isCompact
+      ? 'w-1.5'
+      : 'hidden min-[430px]:block min-[430px]:w-1.5 sm:w-2 min-[1360px]:w-3';
 
   return (
     <span
-      className={`inline-flex flex-col items-center justify-center shrink-0 select-none ${plateClasses} ${className}`}
+      dir="rtl"
+      className={`relative inline-flex flex-row items-center justify-center shrink-0 select-none bg-[#FFFFFF] border-[1.25px] border-[#C6A25A] ${plateClasses} ${className}`}
     >
-      {/* رمز المظلة المعمارية المشدودة والقوس الذهبي */}
+      {/* خط داخلي ذهبي بالغ الرقة يبرز الفخامة المعمارية دون ازدحام */}
+      {!isCompact && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none hidden sm:block absolute inset-[2.5px] rounded-[4px] border border-[#C6A25A]/30"
+        />
+      )}
+
+      {/* رمز المظلة المعمارية المطوّر من الشعار الأصلي — في الجهة اليمنى */}
       <svg
-        viewBox="0 0 220 74"
+        viewBox="0 0 220 88"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         aria-hidden="true"
-        className={`block -mb-1.5 ${emblemClasses}`}
+        className={`relative z-10 block shrink-0 ${emblemClasses}`}
       >
         <defs>
           <linearGradient id={goldMainId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#F1D58E" />
-            <stop offset="48%" stopColor="#C89B41" />
-            <stop offset="100%" stopColor="#8B6117" />
+            <stop offset="0%" stopColor="#E6CA82" />
+            <stop offset="48%" stopColor="#C19640" />
+            <stop offset="100%" stopColor="#855E19" />
           </linearGradient>
-          <linearGradient id={goldArchId} x1="0%" y1="50%" x2="100%" y2="50%">
-            <stop offset="0%" stopColor="#9C6F1E" />
-            <stop offset="50%" stopColor="#E6C36B" />
-            <stop offset="100%" stopColor="#8E6316" />
+          <linearGradient id={goldLightId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#9A7124" />
+            <stop offset="50%" stopColor="#E5C87D" />
+            <stop offset="100%" stopColor="#8C651C" />
           </linearGradient>
           <linearGradient id={goldDeepId} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#D6AE59" />
+            <stop offset="0%" stopColor="#CFA752" />
             <stop offset="100%" stopColor="#6D4B11" />
+          </linearGradient>
+          <linearGradient id={goldArchId} x1="0%" y1="50%" x2="100%" y2="50%">
+            <stop offset="0%" stopColor="#8F671E" />
+            <stop offset="50%" stopColor="#E4C678" />
+            <stop offset="100%" stopColor="#855E19" />
+          </linearGradient>
+          <linearGradient id={obsidianId} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#23262B" />
+            <stop offset="100%" stopColor="#0E1012" />
           </linearGradient>
         </defs>
 
-        {/* الجناح الأيسر للمظلة المعمارية */}
+        {/* الجناح الأيسر المشدود (مستوحى ومطوّر من الرمز الأصلي) */}
         <path
-          d="M8 48 C34 32 56 20 75 6 L75 46 C55 37 31 39 8 48 Z"
+          d="M12 50 C36 33 58 21 78 7 L78 46 C58 37 35 40 12 50 Z"
           fill={`url(#${goldMainId})`}
         />
         <path
-          d="M11 46 C31 37 53 34 74 44 L74 29 C53 31 31 37 11 46 Z"
-          fill="#15171A"
+          d="M16 48.5 C36 38.5 57 35 77 45.5 L77 31.5 C56 33 35 39 16 48.5 Z"
+          fill={`url(#${obsidianId})`}
+        />
+        <path
+          d="M27 42.5 C44 33 61 25.5 76.5 18.5"
+          stroke="#F4E2B0"
+          strokeWidth="0.9"
+          strokeOpacity="0.65"
+          strokeLinecap="round"
         />
 
-        {/* الجناح الأيمن المشدود بانسيابية معمارية */}
+        {/* الجناح الأيمن المشدود بانسيابية معمارية متعددة الطبقات */}
         <path
-          d="M82 6 C116 24 162 29 204 54 C172 37 128 29 82 28 Z"
+          d="M86 7 C120 24 166 30 206 53 C174 37 132 30 86 29 Z"
           fill={`url(#${goldMainId})`}
         />
         <path
-          d="M82 11 C116 28 158 34 198 58 C166 41 124 34 82 34 Z"
-          fill="#15171A"
+          d="M86 14.5 C120 30 162 36 200 57.5 C168 42 128 35.5 86 35.5 Z"
+          fill={`url(#${obsidianId})`}
         />
         <path
-          d="M82 25 C114 33 149 41 180 56 C148 43 114 39 82 44 Z"
+          d="M86 28 C118 35.5 152 43 183 56.5 C151 45 118 41.5 86 46 Z"
           fill={`url(#${goldDeepId})`}
         />
-
-        {/* العمود الإنشائي الأوسط */}
-        <rect
-          x="74"
-          y="3"
-          width="8.5"
-          height="46"
-          rx="1.8"
-          fill="#121417"
-          stroke={`url(#${goldMainId})`}
-          strokeWidth="1.6"
+        <path
+          d="M95 16.5 C126 29 160 35.5 189 48.5"
+          stroke="#F4E2B0"
+          strokeWidth="0.85"
+          strokeOpacity="0.55"
+          strokeLinecap="round"
         />
 
-        {/* القوس الذهبي الوارف فوق الاسم */}
+        {/* العمود الإنشائي الأوسط مع تاج رأسي هندسي نظيف */}
+        <rect
+          x="77.5"
+          y="4.5"
+          width="9"
+          height="46.5"
+          rx="1.8"
+          fill={`url(#${obsidianId})`}
+          stroke={`url(#${goldLightId})`}
+          strokeWidth="1.4"
+        />
+        <line
+          x1="82"
+          y1="7"
+          x2="82"
+          y2="48"
+          stroke="#E5C87D"
+          strokeWidth="0.7"
+          strokeOpacity="0.5"
+        />
+
+        {/* القوس الذهبي الوارف أسفل الأجنحة */}
         <path
-          d="M28 70 C74 37 156 38 210 73 C158 47 76 46 28 70 Z"
+          d="M28 71 C74 42 154 43 206 73.5 C154 51 76 50.5 28 71 Z"
           fill={`url(#${goldArchId})`}
         />
+
+        {/* قاعدة معمارية أفقية رفيعة تمنح الشعار رسوخًا واتزانًا */}
+        <rect x="54" y="80.1" width="49" height="1.8" rx="0.9" fill={`url(#${goldLightId})`} />
+        <rect x="117" y="80.1" width="49" height="1.8" rx="0.9" fill={`url(#${goldLightId})`} />
+        <rect x="108" y="79" width="4" height="4" rx="0.6" transform="rotate(45 110 81)" fill="#121417" />
       </svg>
 
-      {/* الاسم الرسمي */}
+      {/* فاصل عمودي ذهبي بالغ الرقة بين الرمز والنص */}
       <span
-        className={`font-display font-extrabold tracking-tight text-[#121417] [text-shadow:0_0.5px_0_rgba(198,162,90,0.65)] ${wordmarkClasses}`}
-      >
-        {BRAND_INFO.shortName}
-      </span>
+        aria-hidden="true"
+        className={`relative z-10 w-[1px] shrink-0 bg-gradient-to-b from-transparent via-[#C6A25A]/75 to-transparent ${dividerHeight}`}
+      />
 
-      {/* الوصف التخصصي مع شرطتين ذهبيتين */}
-      <span className="inline-flex items-center gap-1.5 mt-0.5">
+      {/* الكتلة النصية في الجهة اليسرى: «وارف» أبرز، وأسفلها حرفيًا «للمظلات والسواتر بالرياض» */}
+      <span className="relative z-10 flex flex-col items-center justify-center shrink-0">
         <span
-          aria-hidden="true"
-          className={`h-[1.5px] rounded-full bg-gradient-to-l from-[#B48936] to-[#E2BE6B] ${ruleWidth}`}
-        />
-        <span className={`font-label font-bold text-[#1A1C1F] whitespace-nowrap leading-none ${subtitleClasses}`}>
-          {BRAND_INFO.subName}
+          className={`font-display font-extrabold tracking-tight text-[#101214] whitespace-nowrap ${wordmarkClasses}`}
+        >
+          {BRAND_INFO.shortName}
         </span>
-        <span
-          aria-hidden="true"
-          className={`h-[1.5px] rounded-full bg-gradient-to-r from-[#B48936] to-[#E2BE6B] ${ruleWidth}`}
-        />
+
+        {/* خط تزييني ذهبي رفيع أسفل كلمة وارف (مخفي في شعار الهيدر الصغير فقط) */}
+        {(isFooter || isCompact) && (
+          <span className={`inline-flex items-center justify-center ${isFooter ? 'gap-1.5 mt-1' : 'gap-1 mt-0.5'}`}>
+            <span
+              aria-hidden="true"
+              className={`h-[1px] rounded-full bg-gradient-to-l from-[#B48936] to-[#E2C374] ${ruleWidth}`}
+            />
+            <span
+              className={`font-body font-extrabold text-[#14171B] whitespace-nowrap leading-none ${subtitleClasses}`}
+            >
+              للمظلات والسواتر بالرياض
+            </span>
+            <span
+              aria-hidden="true"
+              className={`h-[1px] rounded-full bg-gradient-to-r from-[#B48936] to-[#E2C374] ${ruleWidth}`}
+            />
+          </span>
+        )}
       </span>
     </span>
   );

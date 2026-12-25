@@ -105,6 +105,10 @@ function replaceLcpImagePreload(
   return pattern.test(html) ? html.replace(pattern, tag) : html;
 }
 
+function removeLcpImagePreload(html: string): string {
+  return html.replace(/\s*<link\s+rel="preload"\s+as="image"[^>]*>/i, '');
+}
+
 function applySeoToHtml(
   templateHtml: string,
   options: {
@@ -118,7 +122,7 @@ function applySeoToHtml(
     jsonLd: Record<string, unknown>;
     gscVerification?: string;
     rootHtml?: string;
-    lcpImagePath?: string;
+    lcpImagePath?: string | null;
     lcpImageSizes?: string;
   }
 ): string {
@@ -145,6 +149,8 @@ function applySeoToHtml(
 
   if (options.lcpImagePath) {
     html = replaceLcpImagePreload(html, options.lcpImagePath, options.lcpImageSizes);
+  } else if (options.lcpImagePath === null) {
+    html = removeLcpImagePreload(html);
   }
 
   if (options.gscVerification) {
@@ -301,8 +307,8 @@ export default defineConfig(({ command, mode }) => {
               jsonLd: buildStaticPageJsonLd(siteBaseUrl, pageId),
               gscVerification,
               rootHtml: renderStaticPagePrerenderHtml(pageId),
-              lcpImagePath: meta.ogImage,
-              lcpImageSizes: '(max-width: 1023px) 94vw, 48vw',
+              lcpImagePath: pageId === 'projects' ? (PROJECTS[0]?.imageUrl ?? null) : null,
+              lcpImageSizes: '(max-width: 767px) 94vw, (max-width: 1279px) 48vw, 680px',
             });
             fs.writeFileSync(path.join(routeDir, 'index.html'), pageHtml, 'utf-8');
           }

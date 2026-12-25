@@ -541,8 +541,8 @@ export function ArticleDetailPage({
                     alt={relatedService.primaryImage.alt}
                     variant="card"
                     sizes="(max-width: 1023px) 92vw, 380px"
-                    width={800}
-                    height={500}
+                    width={1600}
+                    height={1200}
                     loading="lazy"
                     fallbackTitle={relatedService.title}
                     className="w-full h-full object-cover"
