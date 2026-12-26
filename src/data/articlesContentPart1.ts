@@ -638,9 +638,9 @@ export const ARTICLES_CONTENT_PART_1: Record<string, ArticleFullContent> = {
     ],
     images: [
       {
-        url: '/images/enhanced/riyadh-woven-steel-home-screen.jpg',
-        alt: 'ساتر حديد مجدول بلون بيج متناسق أعلى سور مبنى سكني بالرياض',
-        caption: 'الحديد المجدول يوازن بين ثبات التداخل الهندسي وتمرير الهواء أمام الرياح.',
+        url: '/images/enhanced/riyadh-cnc-laser-privacy-screen.jpg',
+        alt: 'ساتر قص ليزر CNC بنقش هندسي متناسق أعلى سور مبنى سكني بالرياض',
+        caption: 'ألواح قص الليزر (CNC) تمنح السور هوية معمارية حديثة مع تهوية محسوبة.',
       },
       {
         url: '/images/enhanced/riyadh-black-louver-privacy-screen.jpg',

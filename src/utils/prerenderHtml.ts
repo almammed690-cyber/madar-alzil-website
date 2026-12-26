@@ -319,6 +319,7 @@ export function renderServicePrerenderHtml(
   allServices: readonly ServiceItem[] = SERVICES
 ): string {
   const serviceProjects = projects.filter((p) => p.category === service.id);
+  const galleryProjects = serviceProjects.filter((p) => p.imageUrl !== service.primaryImage.url);
   const waUrl = buildServiceWhatsAppUrl(CONTACT_INFO.phoneE164, service.title);
   const relatedArticles = articles.filter((a) => a.serviceId === service.id).slice(0, 3);
   const otherServices = allServices.filter((s) => s.id !== service.id);
@@ -351,7 +352,7 @@ export function renderServicePrerenderHtml(
 
     <section>
       <h2>معرض ${escapeHtml(service.title)}</h2>
-      ${serviceProjects
+      ${galleryProjects
         .map(
           (p) => `<article>
         ${renderResponsiveImg(p.imageUrl, p.imageAlt, 1600, 1200, false)}

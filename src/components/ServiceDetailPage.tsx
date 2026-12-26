@@ -73,6 +73,9 @@ export function ServiceDetailPage({
   }, [service.id, service.faqs]);
 
   const serviceProjects = filterProjectsByCategory(PROJECTS, service.id);
+  const galleryProjects = serviceProjects.filter(
+    (item) => item.imageUrl !== service.primaryImage.url
+  );
   const otherServices = SERVICES.filter((item) => item.id !== service.id);
   const directArticles = ARTICLES_META.filter((item) => item.serviceId === service.id);
   const relatedArticles =
@@ -337,13 +340,13 @@ export function ServiceDetailPage({
               </h2>
             </div>
             <p className="font-body text-body-md text-light-on-surface-variant max-w-md text-pretty">
-              تصفح {serviceProjects.length} صور من أعمالنا في قسم {service.title}، واضغط على أي
+              تصفح {galleryProjects.length} صور من أعمالنا في قسم {service.title}، واضغط على أي
               صورة للتكبير واستعراض التفاصيل.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-7 lg:gap-8">
-            {serviceProjects.map((project, index) => (
+            {galleryProjects.map((project, index) => (
               <ShowcaseImageFrame
                 key={project.id}
                 delayMs={(index % 2) * 75}
@@ -351,7 +354,16 @@ export function ServiceDetailPage({
               >
                 <button
                   type="button"
-                  onClick={() => onSelectProject(project, serviceProjects, index)}
+                  onClick={() =>
+                    onSelectProject(
+                      project,
+                      serviceProjects,
+                      Math.max(
+                        0,
+                        serviceProjects.findIndex((item) => item.id === project.id)
+                      )
+                    )
+                  }
                   className="group relative text-right card-project-chocolate overflow-hidden flex flex-col flex-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#4B3022] cursor-pointer"
                 >
                   <div className="relative aspect-[16/9] w-full overflow-hidden bg-obsidian border-b border-[#4B3022]/20">
