@@ -61,7 +61,7 @@ export function validateQuoteForm(input: Pick<QuoteFormInput, 'fullName' | 'phon
   const trimmedPhone = input.phone.trim();
 
   if (trimmedName.length < 3) {
-    errors.fullName = 'يرجى إدخال الاسم الكامل (٣ أحرف على الأقل).';
+    errors.fullName = 'يرجى إدخال الاسم الكامل (3 أحرف على الأقل).';
   }
   if (!isValidPhone(trimmedPhone)) {
     errors.phone = 'يرجى إدخال رقم هاتف صحيح.';
@@ -83,7 +83,10 @@ export function buildQuoteSummaryText(quote: SubmittedQuote): string {
 }
 
 export function buildWhatsAppUrl(phoneDigits: string, message?: string): string {
-  const cleaned = sanitizePhone(phoneDigits).replace(/^\+/, '');
+  let cleaned = sanitizePhone(phoneDigits).replace(/^\+/, '');
+  if (/^05\d{8}$/.test(cleaned)) {
+    cleaned = `966${cleaned.slice(1)}`;
+  }
   if (!message || !message.trim()) {
     return `https://wa.me/${cleaned}`;
   }

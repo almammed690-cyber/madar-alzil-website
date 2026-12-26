@@ -20,6 +20,7 @@ import {
   PROJECTS,
   SERVICES,
   SOCIAL_LINKS,
+  WORKING_HOURS_SCHEDULE,
   type ProjectItem,
   type ServiceItem,
 } from '../data/siteData.ts';
@@ -36,6 +37,7 @@ import {
   buildServiceWhatsAppUrl,
   type StaticPageId,
 } from './quoteUtils.ts';
+import { buildOptimizedWebpSrcSet, getDefaultImageSizes } from './imageUtils.ts';
 
 export const HOME_HERO_EYEBROW = 'تركيب مظلات سيارات، سواتر، برجولات ومقاولات';
 
@@ -44,7 +46,8 @@ export const HOME_H1_TEXT = 'مظلات وسواتر الرياض';
 export const HOME_HERO_DESCRIPTION =
   'ننفذ المظلات والسواتر والبرجولات والمشاريع الإنشائية بالرياض بجودة عالية وضمان واضح، مع تسعير سريع عبر الواتساب.';
 
-export const HOME_HERO_TAGLINE = 'مظلات وسواتر وصلت إلى الرياض';
+export const HOME_HERO_TAGLINE =
+  'خصم يصل إلى 30% على تركيب المظلات والسواتر بالرياض — معاينة ورفع مقاسات مجاني';
 
 function escapeHtml(value: string): string {
   return value
@@ -54,11 +57,28 @@ function escapeHtml(value: string): string {
     .replace(/>/g, '&gt;');
 }
 
+function renderResponsiveImg(
+  url: string,
+  alt: string,
+  width: number,
+  height: number,
+  eager = false
+): string {
+  const webpSrcSet = buildOptimizedWebpSrcSet(url, 'card');
+  const sizes = getDefaultImageSizes('card');
+  const imgAttrs = eager
+    ? `loading="eager" fetchpriority="high" decoding="sync"`
+    : `loading="lazy" decoding="async" fetchpriority="low"`;
+  const imgTag = `<img src="${escapeHtml(url)}" alt="${escapeHtml(alt)}" width="${width}" height="${height}" ${imgAttrs} />`;
+  if (!webpSrcSet) return imgTag;
+  return `<picture><source type="image/webp" srcset="${escapeHtml(webpSrcSet)}" sizes="${escapeHtml(sizes)}" />${imgTag}</picture>`;
+}
+
 function renderHeaderHtml(): string {
   const navLinks = NAV_ITEMS.map(
     (item) => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`
   ).join('\n        ');
-  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay);
+  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneE164);
 
   return `  <header>
     <a href="/" aria-label="${escapeHtml(BRAND_INFO.fullName)}">${escapeHtml(BRAND_INFO.fullName)}</a>
@@ -66,7 +86,7 @@ function renderHeaderHtml(): string {
       ${navLinks}
     </nav>
     <div>
-      <a id="btn-call-header" data-event="click_call" data-location="header" href="${escapeHtml(CONTACT_INFO.phoneHref)}">${escapeHtml(CONTACT_INFO.phoneDisplay)}</a>
+      <a id="btn-call-header" data-event="click_call" data-location="header" href="${escapeHtml(CONTACT_INFO.phoneHref)}"><span dir="ltr">${escapeHtml(CONTACT_INFO.phoneDisplay)}</span></a>
       <a id="btn-whatsapp-header" data-event="click_whatsapp" data-location="header" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">واتساب</a>
       <a href="/#quote-form">اطلب عرض سعر</a>
     </div>
@@ -103,14 +123,21 @@ function renderFooterHtml(): string {
           )
           .join('')}</ul>`
       : '';
-  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay);
+  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneE164);
+  const crHtml = CONTACT_INFO.commercialRegistration
+    ? `\n      <p>رقم السجل التجاري: ${escapeHtml(CONTACT_INFO.commercialRegistration)}</p>`
+    : '';
+  const hoursHtml =
+    WORKING_HOURS_SCHEDULE.length > 0
+      ? `\n      <p>أوقات الدوام الرسمية: ${WORKING_HOURS_SCHEDULE.map(
+          (item) => `${escapeHtml(item.label)}: ${escapeHtml(item.hoursLabel)}`
+        ).join(' | ')}</p>`
+      : '';
 
   return `  <footer>
     <div>
       <p>${escapeHtml(BRAND_INFO.contractingTitle)} — شركة متخصصة في تنفيذ أعمال المظلات والسواتر والبرجولات، والهناجر ومحطات الوقود وغرف الساندوتش بانل وأعمال المقاولات والإنشاءات.</p>
-      <p>نطاق الخدمة: ${escapeHtml(CONTACT_INFO.serviceArea)}</p>
-      <p>رقم السجل التجاري: ${escapeHtml(CONTACT_INFO.commercialRegistration)}</p>
-      <p>ساعات العمل: ${escapeHtml(CONTACT_INFO.workingHours)}</p>
+      <p>نطاق الخدمة: ${escapeHtml(CONTACT_INFO.serviceArea)}</p>${crHtml}${hoursHtml}
       <p>البريد الرسمي: <a href="${escapeHtml(CONTACT_INFO.emailHref)}">${escapeHtml(CONTACT_INFO.email)}</a></p>
     </div>
     <div>
@@ -123,11 +150,11 @@ function renderFooterHtml(): string {
     </div>
     <div>
       <h2>التواصل المباشر</h2>
-      <a id="btn-call-footer" data-event="click_call" data-location="footer" href="${escapeHtml(CONTACT_INFO.phoneHref)}">${escapeHtml(CONTACT_INFO.phoneDisplay)}</a>
+      <a id="btn-call-footer" data-event="click_call" data-location="footer" href="${escapeHtml(CONTACT_INFO.phoneHref)}"><span dir="ltr">${escapeHtml(CONTACT_INFO.phoneDisplay)}</span></a>
       <a id="btn-whatsapp-footer" data-event="click_whatsapp" data-location="footer" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">تواصل معنا عبر واتساب</a>
       ${socialHtml}
     </div>
-    <p>© ٢٠٢٦ ${escapeHtml(BRAND_INFO.contractingTitle)}. جميع الحقوق محفوظة.</p>
+    <p>© 2026 ${escapeHtml(BRAND_INFO.contractingTitle)}. جميع الحقوق محفوظة.</p>
   </footer>`;
 }
 
@@ -146,11 +173,15 @@ export function renderHomePrerenderHtml(
   projects: readonly ProjectItem[] = PROJECTS,
   articles: readonly ArticleSummary[] = []
 ): string {
-  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay);
+  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneE164);
   const featuredArticles = articles.filter((a) => a.featuredOnHome).slice(0, 3);
 
-  const heroImageUrl = '/images/enhanced/riyadh-car-shade-cantilever-night.jpg';
-  const heroImageAlt = 'مظلة سيارات كابولي مقوسة بإضاءة ليلية وزخرفة قص ليزر في الرياض';
+  const heroImageUrl = '/images/optimized/warif-hero-riyadh-mobile.jpg';
+  const heroMobileSrcSet =
+    '/images/optimized/warif-hero-riyadh-mobile-480w.webp 480w, /images/optimized/warif-hero-riyadh-mobile-768w.webp 768w';
+  const heroDesktopSrcSet =
+    '/images/optimized/warif-hero-riyadh-desktop-960w.webp 960w, /images/optimized/warif-hero-riyadh-desktop-1376w.webp 1376w';
+  const heroImageAlt = 'مظلات سيارات حديثة في الرياض مع برج المملكة وأبراج المدينة وقت الغروب';
 
   const highlightsHtml = HERO_HIGHLIGHTS.map(
     (h) => `<li><strong>${escapeHtml(h.label)}</strong>: ${escapeHtml(h.sublabel)}</li>`
@@ -159,7 +190,7 @@ export function renderHomePrerenderHtml(
   const servicesHtml = services
     .map(
       (service) => `      <article id="${escapeHtml(service.sectionId)}">
-        <img src="${escapeHtml(service.primaryImage.url)}" alt="${escapeHtml(service.primaryImage.alt)}" width="1600" height="1200" loading="lazy" />
+        ${renderResponsiveImg(service.primaryImage.url, service.primaryImage.alt, 1600, 1200, false)}
         <h3><a href="/services/${escapeHtml(service.id)}">${escapeHtml(service.title)}</a></h3>
         <p>${escapeHtml(service.subtitle)}</p>
       </article>`
@@ -169,7 +200,7 @@ export function renderHomePrerenderHtml(
   const projectsHtml = projects
     .map(
       (project) => `      <article>
-        <img src="${escapeHtml(project.imageUrl)}" alt="${escapeHtml(project.imageAlt)}" width="1600" height="1200" loading="lazy" />
+        ${renderResponsiveImg(project.imageUrl, project.imageAlt, 1600, 1200, false)}
         <h3>${escapeHtml(project.title)}</h3>
         <p>${escapeHtml(project.description)}</p>
       </article>`
@@ -205,7 +236,7 @@ export function renderHomePrerenderHtml(
       ${featuredArticles
         .map(
           (article) => `<article>
-        <img src="${escapeHtml(article.coverImage.url)}" alt="${escapeHtml(article.coverImage.alt)}" width="1600" height="1200" loading="lazy" />
+        ${renderResponsiveImg(article.coverImage.url, article.coverImage.alt, 1600, 1200, false)}
         <h3><a href="/articles/${escapeHtml(article.slug)}">${escapeHtml(article.title)}</a></h3>
         <p>${escapeHtml(article.excerpt)}</p>
       </article>`
@@ -223,7 +254,7 @@ export function renderHomePrerenderHtml(
     : '';
 
   const mainHtml = `    <section id="hero">
-      <img src="${escapeHtml(heroImageUrl)}" alt="${escapeHtml(heroImageAlt)}" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
+      <picture><source media="(min-width: 768px)" type="image/webp" srcset="${escapeHtml(heroDesktopSrcSet)}" sizes="100vw" width="1376" height="768" /><source media="(min-width: 768px)" srcset="/images/optimized/warif-hero-riyadh-desktop.jpg" width="1376" height="768" /><source type="image/webp" srcset="${escapeHtml(heroMobileSrcSet)}" sizes="100vw" width="768" height="1376" /><img src="${escapeHtml(heroImageUrl)}" alt="${escapeHtml(heroImageAlt)}" width="768" height="1376" loading="eager" fetchpriority="high" decoding="sync" /></picture>
       <p>${escapeHtml(HOME_HERO_EYEBROW)}</p>
       <h1>${escapeHtml(HOME_H1_TEXT)}</h1>
       <p>${escapeHtml(HOME_HERO_DESCRIPTION)}</p>
@@ -231,7 +262,7 @@ export function renderHomePrerenderHtml(
       <div>
         <a href="#quote-form">اطلب عرض سعر</a>
         <a id="btn-whatsapp-hero" data-event="click_whatsapp" data-location="hero" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">تواصل معنا عبر واتساب</a>
-        <a id="btn-call-hero" data-event="click_call" data-location="hero" href="${escapeHtml(CONTACT_INFO.phoneHref)}">${escapeHtml(CONTACT_INFO.phoneDisplay)}</a>
+        <a id="btn-call-hero" data-event="click_call" data-location="hero" href="${escapeHtml(CONTACT_INFO.phoneHref)}"><span dir="ltr">${escapeHtml(CONTACT_INFO.phoneDisplay)}</span></a>
       </div>
       <ul>
         ${highlightsHtml}
@@ -271,8 +302,11 @@ ${articlesPreviewHtml}
     <section id="contact">
       <h2>تواصل مباشر وطلب عرض سعر</h2>
       <p>تواصل معنا هاتفيًا أو عبر واتساب، أو عبّئ النموذج لإعداد تفاصيل مشروعك وإرسالها مباشرة.</p>
-      <a id="btn-call-contact" data-event="click_call" data-location="contact_section" href="${escapeHtml(CONTACT_INFO.phoneHref)}">${escapeHtml(CONTACT_INFO.phoneDisplay)}</a>
+      <a id="btn-call-contact" data-event="click_call" data-location="contact_section" href="${escapeHtml(CONTACT_INFO.phoneHref)}"><span dir="ltr">${escapeHtml(CONTACT_INFO.phoneDisplay)}</span></a>
       <a id="btn-whatsapp-contact" data-event="click_whatsapp" data-location="contact_section" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">مراسلة واتساب</a>
+      <p>أوقات الدوام الرسمية: ${WORKING_HOURS_SCHEDULE.map(
+        (item) => `${escapeHtml(item.label)}: ${escapeHtml(item.hoursLabel)}`
+      ).join(' | ')}</p>
     </section>`;
 
   return wrapPageShell(mainHtml);
@@ -285,7 +319,7 @@ export function renderServicePrerenderHtml(
   allServices: readonly ServiceItem[] = SERVICES
 ): string {
   const serviceProjects = projects.filter((p) => p.category === service.id);
-  const waUrl = buildServiceWhatsAppUrl(CONTACT_INFO.phoneDisplay, service.title);
+  const waUrl = buildServiceWhatsAppUrl(CONTACT_INFO.phoneE164, service.title);
   const relatedArticles = articles.filter((a) => a.serviceId === service.id).slice(0, 3);
   const otherServices = allServices.filter((s) => s.id !== service.id);
 
@@ -294,10 +328,10 @@ export function renderServicePrerenderHtml(
       <h1>${escapeHtml(service.title)} بالرياض — ${escapeHtml(BRAND_INFO.fullName)}</h1>
       <p>${escapeHtml(service.description)}</p>
       <p>${escapeHtml(service.executionNote)}</p>
-      <img src="${escapeHtml(service.primaryImage.url)}" alt="${escapeHtml(service.primaryImage.alt)}" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
+      ${renderResponsiveImg(service.primaryImage.url, service.primaryImage.alt, 1600, 1200, true)}
       <div>
         <a id="btn-whatsapp-service-hero" data-event="click_whatsapp" data-location="service_hero" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">اطلب عرض سعر عبر واتساب</a>
-        <a id="btn-call-service-hero" data-event="click_call" data-location="service_hero" href="${escapeHtml(CONTACT_INFO.phoneHref)}">${escapeHtml(CONTACT_INFO.phoneDisplay)}</a>
+        <a id="btn-call-service-hero" data-event="click_call" data-location="service_hero" href="${escapeHtml(CONTACT_INFO.phoneHref)}"><span dir="ltr">${escapeHtml(CONTACT_INFO.phoneDisplay)}</span></a>
       </div>
     </section>
 
@@ -320,7 +354,7 @@ export function renderServicePrerenderHtml(
       ${serviceProjects
         .map(
           (p) => `<article>
-        <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.imageAlt)}" width="1600" height="1200" loading="lazy" />
+        ${renderResponsiveImg(p.imageUrl, p.imageAlt, 1600, 1200, false)}
         <h3>${escapeHtml(p.title)}</h3>
         <p>${escapeHtml(p.description)}</p>
         <p>الخامة: ${escapeHtml(p.details.material)}</p>
@@ -389,14 +423,14 @@ export function renderArticlesHubPrerenderHtml(
   articles: readonly ArticleSummary[],
   description: string
 ): string {
-  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay);
+  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneE164);
   const mainHtml = `    <section>
       <nav aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <span>المقالات والنصائح</span></nav>
       <h1>المقالات والنصائح</h1>
       <p>${escapeHtml(description)}</p>
       <div>
         <a id="btn-whatsapp-articles-hero" data-event="click_whatsapp" data-location="articles_hub" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">استشارة عبر واتساب</a>
-        <a id="btn-call-articles" data-event="click_call" data-location="articles_hub" href="${escapeHtml(CONTACT_INFO.phoneHref)}">${escapeHtml(CONTACT_INFO.phoneDisplay)}</a>
+        <a id="btn-call-articles" data-event="click_call" data-location="articles_hub" href="${escapeHtml(CONTACT_INFO.phoneHref)}"><span dir="ltr">${escapeHtml(CONTACT_INFO.phoneDisplay)}</span></a>
       </div>
     </section>
 
@@ -409,9 +443,7 @@ export function renderArticlesHubPrerenderHtml(
             ? SERVICES.find((s) => s.id === article.secondaryServiceId)
             : undefined;
           return `<article>
-        <img src="${escapeHtml(article.coverImage.url)}" alt="${escapeHtml(article.coverImage.alt)}" width="1600" height="1200" ${
-            idx === 0 ? 'loading="eager" fetchpriority="high"' : 'loading="lazy"'
-          } />
+        ${renderResponsiveImg(article.coverImage.url, article.coverImage.alt, 1600, 1200, idx === 0)}
         <p>${escapeHtml(article.categoryLabel)} · <time datetime="${escapeHtml(article.publishedAt)}">النشر: ${escapeHtml(article.publishedLabel)}</time> · <time datetime="${escapeHtml(article.updatedAt)}">آخر تحديث: ${escapeHtml(article.updatedLabel)}</time></p>
         <h3><a href="/articles/${escapeHtml(article.slug)}">${escapeHtml(article.title)}</a></h3>
         <p>${escapeHtml(article.excerpt)}</p>
@@ -439,8 +471,8 @@ export function renderArticlePrerenderHtml(
   relatedArticles: readonly ArticleSummary[] = []
 ): string {
   const waUrl = relatedService
-    ? buildServiceWhatsAppUrl(CONTACT_INFO.phoneDisplay, relatedService.title)
-    : buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay);
+    ? buildServiceWhatsAppUrl(CONTACT_INFO.phoneE164, relatedService.title)
+    : buildGeneralWhatsAppUrl(CONTACT_INFO.phoneE164);
   const secondaryService = article.secondaryServiceId
     ? SERVICES.find((s) => s.id === article.secondaryServiceId) ?? null
     : null;
@@ -461,7 +493,7 @@ export function renderArticlePrerenderHtml(
       : '';
 
   const renderFigure = (img: { url: string; alt: string; caption: string }) => `<figure>
-        <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.alt)}" width="1600" height="1200" loading="lazy" />
+        ${renderResponsiveImg(img.url, img.alt, 1600, 1200, false)}
         <figcaption>${escapeHtml(img.caption)}</figcaption>
       </figure>`;
 
@@ -566,7 +598,7 @@ export function renderArticlePrerenderHtml(
         <p>${escapeHtml(article.categoryLabel)} · <time datetime="${escapeHtml(article.publishedAt)}">تاريخ النشر: ${escapeHtml(article.publishedLabel)}</time> · <time datetime="${escapeHtml(article.updatedAt)}">آخر تحديث: ${escapeHtml(article.updatedLabel)}</time></p>
         <h1>${escapeHtml(article.title)}</h1>
         <p>${escapeHtml(article.excerpt)}</p>
-        <img src="${escapeHtml(article.coverImage.url)}" alt="${escapeHtml(article.coverImage.alt)}" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
+        ${renderResponsiveImg(article.coverImage.url, article.coverImage.alt, 1600, 1200, true)}
       </header>
       ${directAnswerHtml}
       ${takeawaysHtml}
@@ -586,7 +618,7 @@ export function renderArticlePrerenderHtml(
             : ''
         }
         <a id="btn-whatsapp-article" data-event="click_whatsapp" data-location="article_sidebar" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">مراسلة واتساب</a>
-        <a id="btn-call-article" data-event="click_call" data-location="article_sidebar" href="${escapeHtml(CONTACT_INFO.phoneHref)}">${escapeHtml(CONTACT_INFO.phoneDisplay)}</a>
+        <a id="btn-call-article" data-event="click_call" data-location="article_sidebar" href="${escapeHtml(CONTACT_INFO.phoneHref)}"><span dir="ltr">${escapeHtml(CONTACT_INFO.phoneDisplay)}</span></a>
       </aside>`
           : ''
       }
@@ -607,7 +639,7 @@ export function renderNotFoundPrerenderHtml(description: string): string {
 }
 
 export function renderExtendedServicePrerenderHtml(service: ExtendedServiceItem): string {
-  const waUrl = buildServiceWhatsAppUrl(CONTACT_INFO.phoneDisplay, service.title);
+  const waUrl = buildServiceWhatsAppUrl(CONTACT_INFO.phoneE164, service.title);
   const highlightsHtml =
     service.highlights && service.highlights.length > 0
       ? `<section>
@@ -628,10 +660,10 @@ export function renderExtendedServicePrerenderHtml(service: ExtendedServiceItem)
       <h1>${escapeHtml(service.title)}</h1>
       <p>${escapeHtml(service.description)}</p>
       <p>${escapeHtml(service.executionNote)}</p>
-      <img src="${escapeHtml(service.primaryImage.url)}" alt="${escapeHtml(service.primaryImage.alt)}" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
+      ${renderResponsiveImg(service.primaryImage.url, service.primaryImage.alt, 1600, 1200, true)}
       <div>
         <a id="btn-whatsapp-ext-${escapeHtml(service.id)}" data-event="click_whatsapp" data-location="service_${escapeHtml(service.id)}_hero" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">اطلب عرض سعر</a>
-        <a id="btn-call-ext-${escapeHtml(service.id)}" data-event="click_call" data-location="service_${escapeHtml(service.id)}_hero" href="${escapeHtml(CONTACT_INFO.phoneHref)}">${escapeHtml(CONTACT_INFO.phoneDisplay)}</a>
+        <a id="btn-call-ext-${escapeHtml(service.id)}" data-event="click_call" data-location="service_${escapeHtml(service.id)}_hero" href="${escapeHtml(CONTACT_INFO.phoneHref)}"><span dir="ltr">${escapeHtml(CONTACT_INFO.phoneDisplay)}</span></a>
       </div>
     </section>
 
@@ -642,7 +674,7 @@ export function renderExtendedServicePrerenderHtml(service: ExtendedServiceItem)
       ${service.galleryImages
         .map(
           (img) => `<figure>
-        <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.alt)}" width="1600" height="1200" loading="lazy" />
+        ${renderResponsiveImg(img.url, img.alt, 1600, 1200, false)}
         <figcaption>${escapeHtml(img.caption)}</figcaption>
       </figure>`
         )
@@ -685,7 +717,7 @@ export function renderExtendedServicePrerenderHtml(service: ExtendedServiceItem)
 }
 
 export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
-  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay);
+  const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneE164);
   let mainHtml = '';
 
   switch (pageId) {
@@ -694,7 +726,7 @@ export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
       <nav aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <span>من نحن</span></nav>
       <h1>من نحن — وارف للمظلات والسواتر والمقاولات</h1>
       <p>مؤسسة سعودية متخصصة في الرياض في تنفيذ أعمال المظلات والسواتر والبرجولات والمجالس الزجاجية وغرف الساندوتش بانل والهناجر ومظلات محطات الوقود، مع التزام واضح بجودة اللحام والدهان الحراري ودقة المواعيد.</p>
-      <img src="${escapeHtml(HERO_IMAGE.url)}" alt="${escapeHtml(HERO_IMAGE.alt)}" width="1600" height="900" loading="eager" fetchpriority="high" decoding="sync" />
+      ${renderResponsiveImg(HERO_IMAGE.url, HERO_IMAGE.alt, 1600, 900, true)}
     </section>
     <section>
       <h2>ركائزنا في التنفيذ والجودة</h2>
@@ -715,9 +747,12 @@ export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
       <nav aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <span>تواصل معنا</span></nav>
       <h1>تواصل معنا — وارف للمظلات والسواتر</h1>
       <p>تواصل مباشرة عبر الهاتف أو واتساب، أو عبّئ نموذج طلب المعاينة وعرض السعر (الاسم، الجوال، نوع الخدمة، الحي/المدينة، تفاصيل إضافية) لتنفيذ مشروعك في الرياض.</p>
-      <img src="/images/enhanced/riyadh-car-shade-cantilever-night.jpg" alt="تواصل مع وارف للمظلات والسواتر بالرياض" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
-      <p><a id="btn-call-contact-page" data-event="click_call" data-location="contact_page" href="${escapeHtml(CONTACT_INFO.phoneHref)}">${escapeHtml(CONTACT_INFO.phoneDisplay)}</a></p>
+      ${renderResponsiveImg('/images/enhanced/riyadh-car-shade-cantilever-night.jpg', 'تواصل مع وارف للمظلات والسواتر بالرياض', 1600, 1200, true)}
+      <p><a id="btn-call-contact-page" data-event="click_call" data-location="contact_page" href="${escapeHtml(CONTACT_INFO.phoneHref)}"><span dir="ltr">${escapeHtml(CONTACT_INFO.phoneDisplay)}</span></a></p>
       <p><a id="btn-whatsapp-contact-page" data-event="click_whatsapp" data-location="contact_page" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">محادثة واتساب مباشرة</a></p>
+      <p>أوقات الدوام الرسمية: ${WORKING_HOURS_SCHEDULE.map(
+        (item) => `${escapeHtml(item.label)}: ${escapeHtml(item.hoursLabel)}`
+      ).join(' | ')}</p>
       <p>البريد الرسمي: <a href="${escapeHtml(CONTACT_INFO.emailHref)}">${escapeHtml(CONTACT_INFO.email)}</a></p>
     </section>`;
       break;
@@ -732,9 +767,7 @@ export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
       <h2>مشاريعنا المختارة</h2>
       ${PROJECTS.map(
         (p, idx) => `<article>
-        <img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.imageAlt)}" width="1600" height="1200" ${
-          idx === 0 ? 'loading="eager" fetchpriority="high" decoding="sync"' : 'loading="lazy"'
-        } />
+        ${renderResponsiveImg(p.imageUrl, p.imageAlt, 1600, 1200, idx === 0)}
         <h3>${escapeHtml(p.title)}</h3>
         <p>${escapeHtml(p.description)}</p>
       </article>`
@@ -747,7 +780,7 @@ export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
       <nav aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <span>الضمان ومعايير الجودة</span></nav>
       <h1>الضمان ومعايير الجودة وآلية استلام العمل</h1>
       <p>نلتزم بتوثيق المواصفات والسماكات وشروط الضمان المكتوب لكل مشروع قبل التنفيذ، ومراجعة جميع التفاصيل الفنية ميدانياً عند تسليم الموقع.</p>
-      <img src="/images/enhanced/riyadh-outdoor-gold-canopy-shade.jpg" alt="معايير الجودة والضمان في وارف" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
+      ${renderResponsiveImg('/images/enhanced/riyadh-outdoor-gold-canopy-shade.jpg', 'معايير الجودة والضمان في وارف', 1600, 1200, true)}
     </section>
     <section>
       ${WARRANTY_SECTIONS.map(
@@ -764,7 +797,7 @@ export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
       mainHtml = `    <section>
       <nav aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <span>سياسة الخصوصية</span></nav>
       <h1>سياسة الخصوصية — وارف للمظلات والسواتر</h1>
-      <img src="${escapeHtml(HERO_IMAGE.url)}" alt="${escapeHtml(HERO_IMAGE.alt)}" width="1600" height="900" loading="eager" fetchpriority="high" decoding="sync" />
+      ${renderResponsiveImg(HERO_IMAGE.url, HERO_IMAGE.alt, 1600, 900, true)}
     </section>
     <section>
       ${PRIVACY_SECTIONS.map(
@@ -778,7 +811,7 @@ export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
       <nav aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <span>أسعار المظلات والسواتر</span></nav>
       <h1>أسعار المظلات والسواتر والبرجولات والساندوتش بانل</h1>
       <p>${escapeHtml(PRICE_TABLE_DISCLAIMER)}</p>
-      <img src="/images/enhanced/riyadh-car-shade-pyramid-tensile.jpg" alt="جدول أسعار المظلات والسواتر بالرياض" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
+      ${renderResponsiveImg('/images/enhanced/riyadh-car-shade-pyramid-tensile.jpg', 'جدول أسعار المظلات والسواتر بالرياض', 1600, 1200, true)}
     </section>
     <section>
       <h2>جدول الأسعار الاسترشادية للمتر المربع (بالريال السعودي)</h2>
@@ -801,7 +834,7 @@ export function renderStaticPagePrerenderHtml(pageId: StaticPageId): string {
       <nav aria-label="مسار الصفحة"><a href="/">الرئيسية</a> / <span>دليل تصاريح مظلات السيارات (بلدي)</span></nav>
       <h1>اشتراطات تصاريح مظلات السيارات عبر منصة بلدي</h1>
       <p>${escapeHtml(BALADY_GUIDE_DATA.intro)}</p>
-      <img src="/images/enhanced/riyadh-garage-car-shade-entry.jpg" alt="دليل اشتراطات تصاريح مظلات السيارات عبر منصة بلدي" width="1600" height="1200" loading="eager" fetchpriority="high" decoding="sync" />
+      ${renderResponsiveImg('/images/enhanced/riyadh-garage-car-shade-entry.jpg', 'دليل اشتراطات تصاريح مظلات السيارات عبر منصة بلدي', 1600, 1200, true)}
     </section>
     <section>
       <h2>خطوات استخراج تصريح مظلة السيارة</h2>

@@ -50,7 +50,7 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
   {
     id: 'sandwich-panel',
     group: 'contracting',
-    order: '٠١',
+    order: '01',
     title: 'غرف وملاحق ساندوتش بانل',
     subtitle: 'عزل حراري وصوتي بسماكات 5 و7.5 و10 سم',
     shortDescription:
@@ -153,7 +153,7 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
   {
     id: 'hangars',
     group: 'contracting',
-    order: '٠٢',
+    order: '02',
     title: 'هناجر ومستودعات حديدية',
     subtitle: 'تصميم وتنفيذ الهياكل الفولاذية التجارية والصناعية',
     shortDescription:
@@ -235,7 +235,7 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
   {
     id: 'gas-stations',
     group: 'contracting',
-    order: '٠٣',
+    order: '03',
     title: 'مظلات محطات الوقود',
     subtitle: 'إنشاء وتجهيز هياكل وتكسيات محطات الوقود',
     shortDescription:
@@ -309,7 +309,7 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
       { path: '/services/contracting', label: 'أعمال المقاولات والإنشاءات', note: 'الأعمال الإنشائية المتكاملة' },
       { path: '/contact', label: 'تواصل معنا', note: 'طلب معاينة وعرض سعر مفصل' },
     ],
-    seoTitle: 'مظلات محطات الوقود بالرياض — إنشاء وتجهيز الهياكل والتكسيات | وارف',
+    seoTitle: 'مظلات محطات الوقود بالرياض — هياكل وتكسيات | وارف',
     metaDescription:
       'تصميم وتنفيذ مظلات محطات الوقود بالرياض بهياكل فولاذية واسعة، تكسيات واجهات، تمديدات إنارة، ومرافق خدمية وفق المخططات المعتمدة. تواصل معنا.',
     parentServiceId: 'misc',
@@ -317,7 +317,7 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
   {
     id: 'contracting',
     group: 'contracting',
-    order: '٠٤',
+    order: '04',
     title: 'أعمال المقاولات والإنشاءات المعدنية',
     subtitle: 'تنفيذ المشاريع الإنشائية والحدادة المتخصصة',
     shortDescription:
@@ -399,7 +399,7 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
   {
     id: 'lexan-shades',
     group: 'market',
-    order: '٠٥',
+    order: '05',
     title: 'مظلات لكسان (بولي كربونيت)',
     subtitle: 'ألواح لكسان شفافة ومثلجة عالية التحمل',
     shortDescription:
@@ -496,7 +496,7 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
   {
     id: 'retractable-shades',
     group: 'market',
-    order: '٠٦',
+    order: '06',
     title: 'مظلات متحركة كهربائية بالريموت',
     subtitle: 'تحكم كامل بالظل والفتح والإغلاق بضغطة زر',
     shortDescription:
@@ -578,7 +578,7 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
   {
     id: 'garden-pool-school-shades',
     group: 'market',
-    order: '٠٧',
+    order: '07',
     title: 'مظلات الحدائق والمسابح والمدارس والخزانات',
     subtitle: 'تغطيات مخصصة للمساحات الترفيهية والتعليمية والخدمية',
     shortDescription:
@@ -684,7 +684,7 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
   {
     id: 'maintenance',
     group: 'market',
-    order: '٠٨',
+    order: '08',
     title: 'صيانة وتجديد المظلات والسواتر وتغيير الأقمشة',
     subtitle: 'استبدال الأغطية التالفة، الشد، وإعادة الدهان',
     shortDescription:

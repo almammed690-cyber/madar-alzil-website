@@ -180,7 +180,7 @@ export function ExtendedServicePage({
                     className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent"
                   />
                   <span className="font-label text-label-sm text-light-secondary tabular-nums">
-                    {`٠${idx + 1}`}
+                    {String(idx + 1).padStart(2, '0')}
                   </span>
                   <h3 className="font-headline text-title-lg text-light-on-surface">{item.label}</h3>
                   <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">
@@ -261,7 +261,7 @@ export function ExtendedServicePage({
                   className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent"
                 />
                 <span className="font-label text-label-sm text-light-secondary tabular-nums">
-                  {`٠${idx + 1}`}
+                  {String(idx + 1).padStart(2, '0')}
                 </span>
                 <h3 className="font-headline text-title-lg text-light-on-surface">{option.title}</h3>
                 <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">

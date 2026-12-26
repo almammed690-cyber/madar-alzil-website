@@ -1,17 +1,11 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
-import { ArticlesPreviewSection } from './components/ArticlesPreviewSection';
-import { ContactSection } from './components/ContactSection';
 import type { ModalSelection } from './components/DetailModal';
-import { FaqSection } from './components/FaqSection';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HeroSection } from './components/HeroSection';
-import { ProjectGuideSection } from './components/ProjectGuideSection';
-import { ProjectsSection } from './components/ProjectsSection';
 import { ServicesSection } from './components/ServicesSection';
-import { WhyUsSection } from './components/WhyUsSection';
 import { getArticleSummaryBySlug } from './data/articlesMeta';
 import { getExtendedServiceById } from './data/extendedServices';
 import {
@@ -34,6 +28,29 @@ import { applyPageSeo, type PageSeoContext } from './utils/seo';
 
 const DetailModal = lazy(() =>
   import('./components/DetailModal').then((module) => ({ default: module.DetailModal }))
+);
+
+const ProjectsSection = lazy(() =>
+  import('./components/ProjectsSection').then((module) => ({ default: module.ProjectsSection }))
+);
+const WhyUsSection = lazy(() =>
+  import('./components/WhyUsSection').then((module) => ({ default: module.WhyUsSection }))
+);
+const ProjectGuideSection = lazy(() =>
+  import('./components/ProjectGuideSection').then((module) => ({
+    default: module.ProjectGuideSection,
+  }))
+);
+const FaqSection = lazy(() =>
+  import('./components/FaqSection').then((module) => ({ default: module.FaqSection }))
+);
+const ArticlesPreviewSection = lazy(() =>
+  import('./components/ArticlesPreviewSection').then((module) => ({
+    default: module.ArticlesPreviewSection,
+  }))
+);
+const ContactSection = lazy(() =>
+  import('./components/ContactSection').then((module) => ({ default: module.ContactSection }))
 );
 
 const ServiceDetailPage = lazy(() =>
@@ -559,32 +576,94 @@ export default function App() {
 
                   <ServicesSection onOpenServicePage={handleOpenServicePage} />
 
-                  <ProjectsSection
-                    activeFilter={activeProjectFilter}
-                    onFilterChange={setActiveProjectFilter}
-                    onSelectProject={handleSelectGalleryProject}
-                  />
+                  <Suspense
+                    fallback={
+                      <section
+                        id="projects"
+                        aria-hidden="true"
+                        className="section-gold-wash-warm min-h-[9600px] md:min-h-[4900px] border-y border-gold-accent/25 scroll-mt-20"
+                      />
+                    }
+                  >
+                    <ProjectsSection
+                      activeFilter={activeProjectFilter}
+                      onFilterChange={setActiveProjectFilter}
+                      onSelectProject={handleSelectGalleryProject}
+                    />
+                  </Suspense>
 
-                  <WhyUsSection />
+                  <Suspense
+                    fallback={
+                      <section
+                        id="why-us"
+                        aria-hidden="true"
+                        className="bg-obsidian min-h-[1700px] md:min-h-[900px] scroll-mt-20"
+                      />
+                    }
+                  >
+                    <WhyUsSection />
+                  </Suspense>
 
-                  <ProjectGuideSection
-                    onQuoteClick={() => scrollToQuoteForm()}
-                    onOpenServicePage={handleOpenServicePage}
-                  />
+                  <Suspense
+                    fallback={
+                      <section
+                        id="guide"
+                        aria-hidden="true"
+                        className="section-gold-wash-light min-h-[1950px] md:min-h-[950px] scroll-mt-20"
+                      />
+                    }
+                  >
+                    <ProjectGuideSection
+                      onQuoteClick={() => scrollToQuoteForm()}
+                      onOpenServicePage={handleOpenServicePage}
+                    />
+                  </Suspense>
 
-                  <FaqSection />
+                  <Suspense
+                    fallback={
+                      <section
+                        id="faq"
+                        aria-hidden="true"
+                        className="section-gold-wash-warm min-h-[1150px] md:min-h-[800px] scroll-mt-20"
+                      />
+                    }
+                  >
+                    <FaqSection />
+                  </Suspense>
 
-                  <ArticlesPreviewSection
-                    onOpenArticlesHub={handleOpenArticlesHub}
-                    onOpenArticle={handleOpenArticle}
-                  />
+                  <Suspense
+                    fallback={
+                      <section
+                        id="articles"
+                        aria-hidden="true"
+                        className="section-gold-wash-light min-h-[1850px] md:min-h-[900px] scroll-mt-20"
+                      />
+                    }
+                  >
+                    <ArticlesPreviewSection
+                      onOpenArticlesHub={handleOpenArticlesHub}
+                      onOpenArticle={handleOpenArticle}
+                    />
+                  </Suspense>
 
-                  <ContactSection
-                    selectedService={selectedService}
-                    onServiceChange={setSelectedService}
-                    prefill={prefillDetails}
-                    nameInputRef={nameInputRef}
-                  />
+                  <Suspense
+                    fallback={
+                      <section
+                        id="contact"
+                        aria-hidden="true"
+                        className="bg-obsidian min-h-[1400px] md:min-h-[850px] scroll-mt-20"
+                      >
+                        <div id="quote-form" />
+                      </section>
+                    }
+                  >
+                    <ContactSection
+                      selectedService={selectedService}
+                      onServiceChange={setSelectedService}
+                      prefill={prefillDetails}
+                      nameInputRef={nameInputRef}
+                    />
+                  </Suspense>
                 </m.div>
               )}
             </AnimatePresence>

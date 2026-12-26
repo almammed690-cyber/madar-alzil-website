@@ -1,7 +1,13 @@
 import { useEffect, useState, type FormEvent, type RefObject } from 'react';
 import { AnimatePresence, m } from 'motion/react';
-import { ArrowLeft, Check, CheckCircle2, Copy, Phone } from 'lucide-react';
-import { CONTACT_INFO, DEVELOPER_CREDIT, SERVICES, type ServiceId } from '../data/siteData';
+import { ArrowLeft, Check, CheckCircle2, Clock, Copy, Phone } from 'lucide-react';
+import {
+  CONTACT_INFO,
+  DEVELOPER_CREDIT,
+  SERVICES,
+  WORKING_HOURS_SCHEDULE,
+  type ServiceId,
+} from '../data/siteData';
 import {
   buildGeneralWhatsAppUrl,
   buildQuoteSummaryText,
@@ -156,6 +162,26 @@ export function ContactSection({
                   {CONTACT_INFO.phoneDisplay}
                 </span>
               </a>
+            </div>
+
+            <div className="pt-6 border-t border-gold-accent/25 flex flex-col gap-2.5">
+              <span className="inline-flex items-center gap-2 font-label text-label-md text-light-on-surface">
+                <Clock className="w-4 h-4 text-light-secondary shrink-0" aria-hidden="true" />
+                <span>أوقات الدوام الرسمية</span>
+              </span>
+              <dl className="flex flex-col gap-1.5 font-body text-body-sm">
+                {WORKING_HOURS_SCHEDULE.map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5"
+                  >
+                    <dt className="text-light-on-surface font-medium">{item.label}:</dt>
+                    <dd className="text-light-on-surface-variant tabular-nums">
+                      {item.hoursLabel}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </div>
 
             <div className="pt-6 border-t border-gold-accent/25 flex flex-col gap-2">

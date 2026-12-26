@@ -1,17 +1,13 @@
 import { useId, useState } from 'react';
-import { m, useReducedMotion } from 'motion/react';
-import heroRiyadhDesktop from '../assets/images/warif_hero_riyadh_desktop_1798159482390.jpg';
-import heroRiyadhMobile from '../assets/images/warif_hero_riyadh_mobile_1798159482769.jpg';
 import { CONTACT_INFO, HERO_HIGHLIGHTS, SERVICES, type ServiceId } from '../data/siteData';
 import { buildGeneralWhatsAppUrl } from '../utils/quoteUtils';
 import { WhatsAppIcon } from './Icons';
+import { ResilientImage } from './ResilientImage';
 
 interface HeroSectionProps {
   onQuoteClick: () => void;
   onOpenServicePage: (serviceId: ServiceId) => void;
 }
-
-const HERO_EASE = [0.22, 1, 0.36, 1] as const;
 
 const HERO_STRIP_ORDER: readonly { id: ServiceId; label: string }[] = [
   { id: 'car-shades', label: 'مظلات السيارات' },
@@ -22,7 +18,6 @@ const HERO_STRIP_ORDER: readonly { id: ServiceId; label: string }[] = [
 ];
 
 export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProps) {
-  const prefersReducedMotion = useReducedMotion();
   const [activeStripId, setActiveStripId] = useState<ServiceId>('car-shades');
   const uid = useId().replace(/:/g, '');
   const goldMainId = `hero-gold-main-${uid}`;
@@ -36,15 +31,6 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
     return service ? { ...entry, service } : null;
   }).filter((item): item is { id: ServiceId; label: string; service: (typeof SERVICES)[number] } => item !== null);
 
-  const motionProps = (delay: number) =>
-    prefersReducedMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 16 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.7, delay, ease: HERO_EASE },
-        };
-
   return (
     <section
       id="hero"
@@ -53,12 +39,32 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
       {/* خلفية واقعية داكنة لمظلات حديثة مع أبراج الرياض وبرج المملكة وقت الغروب */}
       <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
         <picture className="block w-full h-full">
-          <source media="(min-width: 768px)" srcSet={heroRiyadhDesktop} />
+          <source
+            media="(min-width: 768px)"
+            type="image/webp"
+            srcSet="/images/optimized/warif-hero-riyadh-desktop-960w.webp 960w, /images/optimized/warif-hero-riyadh-desktop-1376w.webp 1376w"
+            sizes="100vw"
+            width={1376}
+            height={768}
+          />
+          <source
+            media="(min-width: 768px)"
+            srcSet="/images/optimized/warif-hero-riyadh-desktop.jpg"
+            width={1376}
+            height={768}
+          />
+          <source
+            type="image/webp"
+            srcSet="/images/optimized/warif-hero-riyadh-mobile-480w.webp 480w, /images/optimized/warif-hero-riyadh-mobile-768w.webp 768w"
+            sizes="100vw"
+            width={768}
+            height={1376}
+          />
           <img
-            src={heroRiyadhMobile}
+            src="/images/optimized/warif-hero-riyadh-mobile.jpg"
             alt="مظلات سيارات حديثة في الرياض مع برج المملكة وأبراج المدينة وقت الغروب"
-            width={1600}
-            height={900}
+            width={768}
+            height={1376}
             loading="eager"
             fetchPriority="high"
             decoding="sync"
@@ -75,8 +81,7 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
       {/* المحتوى الرئيسي في منتصف واجهة البداية */}
       <div className="relative z-10 max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-7 lg:pt-8 pb-20 sm:pb-20 lg:pb-20 flex-1 flex flex-col items-center justify-between gap-5 sm:gap-6">
         {/* أعلى الواجهة: رمز المظلة + وارف للمظلات والسواتر في سطر واحد */}
-        <m.div
-          {...motionProps(0)}
+        <div
           className="flex flex-col items-center text-center gap-2 sm:gap-3"
         >
           <svg
@@ -155,12 +160,11 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
               className="w-7 sm:w-16 lg:w-20 h-[2px] rounded-full bg-gradient-to-r from-[#FFE48E] via-[#D9AE47] to-transparent shadow-[0_0_12px_rgba(247,214,116,0.75)]"
             />
           </div>
-        </m.div>
+        </div>
 
         {/* منتصف وأسفل الواجهة: العنوان الرئيسي + وصف الخدمات + خصم 30% + زرا الاتصال والواتساب */}
         <div className="w-full flex flex-col items-center text-center gap-3 sm:gap-4 mt-auto">
-          <m.h1
-            {...motionProps(0.1)}
+          <h1
             className="flex flex-col items-center gap-0.5 sm:gap-1 font-display font-extrabold leading-[1.08] tracking-tight text-balance"
           >
             <span className="text-[36px] min-[400px]:text-[42px] sm:text-[56px] lg:text-[68px] text-[#F8F8F8] drop-shadow-[0_6px_22px_rgba(0,0,0,0.95)]">
@@ -183,18 +187,16 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                 className="pointer-events-none absolute inset-x-4 -bottom-1 h-[1.5px] bg-gradient-to-r from-transparent via-[#F7DE8F]/90 to-transparent shadow-[0_0_18px_3px_rgba(244,211,116,0.65)]"
               />
             </span>
-          </m.h1>
+          </h1>
 
-          <m.p
-            {...motionProps(0.2)}
+          <p
             className="max-w-[540px] sm:max-w-[650px] font-body font-bold text-[15px] sm:text-[18px] lg:text-[20px] leading-[1.65] text-[#F5F5F5] text-balance drop-shadow-[0_3px_14px_rgba(0,0,0,0.98)]"
           >
             مظلات وسواتر وبرجولات بتصاميم عصرية وخامات عالية الجودة، نوفر حلولاً متنوعة
             تجمع بين المتانة والجمال والراحة.
-          </m.p>
+          </p>
 
-          <m.div
-            {...motionProps(0.24)}
+          <div
             className="font-display font-extrabold text-[28px] sm:text-[34px] lg:text-[40px] leading-none tracking-tight flex items-baseline justify-center gap-2 drop-shadow-[0_5px_18px_rgba(0,0,0,0.95)] pt-0.5"
             aria-label="خصم 30%"
           >
@@ -202,11 +204,10 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
             <span className="bg-gradient-to-b from-[#FFF2BF] via-[#E8BE59] to-[#B07E1E] bg-clip-text text-transparent tabular-nums">
               30%
             </span>
-          </m.div>
+          </div>
 
           {/* أزرار الاتصال وطلب عرض السعر والواتساب متوازنة في منتصف الواجهة */}
-          <m.div
-            {...motionProps(0.3)}
+          <div
             className="w-full max-w-[380px] sm:max-w-[540px] md:max-w-[820px] lg:max-w-[880px] grid grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5 pt-1.5 sm:pt-2.5 items-stretch"
           >
             <a
@@ -281,11 +282,10 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                 تواصل معنا عبر الواتس
               </span>
             </a>
-          </m.div>
+          </div>
 
           {/* شريط التنقل الأفقي لأقسام الخدمات بصور مصغرة وإطارات ذهبية */}
-          <m.nav
-            {...motionProps(0.36)}
+          <nav
             aria-label="التنقل السريع بين أقسام الخدمات"
             className="w-full max-w-[380px] sm:max-w-[580px] md:max-w-[820px] lg:max-w-[920px] mt-1 sm:mt-2 rounded-2xl bg-[#101216]/72 backdrop-blur-md border border-[#C9A45C]/55 p-2 sm:p-2.5 shadow-[0_12px_32px_-12px_rgba(0,0,0,0.85)]"
           >
@@ -312,13 +312,16 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                         : 'border border-[#C9A45C]/45 hover:border-[#F0D388]/85'
                     }`}
                   >
-                    <img
+                    <ResilientImage
                       src={service.primaryImage.url}
                       alt={service.primaryImage.alt}
-                      width={320}
-                      height={200}
+                      variant="thumb"
+                      sizes="(max-width: 639px) 104px, (max-width: 767px) 132px, 168px"
+                      width={240}
+                      height={180}
                       loading="eager"
                       decoding="async"
+                      fallbackTitle={label}
                       className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
                     <span
@@ -332,11 +335,10 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                 );
               })}
             </div>
-          </m.nav>
+          </nav>
 
           {/* قائمة أقسام الأعمال الرئيسية (أعمال المظلات والسواتر / البرجولات / المقاولات والهناجر) */}
-          <m.div
-            {...motionProps(0.42)}
+          <div
             className="w-full max-w-[380px] sm:max-w-[580px] md:max-w-[820px] lg:max-w-[920px] rounded-2xl bg-[#101216]/76 backdrop-blur-md border border-[#C9A45C]/55 shadow-[0_14px_34px_-12px_rgba(0,0,0,0.88)] overflow-hidden"
           >
             <div className="flex flex-col divide-y divide-[#C9A45C]/25 md:grid md:grid-cols-3 md:divide-y-0 md:divide-x md:divide-x-reverse md:divide-[#C9A45C]/25">
@@ -350,7 +352,8 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                       const el = document.getElementById(targetId);
                       if (el) {
                         event.preventDefault();
-                        el.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
+                        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                        el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
                       }
                     }
                   }}
@@ -380,7 +383,7 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                 </a>
               ))}
             </div>
-          </m.div>
+          </div>
         </div>
       </div>
 

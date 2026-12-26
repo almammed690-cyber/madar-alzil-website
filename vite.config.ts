@@ -27,6 +27,7 @@ import {
   getArticleSeoMeta,
   getExtendedServiceSeoMeta,
   resolveOfficialSiteBaseUrl,
+  resolveOgImageMeta,
 } from './src/utils/seo.ts';
 import type { StaticPageId } from './src/utils/quoteUtils.ts';
 import { buildOptimizedWebpSrcSet } from './src/utils/imageUtils.ts';
@@ -93,20 +94,20 @@ function replaceJsonLd(html: string, schemaObj: Record<string, unknown>): string
   );
 }
 
+function removeLcpImagePreload(html: string): string {
+  return html.replace(/\s*<link\s+rel="preload"\s+as="image"[^>]*>/gi, '');
+}
+
 function replaceLcpImagePreload(
   html: string,
   imageUrl: string,
   imageSizes = '100vw'
 ): string {
   const srcSet = buildOptimizedWebpSrcSet(imageUrl, 'hero');
-  if (!srcSet) return html;
-  const pattern = /<link\s+rel="preload"\s+as="image"[^>]*>/i;
+  if (!srcSet) return removeLcpImagePreload(html);
   const tag = `<link\n      rel="preload"\n      as="image"\n      type="image/webp"\n      imagesrcset="${escapeHtmlAttr(srcSet)}"\n      imagesizes="${escapeHtmlAttr(imageSizes)}"\n      fetchpriority="high"\n    />`;
-  return pattern.test(html) ? html.replace(pattern, tag) : html;
-}
-
-function removeLcpImagePreload(html: string): string {
-  return html.replace(/\s*<link\s+rel="preload"\s+as="image"[^>]*>/i, '');
+  const cleaned = removeLcpImagePreload(html);
+  return cleaned.replace('</head>', `    ${tag}\n  </head>`);
 }
 
 function applySeoToHtml(
@@ -139,8 +140,12 @@ function applySeoToHtml(
   html = replaceMetaTag(html, 'property', 'og:title', options.title);
   html = replaceMetaTag(html, 'property', 'og:description', options.description);
   html = replaceMetaTag(html, 'property', 'og:url', options.canonicalUrl);
+  const ogImageMeta = resolveOgImageMeta(options.ogImageUrl);
   html = replaceMetaTag(html, 'property', 'og:image', options.ogImageUrl);
   html = replaceMetaTag(html, 'property', 'og:image:alt', options.ogImageAlt);
+  html = replaceMetaTag(html, 'property', 'og:image:type', ogImageMeta.type);
+  html = replaceMetaTag(html, 'property', 'og:image:width', ogImageMeta.width);
+  html = replaceMetaTag(html, 'property', 'og:image:height', ogImageMeta.height);
   html = replaceMetaTag(html, 'name', 'twitter:title', options.title);
   html = replaceMetaTag(html, 'name', 'twitter:description', options.description);
   html = replaceMetaTag(html, 'name', 'twitter:image', options.ogImageUrl);
@@ -380,6 +385,7 @@ export default defineConfig(({ command, mode }) => {
               '@graph': [buildOrganizationSchemaNode(siteBaseUrl)],
             },
             gscVerification,
+            lcpImagePath: null,
             rootHtml: renderNotFoundPrerenderHtml(NOT_FOUND_SEO_META.description),
           });
           fs.writeFileSync(path.join(distDir, '404.html'), notFoundHtml, 'utf-8');

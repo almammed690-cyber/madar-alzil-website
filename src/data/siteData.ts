@@ -131,33 +131,47 @@ export function isPromoOfferActive(offer: HeroPromoOffer, now: Date = new Date()
   return now.getTime() <= expiryMs;
 }
 
+export interface WorkingHoursEntry {
+  label: string;
+  hoursLabel: string;
+  opens: string | null;
+  closes: string | null;
+  dayOfWeek: readonly string[];
+}
+
+export const WORKING_HOURS_SCHEDULE: readonly WorkingHoursEntry[] = [
+  {
+    label: 'السبت إلى الخميس',
+    hoursLabel: '08:00 صباحاً - 10:00 مساءً',
+    opens: '08:00',
+    closes: '22:00',
+    dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+  },
+] as const;
+
 export const CONTACT_INFO = {
-  phoneDisplay: '+966559688954',
+  phoneDisplay: '0559688954',
+  phoneE164: '+966559688954',
   phoneHref: 'tel:+966559688954',
   whatsappHref: 'https://wa.me/966559688954',
   email: 'info@warifmazalat.com',
   emailHref: 'mailto:info@warifmazalat.com',
-  commercialRegistration: '[اكتب رقم السجل هنا]',
-  workingHours: 'السبت – الخميس: [اكتب ساعات العمل هنا]',
-  serviceArea: 'الرياض وضواحيها — المملكة العربية السعودية',
+  commercialRegistration: '',
+  workingHours: 'السبت إلى الخميس: 08:00 صباحاً - 10:00 مساءً',
+  serviceArea: 'الرياض وأحياؤها — المملكة العربية السعودية',
 } as const;
 
 export interface SocialLinkItem {
   id: 'whatsapp' | 'instagram' | 'x' | 'tiktok' | 'snapchat';
   label: string;
   href: string;
-  placeholderNote?: string;
 }
 
 /**
- * روابط حسابات التواصل الاجتماعي — أضف الرابط الرسمي لكل منصة عند توفره ليُفعّل تلقائياً في التذييل.
+ * روابط حسابات التواصل الاجتماعي الفعّالة فقط.
  */
 export const SOCIAL_LINKS: readonly SocialLinkItem[] = [
   { id: 'whatsapp', label: 'واتساب', href: 'https://wa.me/966559688954' },
-  { id: 'instagram', label: 'إنستغرام', href: '', placeholderNote: '[أضف رابط الحساب]' },
-  { id: 'x', label: 'إكس', href: '', placeholderNote: '[أضف رابط الحساب]' },
-  { id: 'tiktok', label: 'تيك توك', href: '', placeholderNote: '[أضف رابط الحساب]' },
-  { id: 'snapchat', label: 'سناب شات', href: '', placeholderNote: '[أضف رابط الحساب]' },
 ] as const;
 
 export const DEVELOPER_CREDIT = {
@@ -203,7 +217,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 'car-shades',
     sectionId: 'service-car-shades',
-    order: '٠١',
+    order: '01',
     title: 'مظلات السيارات',
     subtitle: 'أنظمة الكابولي والشد الإنشائي والمواقف',
     description:
@@ -281,7 +295,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 'outdoor-shades',
     sectionId: 'service-outdoor-shades',
-    order: '٠٢',
+    order: '02',
     title: 'المظلات الخارجية',
     subtitle: 'مظلات الواجهات والممرات والأنظمة المتحركة',
     description:
@@ -359,7 +373,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 'fences',
     sectionId: 'service-fences',
-    order: '٠٣',
+    order: '03',
     title: 'أعمال السواتر',
     subtitle: 'شرائح الحديد وقص الليزر للأسوار والأسطح',
     description:
@@ -437,7 +451,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 'pergolas',
     sectionId: 'service-pergolas',
-    order: '٠٤',
+    order: '04',
     title: 'البرجولات والجلسات الخارجية',
     subtitle: 'البرجولات المعدنية والمجالس الزجاجية',
     description:
@@ -515,7 +529,7 @@ export const SERVICES: ServiceItem[] = [
   {
     id: 'misc',
     sectionId: 'service-misc',
-    order: '٠٥',
+    order: '05',
     title: 'أعمال المقاولات والإنشاءات',
     subtitle: 'الهناجر والمنشآت · محطات الوقود · غرف الساندوتش بانل',
     description:
@@ -1031,7 +1045,7 @@ export const COMPANY_OVERVIEW = {
 export const COMPANY_FEATURES: CompanyFeature[] = [
   {
     id: 'materials',
-    number: '٠١',
+    number: '01',
     icon: 'shield',
     title: 'خامات مطابقة لطبيعة المشروع',
     description:
@@ -1039,7 +1053,7 @@ export const COMPANY_FEATURES: CompanyFeature[] = [
   },
   {
     id: 'precision',
-    number: '٠٢',
+    number: '02',
     icon: 'ruler',
     title: 'دقة التنفيذ والاهتمام بالتفاصيل',
     description:
@@ -1047,7 +1061,7 @@ export const COMPANY_FEATURES: CompanyFeature[] = [
   },
   {
     id: 'speed',
-    number: '٠٣',
+    number: '03',
     icon: 'clock',
     title: 'تنظيم مراحل العمل والالتزام بالجدول',
     description:
@@ -1055,7 +1069,7 @@ export const COMPANY_FEATURES: CompanyFeature[] = [
   },
   {
     id: 'pricing',
-    number: '٠٤',
+    number: '04',
     icon: 'file-check',
     title: 'وضوح المواصفات وعروض الأسعار',
     description:
@@ -1063,7 +1077,7 @@ export const COMPANY_FEATURES: CompanyFeature[] = [
   },
   {
     id: 'follow-up',
-    number: '٠٥',
+    number: '05',
     icon: 'headphones',
     title: 'المتابعة والتواصل المباشر',
     description:
@@ -1083,7 +1097,7 @@ export const COMPANY_STATS: CompanyStatItem[] = [
 export const PROJECT_GUIDE_CARDS: GuideCard[] = [
   {
     id: 'available-materials',
-    order: '٠١',
+    order: '01',
     title: 'نطاقات التنفيذ والخامات',
     summary: 'نحدد النظام الإنشائي والخامات المناسبة بحسب نوع المشروع ومتطلبات الاستخدام:',
     points: [
@@ -1095,7 +1109,7 @@ export const PROJECT_GUIDE_CARDS: GuideCard[] = [
   },
   {
     id: 'execution-steps',
-    order: '٠٢',
+    order: '02',
     title: 'مراحل تنفيذ المشروع',
     summary: 'خطوات واضحة تبدأ بدراسة الموقع وتنتهي بالتسليم النهائي:',
     points: [
@@ -1107,7 +1121,7 @@ export const PROJECT_GUIDE_CARDS: GuideCard[] = [
   },
   {
     id: 'request-quote-guide',
-    order: '٠٣',
+    order: '03',
     title: 'تجهيز طلب عرض السعر',
     summary: 'للحصول على تسعير دقيق وسريع، يُفضّل تزويدنا بالبيانات التالية:',
     points: [

@@ -438,7 +438,7 @@ export function ServiceDetailPage({
                   className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent"
                 />
                 <div className="flex items-center gap-2.5 font-label text-label-sm text-light-secondary">
-                  <span className="tabular-nums">{`٠${idx + 1}`}</span>
+                  <span className="tabular-nums">{String(idx + 1).padStart(2, '0')}</span>
                   <span
                     aria-hidden="true"
                     className="w-7 h-[1px] bg-gradient-to-l from-gold-accent to-transparent"

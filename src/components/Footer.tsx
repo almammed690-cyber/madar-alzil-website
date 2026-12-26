@@ -5,6 +5,7 @@ import {
   CONTACT_INFO,
   SERVICES,
   SOCIAL_LINKS,
+  WORKING_HOURS_SCHEDULE,
   type ServiceId,
 } from '../data/siteData';
 import { buildGeneralWhatsAppUrl, buildServiceRoutePath } from '../utils/quoteUtils';
@@ -80,14 +81,28 @@ export function Footer({
                 <MapPin className="w-4 h-4 shrink-0 mt-0.5 text-gold-bright" aria-hidden="true" />
                 <span>نطاق الخدمة: {CONTACT_INFO.serviceArea}</span>
               </p>
-              <p className="inline-flex items-start gap-2 font-body text-body-sm text-on-obsidian-elevated/85">
-                <FileText className="w-4 h-4 shrink-0 mt-0.5 text-gold-accent" aria-hidden="true" />
-                <span>السجل التجاري: {CONTACT_INFO.commercialRegistration}</span>
-              </p>
-              <p className="inline-flex items-start gap-2 font-body text-body-sm text-on-obsidian-elevated/85">
-                <Clock className="w-4 h-4 shrink-0 mt-0.5 text-gold-accent" aria-hidden="true" />
-                <span>ساعات العمل: {CONTACT_INFO.workingHours}</span>
-              </p>
+              {CONTACT_INFO.commercialRegistration && (
+                <p className="inline-flex items-start gap-2 font-body text-body-sm text-on-obsidian-elevated/85">
+                  <FileText className="w-4 h-4 shrink-0 mt-0.5 text-gold-accent" aria-hidden="true" />
+                  <span>السجل التجاري: {CONTACT_INFO.commercialRegistration}</span>
+                </p>
+              )}
+              {WORKING_HOURS_SCHEDULE.length > 0 && (
+                <div className="inline-flex items-start gap-2 font-body text-body-sm text-on-obsidian-elevated/85">
+                  <Clock className="w-4 h-4 shrink-0 mt-0.5 text-gold-accent" aria-hidden="true" />
+                  <div className="flex flex-col gap-1 min-w-0">
+                    <span className="text-on-obsidian">أوقات الدوام الرسمية:</span>
+                    {WORKING_HOURS_SCHEDULE.map((item) => (
+                      <span key={item.label} className="leading-relaxed">
+                        {item.label}:{' '}
+                        <span className="tabular-nums text-on-obsidian-elevated/90">
+                          {item.hoursLabel}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -174,7 +189,7 @@ export function Footer({
               id="btn-whatsapp-footer"
               data-event="click_whatsapp"
               data-location="footer"
-              href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneDisplay)}
+              href={buildGeneralWhatsAppUrl(CONTACT_INFO.phoneE164)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-sm bg-whatsapp text-on-whatsapp font-label text-label-md hover:bg-whatsapp-hover active:scale-[0.98] transition-all self-start"
@@ -183,13 +198,13 @@ export function Footer({
               <span>تواصل معنا</span>
             </a>
 
-            <div className="pt-3 border-t border-on-obsidian/10 flex flex-col gap-2">
-              <span className="font-label text-label-sm text-obsidian-muted">
-                التواصل الاجتماعي
-              </span>
-              <ul className="flex flex-wrap items-center gap-2">
-                {SOCIAL_LINKS.map((item) =>
-                  item.href ? (
+            {SOCIAL_LINKS.filter((item) => Boolean(item.href)).length > 0 && (
+              <div className="pt-3 border-t border-on-obsidian/10 flex flex-col gap-2">
+                <span className="font-label text-label-sm text-obsidian-muted">
+                  التواصل الاجتماعي
+                </span>
+                <ul className="flex flex-wrap items-center gap-2">
+                  {SOCIAL_LINKS.filter((item) => Boolean(item.href)).map((item) => (
                     <li key={item.id}>
                       <a
                         id={`btn-social-${item.id}`}
@@ -204,25 +219,16 @@ export function Footer({
                         {item.label}
                       </a>
                     </li>
-                  ) : (
-                    <li key={item.id}>
-                      <span
-                        className="inline-flex items-center px-3 py-1.5 rounded-sm border border-on-obsidian/15 bg-obsidian-elevated/60 text-obsidian-muted font-body text-[12px]"
-                        title={item.placeholderNote}
-                      >
-                        {item.label} {item.placeholderNote ?? ''}
-                      </span>
-                    </li>
-                  )
-                )}
-              </ul>
-            </div>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="font-body text-body-sm text-obsidian-muted">
-            © ٢٠٢٦ {BRAND_INFO.contractingTitle}. جميع الحقوق محفوظة.
+            © 2026 {BRAND_INFO.contractingTitle}. جميع الحقوق محفوظة.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-5">
             <p className="font-body text-body-sm text-obsidian-muted">

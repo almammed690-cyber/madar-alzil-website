@@ -8,9 +8,12 @@ import {
 import {
   BRAND_INFO,
   CONTACT_INFO,
+  FAQ_ITEMS,
   HERO_IMAGE,
   PROJECTS,
   SERVICES,
+  WORKING_HOURS_SCHEDULE,
+  type FaqItem,
   type ProjectItem,
   type ServiceId,
   type ServiceItem,
@@ -18,6 +21,24 @@ import {
 import type { StaticPageId } from './quoteUtils.ts';
 
 export const OFFICIAL_SITE_URL = 'https://warifmazalat.com';
+
+export const SITE_LAST_UPDATED = '2026-12-26';
+
+export function resolveOgImageMeta(imageUrl: string): {
+  type: string;
+  width: string;
+  height: string;
+} {
+  const isPng = /\.png(\?|$)/i.test(imageUrl);
+  const isWebp = /\.webp(\?|$)/i.test(imageUrl);
+  const type = isPng ? 'image/png' : isWebp ? 'image/webp' : 'image/jpeg';
+  const isHeroWide = /waref-riyadh-shades-pergolas-hero\.jpe?g(\?|$)/i.test(imageUrl);
+  return {
+    type,
+    width: '1600',
+    height: isHeroWide ? '900' : '1200',
+  };
+}
 
 const DEFAULT_ROBOTS_CONTENT =
   'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
@@ -159,7 +180,7 @@ export const STATIC_PAGES_SEO_META: Record<StaticPageId, PageSeoMeta> = {
   },
   prices: {
     path: '/prices',
-    title: 'أسعار المظلات والسواتر بالرياض للمتر المربع (جدول استرشادي) | وارف',
+    title: 'أسعار المظلات والسواتر بالرياض (جدول استرشادي) | وارف',
     description:
       'جدول منظم للأسعار الاسترشادية بالريال للمتر المربع لمظلات PVC وبولي إيثيلين ولكسان وسواتر الحديد وقص الليزر والبرجولات والساندوتش بانل بالرياض.',
     ogImage: '/images/enhanced/riyadh-car-shade-pyramid-tensile.jpg',
@@ -252,6 +273,21 @@ export function getPageSeoMeta(serviceId: ServiceId | null): PageSeoMeta {
   return serviceId ? SERVICE_SEO_META[serviceId] : HOME_SEO_META;
 }
 
+export function buildFaqSchemaNode(pageUrl: string, faqs: readonly FaqItem[]) {
+  return {
+    '@type': 'FAQPage',
+    '@id': `${pageUrl}#faq`,
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer,
+      },
+    })),
+  };
+}
+
 export function buildOrganizationSchemaNode(baseUrl: string) {
   const siteUrl = buildCanonicalUrl('/', baseUrl);
   return {
@@ -265,7 +301,7 @@ export function buildOrganizationSchemaNode(baseUrl: string) {
     contactPoint: [
       {
         '@type': 'ContactPoint',
-        telephone: CONTACT_INFO.phoneDisplay,
+        telephone: CONTACT_INFO.phoneE164,
         email: CONTACT_INFO.email,
         contactType: 'customer service',
         areaServed: 'SA',
@@ -282,20 +318,29 @@ export function buildBusinessSchemaNode(baseUrl: string, services: readonly Serv
   return {
     '@type': 'HomeAndConstructionBusiness',
     '@id': businessId,
-    name: BRAND_INFO.fullName,
-    alternateName: [BRAND_INFO.shortName, BRAND_INFO.contractingTitle],
+    name: 'وارف للمظلات والسواتر — الرياض',
+    alternateName: [BRAND_INFO.shortName, BRAND_INFO.fullName, BRAND_INFO.contractingTitle],
     description: HOME_SEO_META.description,
     url: siteUrl,
-    telephone: CONTACT_INFO.phoneDisplay,
+    telephone: CONTACT_INFO.phoneE164,
     email: CONTACT_INFO.email,
     logo: buildAbsoluteAssetUrl('/images/brand/logo-waref.svg', baseUrl),
     image: buildAbsoluteAssetUrl(HERO_IMAGE.url, baseUrl),
+    openingHoursSpecification: WORKING_HOURS_SCHEDULE.filter(
+      (item): item is typeof item & { opens: string; closes: string } =>
+        Boolean(item.opens && item.closes)
+    ).map((item) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [...item.dayOfWeek],
+      opens: item.opens,
+      closes: item.closes,
+    })),
     parentOrganization: {
       '@id': `${siteUrl}#organization`,
     },
     areaServed: {
       '@type': 'City',
-      name: 'الرياض',
+      name: 'الرياض وأحياؤها',
       containedInPlace: {
         '@type': 'Country',
         name: 'المملكة العربية السعودية',
@@ -304,7 +349,7 @@ export function buildBusinessSchemaNode(baseUrl: string, services: readonly Serv
     contactPoint: [
       {
         '@type': 'ContactPoint',
-        telephone: CONTACT_INFO.phoneDisplay,
+        telephone: CONTACT_INFO.phoneE164,
         email: CONTACT_INFO.email,
         contactType: 'customer service',
         areaServed: 'SA',
@@ -348,6 +393,7 @@ export function buildHomeJsonLd(
           '@id': `${siteUrl}#organization`,
         },
       },
+      ...(FAQ_ITEMS.length > 0 ? [buildFaqSchemaNode(siteUrl, FAQ_ITEMS)] : []),
     ],
   };
 }
@@ -382,7 +428,7 @@ export function buildServiceJsonLd(
         ],
         areaServed: {
           '@type': 'City',
-          name: 'الرياض',
+          name: 'الرياض وأحياؤها',
           containedInPlace: {
             '@type': 'Country',
             name: 'المملكة العربية السعودية',
@@ -410,6 +456,7 @@ export function buildServiceJsonLd(
           },
         ],
       },
+      ...(service.faqs.length > 0 ? [buildFaqSchemaNode(serviceUrl, service.faqs)] : []),
     ],
   };
 }
@@ -601,7 +648,7 @@ export function buildExtendedServiceJsonLd(
         image: service.galleryImages.map((img) => buildAbsoluteAssetUrl(img.url, baseUrl)),
         areaServed: {
           '@type': 'City',
-          name: 'الرياض',
+          name: 'الرياض وأحياؤها',
           containedInPlace: {
             '@type': 'Country',
             name: 'المملكة العربية السعودية',
@@ -635,6 +682,7 @@ export function buildExtendedServiceJsonLd(
           },
         ],
       },
+      ...(service.faqs.length > 0 ? [buildFaqSchemaNode(serviceUrl, service.faqs)] : []),
     ],
   };
 }
@@ -847,8 +895,12 @@ export function applyPageSeo(
   upsertMetaTag('property', 'og:title', meta.title);
   upsertMetaTag('property', 'og:description', meta.description);
   upsertMetaTag('property', 'og:url', canonicalUrl);
+  const ogImageMeta = resolveOgImageMeta(ogImageUrl);
   upsertMetaTag('property', 'og:image', ogImageUrl);
   upsertMetaTag('property', 'og:image:alt', meta.ogImageAlt);
+  upsertMetaTag('property', 'og:image:type', ogImageMeta.type);
+  upsertMetaTag('property', 'og:image:width', ogImageMeta.width);
+  upsertMetaTag('property', 'og:image:height', ogImageMeta.height);
 
   upsertMetaTag('name', 'twitter:card', 'summary_large_image');
   upsertMetaTag('name', 'twitter:title', meta.title);
@@ -902,6 +954,7 @@ export function buildSitemapXml(
   const entries: SitemapUrlEntry[] = [
     {
       loc: buildCanonicalUrl('/', baseUrl),
+      lastmod: SITE_LAST_UPDATED,
       images: deduplicateImages([
         {
           loc: buildAbsoluteAssetUrl(HERO_IMAGE.url, baseUrl),
@@ -917,6 +970,7 @@ export function buildSitemapXml(
       const serviceProjects = projects.filter((item) => item.category === service.id);
       return {
         loc: buildCanonicalUrl(`/services/${service.id}`, baseUrl),
+        lastmod: SITE_LAST_UPDATED,
         images: deduplicateImages([
           {
             loc: buildAbsoluteAssetUrl(service.primaryImage.url, baseUrl),
@@ -931,6 +985,7 @@ export function buildSitemapXml(
     }),
     ...EXTENDED_SERVICES.map((service): SitemapUrlEntry => ({
       loc: buildCanonicalUrl(`/services/${service.id}`, baseUrl),
+      lastmod: SITE_LAST_UPDATED,
       images: deduplicateImages(
         service.galleryImages.map((img) => ({
           loc: buildAbsoluteAssetUrl(img.url, baseUrl),
@@ -942,6 +997,7 @@ export function buildSitemapXml(
       if (pageMeta.path === '/projects') {
         return {
           loc: buildCanonicalUrl(pageMeta.path, baseUrl),
+          lastmod: SITE_LAST_UPDATED,
           images: deduplicateImages([
             {
               loc: buildAbsoluteAssetUrl(pageMeta.ogImage, baseUrl),
@@ -956,6 +1012,7 @@ export function buildSitemapXml(
       }
       return {
         loc: buildCanonicalUrl(pageMeta.path, baseUrl),
+        lastmod: SITE_LAST_UPDATED,
         images: [
           {
             loc: buildAbsoluteAssetUrl(pageMeta.ogImage, baseUrl),

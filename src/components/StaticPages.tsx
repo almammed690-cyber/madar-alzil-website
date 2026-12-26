@@ -20,6 +20,7 @@ import {
   CONTACT_INFO,
   PROJECTS,
   SERVICES,
+  WORKING_HOURS_SCHEDULE,
   type ProjectItem,
 } from '../data/siteData';
 import {
@@ -291,10 +292,27 @@ export function StandaloneContactPage({ onNavigatePath }: NavProps) {
                 <MapPin className="w-4 h-4 text-light-secondary shrink-0 mt-1" aria-hidden="true" />
                 <span>نطاق الخدمة: {CONTACT_INFO.serviceArea}</span>
               </p>
-              <p className="inline-flex items-start gap-2.5 font-body text-body-sm text-light-on-surface">
-                <Clock className="w-4 h-4 text-light-secondary shrink-0 mt-1" aria-hidden="true" />
-                <span>ساعات العمل: {CONTACT_INFO.workingHours}</span>
-              </p>
+              {WORKING_HOURS_SCHEDULE.length > 0 && (
+                <div className="inline-flex items-start gap-2.5 font-body text-body-sm text-light-on-surface">
+                  <Clock className="w-4 h-4 text-light-secondary shrink-0 mt-1" aria-hidden="true" />
+                  <div className="flex flex-col gap-1 flex-1 min-w-0">
+                    <span className="font-medium">أوقات الدوام الرسمية:</span>
+                    <dl className="flex flex-col gap-1">
+                      {WORKING_HOURS_SCHEDULE.map((item) => (
+                        <div
+                          key={item.label}
+                          className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5"
+                        >
+                          <dt className="text-light-on-surface">{item.label}:</dt>
+                          <dd className="text-light-on-surface-variant tabular-nums">
+                            {item.hoursLabel}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                </div>
+              )}
               <p className="inline-flex items-start gap-2.5 font-body text-body-sm text-light-on-surface">
                 <Mail className="w-4 h-4 text-light-secondary shrink-0 mt-1" aria-hidden="true" />
                 <a href={CONTACT_INFO.emailHref} dir="ltr" className="hover:text-light-secondary transition-colors">
@@ -606,7 +624,7 @@ export function WarrantyPage({ onNavigatePath }: NavProps) {
               />
               <span className="inline-flex items-center gap-2 font-label text-label-sm text-light-secondary">
                 <FileCheck2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="tabular-nums">{`٠${idx + 1}`}</span>
+                <span className="tabular-nums">{String(idx + 1).padStart(2, '0')}</span>
               </span>
               <h2 className="font-headline text-title-lg text-light-on-surface">{sec.title}</h2>
               <p className="font-body text-body-sm text-light-on-surface-variant leading-relaxed">

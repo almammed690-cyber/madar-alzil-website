@@ -180,7 +180,7 @@ test('all 5 services include 4 tailored FAQs with zero fabricated prices or warr
   for (const service of SERVICES) {
     assert.ok(service.faqs.length >= 4, `Expected at least 4 FAQs for ${service.id}`);
     const serviceFaqCorpus = service.faqs.map((f) => `${f.question}\n${f.answer}`).join('\n');
-    assert.match(serviceFaqCorpus, /\+966559688954/);
+    assert.match(serviceFaqCorpus, /0559688954/);
     assert.doesNotMatch(
       serviceFaqCorpus,
       /\d+\s*(?:ريال|ر\.س|SAR)|ضمان\s*\d+\s*سنوات|خصم\s*\d+%/i
@@ -248,11 +248,13 @@ test('computeLightboxPan smoothly shifts opposite pointer within max bounds', ()
   assert.deepEqual(computeLightboxPan(0, 0, rect, 18), { xPercent: 18, yPercent: 18 });
 });
 
-test('primary owner contact uses +966559688954 with international WhatsApp URL and developer credit links to Instagram only', () => {
-  assert.equal(CONTACT_INFO.phoneDisplay, '+966559688954');
+test('primary owner contact uses 0559688954 display and +966559688954 E.164/tel with international WhatsApp URL and developer credit links to Instagram only', () => {
+  assert.equal(CONTACT_INFO.phoneDisplay, '0559688954');
+  assert.equal(CONTACT_INFO.phoneE164, '+966559688954');
   assert.equal(CONTACT_INFO.phoneHref, 'tel:+966559688954');
   assert.equal(CONTACT_INFO.whatsappHref, 'https://wa.me/966559688954');
   assert.equal(buildWhatsAppUrl(CONTACT_INFO.phoneDisplay), 'https://wa.me/966559688954');
+  assert.equal(buildWhatsAppUrl(CONTACT_INFO.phoneE164), 'https://wa.me/966559688954');
   assert.ok(
     buildServiceWhatsAppUrl(CONTACT_INFO.phoneDisplay, 'المظلات الخارجية').startsWith(
       'https://wa.me/966559688954?text='
@@ -267,7 +269,7 @@ test('primary owner contact uses +966559688954 with international WhatsApp URL a
     ...FAQ_ITEMS.map((item) => item.answer),
     ...PROJECT_GUIDE_CARDS.flatMap((card) => card.points),
   ].join('\n');
-  assert.match(allFaqAndGuideText, /\+966559688954/);
+  assert.match(allFaqAndGuideText, /0559688954/);
 
   assert.equal(BRAND_INFO.shortName, 'وارف');
   assert.equal(BRAND_INFO.fullName, 'وارف للمظلات والسواتر');

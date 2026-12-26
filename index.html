@@ -15,6 +15,9 @@
       content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
     />
     <link rel="icon" type="image/svg+xml" href="/images/brand/logo-waref.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/images/brand/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/images/brand/icon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/brand/apple-touch-icon.png" />
     <link rel="canonical" href="https://warifmazalat.com/" />
     <title>وارف للمظلات والسواتر | مظلات وسواتر وبرجولات الرياض</title>
     <meta
@@ -41,6 +44,9 @@
       property="og:image:alt"
       content="برجولة ومجلس زجاجي خارجي بإطارات معدنية داكنة وإضاءة مسائية دافئة"
     />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1600" />
+    <meta property="og:image:height" content="900" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta
       name="twitter:title"
@@ -63,7 +69,17 @@
       rel="preload"
       as="image"
       type="image/webp"
-      imagesrcset="/images/optimized/riyadh-car-shade-cantilever-night-640w.webp 640w, /images/optimized/riyadh-car-shade-cantilever-night-960w.webp 960w, /images/optimized/riyadh-car-shade-cantilever-night-1200w.webp 1200w, /images/optimized/riyadh-car-shade-cantilever-night-1600w.webp 1600w"
+      media="(max-width: 767px)"
+      imagesrcset="/images/optimized/warif-hero-riyadh-mobile-480w.webp 480w, /images/optimized/warif-hero-riyadh-mobile-768w.webp 768w"
+      imagesizes="100vw"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      type="image/webp"
+      media="(min-width: 768px)"
+      imagesrcset="/images/optimized/warif-hero-riyadh-desktop-960w.webp 960w, /images/optimized/warif-hero-riyadh-desktop-1376w.webp 1376w"
       imagesizes="100vw"
       fetchpriority="high"
     />
@@ -93,20 +109,28 @@
           {
             "@type": "HomeAndConstructionBusiness",
             "@id": "https://warifmazalat.com/#business",
-            "name": "وارف للمظلات والسواتر",
-            "alternateName": ["وارف", "وارف للمظلات والسواتر والمقاولات"],
+            "name": "وارف للمظلات والسواتر — الرياض",
+            "alternateName": ["وارف", "وارف للمظلات والسواتر", "وارف للمظلات والسواتر والمقاولات"],
             "description": "وارف للمظلات والسواتر الرياض – تركيب مظلات سيارات ومظلات منازل، سواتر شرائح حديد وقص ليزر، برجولات وجلسات خارجية، وغرف ساندوتش بانل بتشطيب متقن. اطلب عرض سعر الآن.",
             "url": "https://warifmazalat.com/",
             "telephone": "+966559688954",
             "email": "info@warifmazalat.com",
             "logo": "https://warifmazalat.com/images/brand/logo-waref.svg",
             "image": "https://warifmazalat.com/images/enhanced/waref-riyadh-shades-pergolas-hero.jpg",
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+                "opens": "08:00",
+                "closes": "22:00"
+              }
+            ],
             "parentOrganization": {
               "@id": "https://warifmazalat.com/#organization"
             },
             "areaServed": {
               "@type": "City",
-              "name": "الرياض",
+              "name": "الرياض وأحياؤها",
               "containedInPlace": {
                 "@type": "Country",
                 "name": "المملكة العربية السعودية"
@@ -178,6 +202,60 @@
             "publisher": {
               "@id": "https://warifmazalat.com/#organization"
             }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "https://warifmazalat.com/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "ما المجالات والخدمات التي تنفذها شركة وارف؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "ننفذ أعمال المظلات بمختلف أنواعها، وأعمال السواتر، والبرجولات والجلسات الخارجية والمجالس الزجاجية، إضافةً إلى الهناجر والمنشآت المعدنية، وإنشاء وتجهيز محطات الوقود، وغرف الساندوتش بانل، وأعمال المقاولات والإنشاءات."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "كيف يتم احتساب تكلفة تنفيذ المشروع؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "تُحدد التكلفة بناءً على المساحة الفعلية ونطاق الأعمال، والنظام الإنشائي المطلوب، وسماكات الحديد ونوع التغطية أو الألواح المعزولة، إلى جانب متطلبات التجهيز والتثبيت في الموقع."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "هل تتوفر معاينة ميدانية ورفع مقاسات قبل التنفيذ؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "نعم، يمكن تنسيق معاينة الموقع ومراجعة المقاسات والمتطلبات الفنية قبل بدء التنفيذ من خلال التواصل المباشر عبر الاتصال أو واتساب على الرقم 0559688954."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "هل تُنفَّذ الأعمال بمقاسات وتصاميم مخصصة لكل موقع؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "نعم، يتم تفصيل جميع الأعمال سواء كانت مظلات أو سواتر أو برجولات أو هناجر ومرافق إنشائية وفق أبعاد الموقع ومتطلبات المشروع ودرجات الألوان والتشطيبات المطلوبة."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "ما أسرع طريقة لطلب عرض سعر؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "يمكنك تعبئة نموذج طلب عرض السعر في قسم التواصل لإعداد ملخص واضح وإرساله مباشرة عبر واتساب، أو الاتصال المباشر على الرقم 0559688954 مع توضيح نوع العمل والأبعاد التقريبية."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "هل تتوفر متابعة بعد تسليم المشروع؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "نحرص على التواصل مع العميل بعد اكتمال التنفيذ، ويمكن التواصل معنا على الرقم 0559688954 لأي استفسارات تتعلق بالمتابعة أو الصيانة بحسب طبيعة المشروع."
+                }
+              }
+            ]
           }
         ]
       }
@@ -187,17 +265,17 @@
     <link
       rel="preload"
       as="style"
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"
     />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"
       rel="stylesheet"
       media="print"
       onload="this.media='all'"
     />
     <noscript>
       <link
-        href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"
         rel="stylesheet"
       />
     </noscript>

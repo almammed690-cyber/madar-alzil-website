@@ -59,15 +59,15 @@
   --font-title: "Cairo", sans-serif;
   --font-body: "IBM Plex Sans Arabic", sans-serif;
   --font-label: "Cairo", sans-serif;
-  --font-mono: "Spline Sans Mono", monospace;
+  --font-mono: "IBM Plex Sans Arabic", sans-serif;
 
   --text-display-lg: 50px;
   --text-display-lg--line-height: 64px;
-  --text-display-lg--font-weight: 800;
+  --text-display-lg--font-weight: 700;
 
   --text-display-lg-mobile: 30px;
   --text-display-lg-mobile--line-height: 42px;
-  --text-display-lg-mobile--font-weight: 800;
+  --text-display-lg-mobile--font-weight: 700;
 
   --text-display-md: 40px;
   --text-display-md--line-height: 52px;

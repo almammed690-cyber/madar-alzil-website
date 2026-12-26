@@ -48,7 +48,7 @@ export const ARTICLE_CATEGORIES: ArticleCategoryOption[] = [
 export const ARTICLES_META: ArticleSummary[] = [
   {
     slug: 'best-car-shades-riyadh',
-    order: '٠١',
+    order: '01',
     title: 'أفضل أنواع مظلات السيارات في الرياض وكيف تختار المظلة المناسبة؟',
     seoTitle: 'أفضل أنواع مظلات السيارات في الرياض وكيف تختار المناسب | وارف',
     metaDescription:
@@ -63,9 +63,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'مظلة سيارات بنظام الكابولي المقوس مع أعمدة جانبية وإضاءة مسائية هادئة في الرياض',
     },
     publishedAt: '2026-11-18',
-    publishedLabel: '١٨ نوفمبر ٢٠٢٦',
+    publishedLabel: '18 نوفمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     featuredOnHome: true,
     relatedSlugs: [
@@ -76,7 +76,7 @@ export const ARTICLES_META: ArticleSummary[] = [
   },
   {
     slug: 'pvc-vs-polycarbonate-shades',
-    order: '٠٢',
+    order: '02',
     title: 'الفرق بين مظلات PVC ومظلات البولي كربونيت',
     seoTitle: 'الفرق بين مظلات PVC ومظلات البولي كربونيت وخصائص كل خامة | وارف',
     metaDescription:
@@ -91,9 +91,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'تغطية مقوسة بألواح البولي كربونيت الشفافة وهيكل حديدي أسود فوق مدخل خارجي',
     },
     publishedAt: '2026-11-22',
-    publishedLabel: '٢٢ نوفمبر ٢٠٢٦',
+    publishedLabel: '22 نوفمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     relatedSlugs: [
       'best-car-shades-riyadh',
@@ -103,7 +103,7 @@ export const ARTICLES_META: ArticleSummary[] = [
   },
   {
     slug: 'car-shade-cost-factors',
-    order: '٠٣',
+    order: '03',
     title: 'أسعار مظلات السيارات والعوامل التي تحدد التكلفة',
     seoTitle: 'أسعار مظلات السيارات والعوامل التي تحدد التكلفة | وارف',
     metaDescription:
@@ -118,9 +118,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'صفوف مظلات مواقف سيارات بنظام الشد الإنشائي وهياكل حديدية منظمة لمجمع سكني',
     },
     publishedAt: '2026-11-25',
-    publishedLabel: '٢٥ نوفمبر ٢٠٢٦',
+    publishedLabel: '25 نوفمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     relatedSlugs: [
       'best-car-shades-riyadh',
@@ -130,9 +130,9 @@ export const ARTICLES_META: ArticleSummary[] = [
   },
   {
     slug: 'types-of-privacy-fences',
-    order: '٠٤',
+    order: '04',
     title: 'أنواع السواتر ومميزات كل نوع',
-    seoTitle: 'أنواع السواتر ومميزات كل نوع للأسوار والأسطح | وارف للمظلات والسواتر',
+    seoTitle: 'أنواع السواتر ومميزات كل نوع للأسوار والأسطح | وارف',
     metaDescription:
       'دليل شامل لأنواع سواتر الأسوار والأسطح في الرياض: شرائح الحديد الأفقية، الشرائح المجدولة، سواتر قص الليزر، والقماش، مع مقارنة فنية للسماكات والتهوية والخصوصية.',
     excerpt:
@@ -145,9 +145,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'ساتر شرائح حديد مجدولة بدرجة بيج متناسقة أعلى سور مبنى سكني',
     },
     publishedAt: '2026-11-29',
-    publishedLabel: '٢٩ نوفمبر ٢٠٢٦',
+    publishedLabel: '29 نوفمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     featuredOnHome: true,
     relatedSlugs: [
@@ -158,7 +158,7 @@ export const ARTICLES_META: ArticleSummary[] = [
   },
   {
     slug: 'iron-and-laser-cut-fences',
-    order: '٠٥',
+    order: '05',
     title: 'سواتر الحديد وقص الليزر ومميزاتها',
     seoTitle: 'سواتر الحديد وقص الليزر ومميزاتها للواجهات والأسوار | وارف',
     metaDescription:
@@ -173,9 +173,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'ساتر حديد مقصوص بالليزر CNC بنقش هندسي داكن مثبت باستقامة على السور',
     },
     publishedAt: '2026-12-02',
-    publishedLabel: '٢ ديسمبر ٢٠٢٦',
+    publishedLabel: '2 ديسمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     relatedSlugs: [
       'types-of-privacy-fences',
@@ -185,7 +185,7 @@ export const ARTICLES_META: ArticleSummary[] = [
   },
   {
     slug: 'choosing-outdoor-pergolas',
-    order: '٠٦',
+    order: '06',
     title: 'كيف تختار البرجولات المناسبة للجلسات الخارجية؟',
     seoTitle: 'كيف تختار البرجولات المناسبة للجلسات الخارجية والحدائق | وارف',
     metaDescription:
@@ -200,9 +200,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'برجولة جلسة خارجية بهيكل حديدي وسقف قص ليزر هندسي بجوار الحديقة والمسبح',
     },
     publishedAt: '2026-12-05',
-    publishedLabel: '٥ ديسمبر ٢٠٢٦',
+    publishedLabel: '5 ديسمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     featuredOnHome: true,
     relatedSlugs: [
@@ -213,7 +213,7 @@ export const ARTICLES_META: ArticleSummary[] = [
   },
   {
     slug: 'protect-car-from-sun-heat',
-    order: '٠٧',
+    order: '07',
     title: 'أفضل طرق حماية السيارات من حرارة الشمس',
     seoTitle: 'أفضل طرق حماية السيارات من حرارة الشمس في المواقف | وارف',
     metaDescription:
@@ -228,9 +228,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'مظلة سيارات هرمية بنسيج شد إنشائي مرتفع يساعد على تقليل احتباس الحرارة',
     },
     publishedAt: '2026-12-08',
-    publishedLabel: '٨ ديسمبر ٢٠٢٦',
+    publishedLabel: '8 ديسمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     relatedSlugs: [
       'best-car-shades-riyadh',
@@ -240,7 +240,7 @@ export const ARTICLES_META: ArticleSummary[] = [
   },
   {
     slug: 'car-shade-installation-steps',
-    order: '٠٨',
+    order: '08',
     title: 'مراحل تركيب مظلات السيارات',
     seoTitle: 'مراحل تركيب مظلات السيارات من المعاينة حتى التسليم | وارف',
     metaDescription:
@@ -255,9 +255,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'تركيب مظلة سيارات بعمود جانبي وهيكل فولاذي داكن مثبت بإحكام',
     },
     publishedAt: '2026-12-10',
-    publishedLabel: '١٠ ديسمبر ٢٠٢٦',
+    publishedLabel: '10 ديسمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     relatedSlugs: [
       'best-car-shades-riyadh',
@@ -267,7 +267,7 @@ export const ARTICLES_META: ArticleSummary[] = [
   },
   {
     slug: 'fixed-vs-retractable-shades',
-    order: '٠٩',
+    order: '09',
     title: 'الفرق بين المظلات الثابتة والمتحركة',
     seoTitle: 'الفرق بين المظلات الثابتة والمتحركة وأيهما يناسب مساحتك | وارف',
     metaDescription:
@@ -282,9 +282,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'مظلة خارجية قابلة للسحب فوق جلسة مفتوحة بهيكل معدني داكن ومجرى حركة',
     },
     publishedAt: '2026-12-12',
-    publishedLabel: '١٢ ديسمبر ٢٠٢٦',
+    publishedLabel: '12 ديسمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     relatedSlugs: [
       'choosing-outdoor-pergolas',
@@ -294,7 +294,7 @@ export const ARTICLES_META: ArticleSummary[] = [
   },
   {
     slug: 'choosing-shades-and-fences-contractor',
-    order: '١٠',
+    order: '10',
     title: 'كيف تختار شركة متخصصة في تركيب المظلات والسواتر؟',
     seoTitle: 'كيف تختار شركة متخصصة في تركيب المظلات والسواتر؟ | وارف',
     metaDescription:
@@ -310,9 +310,9 @@ export const ARTICLES_META: ArticleSummary[] = [
       alt: 'مظلة خارجية واسعة بتشطيب معدني دقيق وإضاءة خطية مدمجة',
     },
     publishedAt: '2026-12-15',
-    publishedLabel: '١٥ ديسمبر ٢٠٢٦',
+    publishedLabel: '15 ديسمبر 2026',
     updatedAt: '2026-12-21',
-    updatedLabel: '٢١ ديسمبر ٢٠٢٦',
+    updatedLabel: '21 ديسمبر 2026',
     readingMinutes: 7,
     relatedSlugs: [
       'car-shade-cost-factors',
