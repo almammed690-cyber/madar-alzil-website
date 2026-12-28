@@ -34,6 +34,7 @@ import {
 import {
   buildGeneralWhatsAppUrl,
   buildWhatsAppUrl,
+  ensureTrailingSlashPath,
   getProjectImagePositionClass,
   sanitizePhone,
   validateQuoteForm,
@@ -158,11 +159,11 @@ export function AboutPage({ onNavigatePath }: NavProps) {
           </div>
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <a
-              href="/warranty"
+              href="/warranty/"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
-                onNavigatePath('/warranty');
+                onNavigatePath('/warranty/');
               }}
               className="inline-flex items-center gap-2 px-6 py-3.5 bg-obsidian text-on-obsidian rounded-sm font-label text-label-md hover:bg-gold-bright hover:text-on-gold-bright transition-all"
             >
@@ -170,11 +171,11 @@ export function AboutPage({ onNavigatePath }: NavProps) {
               <span>الضمان ومعايير الجودة</span>
             </a>
             <a
-              href="/contact"
+              href="/contact/"
               onClick={(e) => {
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
                 e.preventDefault();
-                onNavigatePath('/contact');
+                onNavigatePath('/contact/');
               }}
               className="inline-flex items-center gap-2 px-6 py-3.5 border border-gold-accent bg-[#FFFDF8] text-light-on-surface rounded-sm font-label text-label-md hover:border-light-secondary transition-all"
             >
@@ -740,8 +741,8 @@ export function PricesPage({ onNavigatePath }: NavProps) {
                     </td>
                     <td className="px-5 py-4 whitespace-nowrap">
                       <a
-                        href={row.linkPath}
-                        onClick={(e) => handleLink(e, row.linkPath)}
+                        href={ensureTrailingSlashPath(row.linkPath)}
+                        onClick={(e) => handleLink(e, ensureTrailingSlashPath(row.linkPath))}
                         className="font-label text-label-sm text-light-secondary hover:underline"
                       >
                         عرض القسم
@@ -776,8 +777,8 @@ export function PricesPage({ onNavigatePath }: NavProps) {
                 <span>استعلام عبر واتساب</span>
               </a>
               <a
-                href="/contact"
-                onClick={(e) => handleLink(e, '/contact')}
+                href="/contact/"
+                onClick={(e) => handleLink(e, '/contact/')}
                 className="inline-flex items-center gap-2 px-6 py-3.5 bg-gold-bright text-on-gold-bright rounded-sm font-label text-label-md hover:bg-gold-accent transition-colors"
               >
                 <span>طلب معاينة</span>

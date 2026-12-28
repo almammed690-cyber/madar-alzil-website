@@ -72,7 +72,7 @@ test('official domain defaults to https://warifmazalat.com and rejects placehold
 });
 
 test('clean URL path routing parses /services/<id> and maintains legacy #/services/<id> compatibility', () => {
-  assert.equal(buildServiceRoutePath('car-shades'), '/services/car-shades');
+  assert.equal(buildServiceRoutePath('car-shades'), '/services/car-shades/');
   assert.equal(parseServiceLocation('/services/car-shades', ''), 'car-shades');
   assert.equal(parseServiceLocation('/services/outdoor-shades/', ''), 'outdoor-shades');
   assert.equal(parseServiceLocation('/', '#/services/fences'), 'fences');
@@ -85,14 +85,18 @@ test('clean URL path routing parses /services/<id> and maintains legacy #/servic
 test('canonical and asset URL builders normalize slashes cleanly on official domain', () => {
   assert.equal(buildCanonicalUrl('/', 'https://warifmazalat.com/'), 'https://warifmazalat.com/');
   assert.equal(
-    buildCanonicalUrl('/services/car-shades/', 'https://warifmazalat.com/'),
-    'https://warifmazalat.com/services/car-shades'
+    buildCanonicalUrl('/services/car-shades', 'https://warifmazalat.com/'),
+    'https://warifmazalat.com/services/car-shades/'
   );
   assert.equal(
-    buildCanonicalUrl('/articles/best-car-shades-riyadh/', 'https://warifmazalat.com'),
-    'https://warifmazalat.com/articles/best-car-shades-riyadh'
+    buildCanonicalUrl('/services/contracting/', 'https://warifmazalat.com'),
+    'https://warifmazalat.com/services/contracting/'
   );
-  assert.equal(buildCanonicalUrl('/services/fences', ''), '/services/fences');
+  assert.equal(
+    buildCanonicalUrl('/articles/best-car-shades-riyadh', 'https://warifmazalat.com'),
+    'https://warifmazalat.com/articles/best-car-shades-riyadh/'
+  );
+  assert.equal(buildCanonicalUrl('/services/fences', ''), '/services/fences/');
   assert.equal(
     buildAbsoluteAssetUrl(
       '/images/enhanced/waref-riyadh-shades-pergolas-hero.jpg',
@@ -194,7 +198,7 @@ test('service, articles hub, and article JSON-LD generate valid schemas with Ser
     const faqNode = graph.find((node) => node['@type'] === 'FAQPage');
 
     assert.ok(serviceNode, `Missing Service schema for ${service.id}`);
-    assert.equal(serviceNode.url, `https://warifmazalat.com/services/${service.id}`);
+    assert.equal(serviceNode.url, `https://warifmazalat.com/services/${service.id}/`);
     assert.equal(
       (serviceNode.areaServed as Record<string, unknown>).name,
       'الرياض وأحياؤها',
@@ -219,7 +223,7 @@ test('service, articles hub, and article JSON-LD generate valid schemas with Ser
   const hubGraph = hubSchema['@graph'] as Array<Record<string, unknown>>;
   const collectionNode = hubGraph.find((node) => node['@type'] === 'CollectionPage');
   assert.ok(collectionNode);
-  assert.equal(collectionNode.url, 'https://warifmazalat.com/articles');
+  assert.equal(collectionNode.url, 'https://warifmazalat.com/articles/');
 
   for (const article of ARTICLES_META) {
     const relatedService = SERVICES.find((s) => s.id === article.serviceId) ?? null;
@@ -461,9 +465,9 @@ test('all 10 required articles have complete Arabic body sections, valid related
   );
   const contractorArticleBody =
     contractorHtml.match(/<article>[\s\S]*?<\/article>/)?.[0] ?? contractorHtml;
-  assert.ok(contractorArticleBody.includes('href="/services/car-shades"'));
-  assert.ok(contractorArticleBody.includes('href="/services/fences"'));
-  assert.equal(contractorArticleBody.includes('href="/services/misc"'), false);
+  assert.ok(contractorArticleBody.includes('href="/services/car-shades/"'));
+  assert.ok(contractorArticleBody.includes('href="/services/fences/"'));
+  assert.equal(contractorArticleBody.includes('href="/services/misc/"'), false);
   assert.ok(contractorArticleBody.includes('<table'));
   assert.ok(contractorArticleBody.includes('<ol>'));
   assert.ok(contractorArticleBody.includes('<h3>'));
@@ -594,15 +598,18 @@ test('programmatic buildSitemapXml & public/sitemap.xml, robots.txt, and llms.tx
   }
 
   assert.ok(locs.includes('https://warifmazalat.com/'));
-  assert.ok(locs.includes('https://warifmazalat.com/articles'));
+  assert.ok(locs.includes('https://warifmazalat.com/articles/'));
+  for (const loc of locs) {
+    assert.ok(loc.endsWith('/'), `Expected trailing slash in sitemap loc: ${loc}`);
+  }
   for (const service of SERVICES) {
-    assert.ok(locs.includes(`https://warifmazalat.com/services/${service.id}`));
+    assert.ok(locs.includes(`https://warifmazalat.com/services/${service.id}/`));
   }
   for (const service of EXTENDED_SERVICES) {
-    assert.ok(locs.includes(`https://warifmazalat.com/services/${service.id}`));
+    assert.ok(locs.includes(`https://warifmazalat.com/services/${service.id}/`));
   }
   for (const pageMeta of Object.values(STATIC_PAGES_SEO_META)) {
-    assert.ok(locs.includes(`https://warifmazalat.com${pageMeta.path}`));
+    assert.ok(locs.includes(`https://warifmazalat.com${pageMeta.path}/`));
   }
   for (const article of ARTICLES_META) {
     assert.ok(locs.includes(`https://warifmazalat.com${buildArticleRoutePath(article.slug)}`));
@@ -612,12 +619,18 @@ test('programmatic buildSitemapXml & public/sitemap.xml, robots.txt, and llms.tx
   assert.match(llmsContent, /^#\s+وارف للمظلات والسواتر/m);
   assert.doesNotMatch(llmsContent, /example\.com|yourdomain\.com/i);
   assert.ok(llmsContent.includes('+966559688954'));
-  assert.ok(llmsContent.includes('https://warifmazalat.com/articles'));
+  assert.ok(llmsContent.includes('https://warifmazalat.com/articles/'));
   for (const service of SERVICES) {
-    assert.ok(llmsContent.includes(`https://warifmazalat.com/services/${service.id}`));
+    assert.ok(llmsContent.includes(`https://warifmazalat.com/services/${service.id}/`));
+  }
+  for (const service of EXTENDED_SERVICES) {
+    assert.ok(llmsContent.includes(`https://warifmazalat.com/services/${service.id}/`));
+  }
+  for (const pageMeta of Object.values(STATIC_PAGES_SEO_META)) {
+    assert.ok(llmsContent.includes(`https://warifmazalat.com${pageMeta.path}/`));
   }
   for (const article of ARTICLES_META) {
-    assert.ok(llmsContent.includes(`https://warifmazalat.com/articles/${article.slug}`));
+    assert.ok(llmsContent.includes(`https://warifmazalat.com/articles/${article.slug}/`));
   }
 });
 

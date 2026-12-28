@@ -7,6 +7,7 @@ import {
   buildArticlesRoutePath,
   buildServiceRoutePath,
   buildServiceWhatsAppUrl,
+  ensureTrailingSlashPath,
 } from '../utils/quoteUtils';
 import { WhatsAppIcon } from './Icons';
 import { ResilientImage } from './ResilientImage';
@@ -451,8 +452,8 @@ export function ArticleDetailPage({
                     {fullContent.internalLinks.map((item) => (
                       <a
                         key={item.path}
-                        href={item.path}
-                        onClick={(e) => handleInternalLink(e, item.path)}
+                        href={ensureTrailingSlashPath(item.path)}
+                        onClick={(e) => handleInternalLink(e, ensureTrailingSlashPath(item.path))}
                         className="group p-4 rounded-md border border-gold-accent/45 bg-[#FFFDF8] hover:border-light-secondary transition-colors flex flex-col gap-1"
                       >
                         <span className="inline-flex items-center justify-between gap-2 font-headline text-body-md text-light-on-surface group-hover:text-light-secondary">

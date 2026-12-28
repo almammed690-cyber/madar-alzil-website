@@ -3,7 +3,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Phone } from 'lucide-react';
 import type { ExtendedServiceItem } from '../data/extendedServices';
 import { CONTACT_INFO, type ServiceId } from '../data/siteData';
-import { buildServiceWhatsAppUrl, toggleAccordionId } from '../utils/quoteUtils';
+import { buildServiceWhatsAppUrl, ensureTrailingSlashPath, toggleAccordionId } from '../utils/quoteUtils';
 import { WhatsAppIcon } from './Icons';
 import { ResilientImage } from './ResilientImage';
 import { ShowcaseImageFrame } from './ShowcaseImageFrame';
@@ -412,8 +412,8 @@ export function ExtendedServicePage({
               {service.relatedServicePaths.map((rel) => (
                 <a
                   key={rel.path}
-                  href={rel.path}
-                  onClick={(e) => handleLink(e, rel.path)}
+                  href={ensureTrailingSlashPath(rel.path)}
+                  onClick={(e) => handleLink(e, ensureTrailingSlashPath(rel.path))}
                   className="group card-gold-frame rounded-lg p-5 flex flex-col gap-2 hover:-translate-y-1 transition-all"
                 >
                   <span className="font-headline text-label-lg text-light-on-surface group-hover:text-light-secondary transition-colors">

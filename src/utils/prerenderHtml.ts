@@ -35,6 +35,7 @@ import {
 import {
   buildGeneralWhatsAppUrl,
   buildServiceWhatsAppUrl,
+  ensureTrailingSlashPath,
   type StaticPageId,
 } from './quoteUtils.ts';
 import { buildOptimizedWebpSrcSet, getDefaultImageSizes } from './imageUtils.ts';
@@ -96,21 +97,21 @@ function renderHeaderHtml(): string {
 function renderFooterHtml(): string {
   const navLinks = [
     { href: '/', label: 'الرئيسية' },
-    { href: '/about', label: 'من نحن' },
-    { href: '/projects', label: 'معرض الأعمال' },
-    { href: '/prices', label: 'أسعار المظلات والسواتر' },
-    { href: '/warranty', label: 'الضمان ومعايير الجودة' },
-    { href: '/balady-car-shade-rules', label: 'دليل تصاريح بلدي' },
-    { href: '/articles', label: 'المقالات والنصائح' },
-    { href: '/contact', label: 'تواصل معنا' },
-    { href: '/privacy-policy', label: 'سياسة الخصوصية' },
+    { href: '/about/', label: 'من نحن' },
+    { href: '/projects/', label: 'معرض الأعمال' },
+    { href: '/prices/', label: 'أسعار المظلات والسواتر' },
+    { href: '/warranty/', label: 'الضمان ومعايير الجودة' },
+    { href: '/balady-car-shade-rules/', label: 'دليل تصاريح بلدي' },
+    { href: '/articles/', label: 'المقالات والنصائح' },
+    { href: '/contact/', label: 'تواصل معنا' },
+    { href: '/privacy-policy/', label: 'سياسة الخصوصية' },
   ]
     .map((item) => `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a></li>`)
     .join('');
   const serviceLinks = [
-    ...SERVICES.map((s) => `<li><a href="/services/${escapeHtml(s.id)}">${escapeHtml(s.title)}</a></li>`),
+    ...SERVICES.map((s) => `<li><a href="/services/${escapeHtml(s.id)}/">${escapeHtml(s.title)}</a></li>`),
     ...EXTENDED_SERVICES.map(
-      (s) => `<li><a href="/services/${escapeHtml(s.id)}">${escapeHtml(s.title)}</a></li>`
+      (s) => `<li><a href="/services/${escapeHtml(s.id)}/">${escapeHtml(s.title)}</a></li>`
     ),
   ].join('');
   const activeSocials = SOCIAL_LINKS.filter((item) => Boolean(item.href));
@@ -191,7 +192,7 @@ export function renderHomePrerenderHtml(
     .map(
       (service) => `      <article id="${escapeHtml(service.sectionId)}">
         ${renderResponsiveImg(service.primaryImage.url, service.primaryImage.alt, 1600, 1200, false)}
-        <h3><a href="/services/${escapeHtml(service.id)}">${escapeHtml(service.title)}</a></h3>
+        <h3><a href="/services/${escapeHtml(service.id)}/">${escapeHtml(service.title)}</a></h3>
         <p>${escapeHtml(service.subtitle)}</p>
       </article>`
     )
@@ -237,12 +238,12 @@ export function renderHomePrerenderHtml(
         .map(
           (article) => `<article>
         ${renderResponsiveImg(article.coverImage.url, article.coverImage.alt, 1600, 1200, false)}
-        <h3><a href="/articles/${escapeHtml(article.slug)}">${escapeHtml(article.title)}</a></h3>
+        <h3><a href="/articles/${escapeHtml(article.slug)}/">${escapeHtml(article.title)}</a></h3>
         <p>${escapeHtml(article.excerpt)}</p>
       </article>`
         )
         .join('\n      ')}
-      <p><a href="/articles">جميع المقالات (${articles.length})</a></p>
+      <p><a href="/articles/">جميع المقالات (${articles.length})</a></p>
     </section>`
       : '';
 
@@ -342,7 +343,7 @@ export function renderServicePrerenderHtml(
       <h2>فهرس الخدمات الإنشائية</h2>
       ${MISC_SPLIT_LINKS.map(
         (item) => `<article>
-        <h3><a href="/services/${escapeHtml(item.id)}">${escapeHtml(item.title)}</a></h3>
+        <h3><a href="/services/${escapeHtml(item.id)}/">${escapeHtml(item.title)}</a></h3>
         <p>${escapeHtml(item.shortDescription)}</p>
       </article>`
       ).join('\n      ')}
@@ -401,7 +402,7 @@ export function renderServicePrerenderHtml(
       <ul>${relatedArticles
         .map(
           (a) =>
-            `<li><a href="/articles/${escapeHtml(a.slug)}">${escapeHtml(a.title)}</a></li>`
+            `<li><a href="/articles/${escapeHtml(a.slug)}/">${escapeHtml(a.title)}</a></li>`
         )
         .join('')}</ul>
     </section>`
@@ -412,7 +413,7 @@ export function renderServicePrerenderHtml(
       <h2>تصفح الخدمات الأخرى</h2>
       <ul>${otherServices
         .map(
-          (s) => `<li><a href="/services/${escapeHtml(s.id)}">${escapeHtml(s.title)}</a></li>`
+          (s) => `<li><a href="/services/${escapeHtml(s.id)}/">${escapeHtml(s.title)}</a></li>`
         )
         .join('')}</ul>
     </section>`;
@@ -446,13 +447,13 @@ export function renderArticlesHubPrerenderHtml(
           return `<article>
         ${renderResponsiveImg(article.coverImage.url, article.coverImage.alt, 1600, 1200, idx === 0)}
         <p>${escapeHtml(article.categoryLabel)} · <time datetime="${escapeHtml(article.publishedAt)}">النشر: ${escapeHtml(article.publishedLabel)}</time> · <time datetime="${escapeHtml(article.updatedAt)}">آخر تحديث: ${escapeHtml(article.updatedLabel)}</time></p>
-        <h3><a href="/articles/${escapeHtml(article.slug)}">${escapeHtml(article.title)}</a></h3>
+        <h3><a href="/articles/${escapeHtml(article.slug)}/">${escapeHtml(article.title)}</a></h3>
         <p>${escapeHtml(article.excerpt)}</p>
         ${
           primaryService
-            ? `<p>الخدمة المرتبطة: <a href="/services/${escapeHtml(primaryService.id)}">${escapeHtml(primaryService.title)}</a>${
+            ? `<p>الخدمة المرتبطة: <a href="/services/${escapeHtml(primaryService.id)}/">${escapeHtml(primaryService.title)}</a>${
                 secondaryService
-                  ? ` و <a href="/services/${escapeHtml(secondaryService.id)}">${escapeHtml(secondaryService.title)}</a>`
+                  ? ` و <a href="/services/${escapeHtml(secondaryService.id)}/">${escapeHtml(secondaryService.title)}</a>`
                   : ''
               }</p>`
             : ''
@@ -574,7 +575,7 @@ export function renderArticlePrerenderHtml(
       <ul>${content.internalLinks
         .map(
           (link) =>
-            `<li><a href="${escapeHtml(link.path)}">${escapeHtml(link.label)}</a> — ${escapeHtml(link.note)}</li>`
+            `<li><a href="${escapeHtml(ensureTrailingSlashPath(link.path))}">${escapeHtml(link.label)}</a> — ${escapeHtml(link.note)}</li>`
         )
         .join('')}</ul>
     </section>`
@@ -587,7 +588,7 @@ export function renderArticlePrerenderHtml(
       <ul>${relatedArticles
         .map(
           (rel) =>
-            `<li><a href="/articles/${escapeHtml(rel.slug)}">${escapeHtml(rel.title)}</a></li>`
+            `<li><a href="/articles/${escapeHtml(rel.slug)}/">${escapeHtml(rel.title)}</a></li>`
         )
         .join('')}</ul>
     </section>`
@@ -595,7 +596,7 @@ export function renderArticlePrerenderHtml(
 
   const mainHtml = `    <article>
       <header>
-        <nav aria-label="مسار المقال"><a href="/">الرئيسية</a> / <a href="/articles">المقالات والنصائح</a> / <span>${escapeHtml(article.title)}</span></nav>
+        <nav aria-label="مسار المقال"><a href="/">الرئيسية</a> / <a href="/articles/">المقالات والنصائح</a> / <span>${escapeHtml(article.title)}</span></nav>
         <p>${escapeHtml(article.categoryLabel)} · <time datetime="${escapeHtml(article.publishedAt)}">تاريخ النشر: ${escapeHtml(article.publishedLabel)}</time> · <time datetime="${escapeHtml(article.updatedAt)}">آخر تحديث: ${escapeHtml(article.updatedLabel)}</time></p>
         <h1>${escapeHtml(article.title)}</h1>
         <p>${escapeHtml(article.excerpt)}</p>
@@ -612,10 +613,10 @@ export function renderArticlePrerenderHtml(
         relatedService
           ? `<aside>
         <h2>${secondaryService ? `الخدمات المرتبطة: ${escapeHtml(relatedService.title)} و${escapeHtml(secondaryService.title)}` : `الخدمة المرتبطة: ${escapeHtml(relatedService.title)}`}</h2>
-        <p><a href="/services/${escapeHtml(relatedService.id)}">استعراض قسم ${escapeHtml(relatedService.title)}</a></p>
+        <p><a href="/services/${escapeHtml(relatedService.id)}/">استعراض قسم ${escapeHtml(relatedService.title)}</a></p>
         ${
           secondaryService
-            ? `<p><a href="/services/${escapeHtml(secondaryService.id)}">استعراض قسم ${escapeHtml(secondaryService.title)}</a></p>`
+            ? `<p><a href="/services/${escapeHtml(secondaryService.id)}/">استعراض قسم ${escapeHtml(secondaryService.title)}</a></p>`
             : ''
         }
         <a id="btn-whatsapp-article" data-event="click_whatsapp" data-location="article_sidebar" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer">مراسلة واتساب</a>
@@ -633,7 +634,7 @@ export function renderNotFoundPrerenderHtml(description: string): string {
   const mainHtml = `    <section>
       <h1>الصفحة المطلوبة غير موجودة (404) — ${escapeHtml(BRAND_INFO.fullName)}</h1>
       <p>${escapeHtml(description)}</p>
-      <p><a href="/">العودة إلى الصفحة الرئيسية</a> | <a href="/articles">المقالات والنصائح</a></p>
+      <p><a href="/">العودة إلى الصفحة الرئيسية</a> | <a href="/articles/">المقالات والنصائح</a></p>
     </section>`;
 
   return wrapPageShell(mainHtml);
@@ -710,7 +711,7 @@ export function renderExtendedServicePrerenderHtml(service: ExtendedServiceItem)
     <section>
       <h2>صفحات وخدمات ذات صلة</h2>
       <ul>${service.relatedServicePaths
-        .map((rel) => `<li><a href="${escapeHtml(rel.path)}">${escapeHtml(rel.label)}</a></li>`)
+        .map((rel) => `<li><a href="${escapeHtml(ensureTrailingSlashPath(rel.path))}">${escapeHtml(rel.label)}</a></li>`)
         .join('')}</ul>
     </section>`;
 

@@ -110,14 +110,14 @@ export function Footer({
             <h2 className="font-headline text-label-lg text-on-obsidian mb-1">صفحات الموقع</h2>
             {[
               { href: '/', label: 'الرئيسية' },
-              { href: '/about', label: 'من نحن' },
-              { href: '/projects', label: 'معرض الأعمال' },
-              { href: '/prices', label: 'أسعار المظلات والسواتر' },
-              { href: '/warranty', label: 'الضمان ومعايير الجودة' },
-              { href: '/balady-car-shade-rules', label: 'دليل تصاريح بلدي' },
-              { href: '/articles', label: 'المقالات والنصائح' },
-              { href: '/contact', label: 'تواصل معنا' },
-              { href: '/privacy-policy', label: 'سياسة الخصوصية' },
+              { href: '/about/', label: 'من نحن' },
+              { href: '/projects/', label: 'معرض الأعمال' },
+              { href: '/prices/', label: 'أسعار المظلات والسواتر' },
+              { href: '/warranty/', label: 'الضمان ومعايير الجودة' },
+              { href: '/balady-car-shade-rules/', label: 'دليل تصاريح بلدي' },
+              { href: '/articles/', label: 'المقالات والنصائح' },
+              { href: '/contact/', label: 'تواصل معنا' },
+              { href: '/privacy-policy/', label: 'سياسة الخصوصية' },
             ].map((item) => (
               <a
                 key={item.href}
@@ -125,7 +125,7 @@ export function Footer({
                 onClick={(e) => {
                   if (item.href === '/') {
                     handleSectionLink(e, 'hero');
-                  } else if (item.href === '/articles') {
+                  } else if (item.href === '/articles/') {
                     handleSectionLink(e, 'articles');
                   } else {
                     handleDirectPath(e, item.href);

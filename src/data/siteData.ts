@@ -190,7 +190,7 @@ export const NAV_ITEMS: NavItem[] = [
   { id: 'services', href: '/#services', label: 'خدماتنا' },
   { id: 'projects', href: '/#projects', label: 'معرض الأعمال' },
   { id: 'why-us', href: '/#why-us', label: 'من نحن' },
-  { id: 'articles', href: '/articles', label: 'المقالات والنصائح' },
+  { id: 'articles', href: '/articles/', label: 'المقالات والنصائح' },
   { id: 'faq', href: '/#faq', label: 'الأسئلة الشائعة' },
   { id: 'contact', href: '/#contact', label: 'تواصل معنا' },
 ];

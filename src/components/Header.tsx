@@ -174,15 +174,15 @@ export function Header({
                             أدلة الأسعار والتصاريح
                           </span>
                           <a
-                            href="/prices"
-                            onClick={(e) => handleDirectPath(e, '/prices')}
+                            href="/prices/"
+                            onClick={(e) => handleDirectPath(e, '/prices/')}
                             className="py-1.5 px-2 rounded-sm font-body text-body-sm text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/60 transition-colors"
                           >
                             أسعار المظلات والسواتر
                           </a>
                           <a
-                            href="/balady-car-shade-rules"
-                            onClick={(e) => handleDirectPath(e, '/balady-car-shade-rules')}
+                            href="/balady-car-shade-rules/"
+                            onClick={(e) => handleDirectPath(e, '/balady-car-shade-rules/')}
                             className="py-1.5 px-2 rounded-sm font-body text-body-sm text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/60 transition-colors"
                           >
                             دليل تصاريح بلدي
@@ -245,8 +245,8 @@ export function Header({
             );
           })}
           <a
-            href="/prices"
-            onClick={(e) => handleDirectPath(e, '/prices')}
+            href="/prices/"
+            onClick={(e) => handleDirectPath(e, '/prices/')}
             className={`relative py-2 font-label text-[13px] xl:text-label-md whitespace-nowrap shrink-0 transition-colors ${
               activeSection === 'prices'
                 ? 'text-gold-bright'
@@ -402,22 +402,22 @@ export function Header({
                     );
                   })}
                   <a
-                    href="/prices"
-                    onClick={(e) => handleDirectPath(e, '/prices')}
+                    href="/prices/"
+                    onClick={(e) => handleDirectPath(e, '/prices/')}
                     className="flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/40"
                   >
                     أسعار المظلات والسواتر
                   </a>
                   <a
-                    href="/balady-car-shade-rules"
-                    onClick={(e) => handleDirectPath(e, '/balady-car-shade-rules')}
+                    href="/balady-car-shade-rules/"
+                    onClick={(e) => handleDirectPath(e, '/balady-car-shade-rules/')}
                     className="flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/40"
                   >
                     دليل تصاريح بلدي
                   </a>
                   <a
-                    href="/warranty"
-                    onClick={(e) => handleDirectPath(e, '/warranty')}
+                    href="/warranty/"
+                    onClick={(e) => handleDirectPath(e, '/warranty/')}
                     className="flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/40"
                   >
                     الضمان ومعايير الجودة

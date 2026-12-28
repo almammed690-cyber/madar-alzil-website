@@ -20,6 +20,7 @@ import {
   buildArticlesRoutePath,
   buildServiceRoutePath,
   buildStaticPageRoutePath,
+  ensureTrailingSlashPath,
   parseAppLocation,
   type AppRoute,
 } from './utils/quoteUtils';
@@ -153,7 +154,7 @@ export default function App() {
   const currentArticle =
     route.type === 'article' ? getArticleSummaryBySlug(route.slug) : null;
 
-  // تحويل روابط الهاش القديمة والمسارات ذات الشرطة المائلة النهائية إلى مسارات نظيفة
+  // توحيد روابط الهاش القديمة وحالة الأحرف والشرطة المائلة النهائية لتطابق Canonical وCloudflare Pages
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const expectedPath = getCanonicalRoutePath(route);
@@ -324,7 +325,8 @@ export default function App() {
 
     const parsed = parseAppLocation(pathname, hash);
     setRoute(parsed);
-    const targetUrl = hash ? `${pathname}${hash}` : pathname;
+    const canonicalPath = getCanonicalRoutePath(parsed) ?? ensureTrailingSlashPath(pathname);
+    const targetUrl = hash ? `${canonicalPath}${hash}` : canonicalPath;
     if (`${window.location.pathname}${window.location.hash}` !== targetUrl) {
       window.history.pushState(null, '', targetUrl);
     }

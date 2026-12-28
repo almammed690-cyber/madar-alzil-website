@@ -66,6 +66,17 @@ function replaceMetaTag(
   return html.replace('</head>', `    <meta ${attr}="${key}" content="${safe}" />\n  </head>`);
 }
 
+function removeCanonicalLink(html: string): string {
+  return html
+    .replace(/\s*<!--\s*waref-canonical\s*-->/gi, '')
+    .replace(/\s*<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/gi, '');
+}
+
+function removeMetaTag(html: string, attr: 'name' | 'property', key: string): string {
+  const pattern = new RegExp(`\\s*<meta\\s+${attr}="${key}"\\s+content="[\\s\\S]*?"\\s*\\/?>`, 'gi');
+  return html.replace(pattern, '');
+}
+
 function replaceCanonicalLink(html: string, href: string): string {
   const safe = escapeHtmlAttr(href);
   const placeholder = /<!--\s*waref-canonical\s*-->/i;
@@ -115,7 +126,7 @@ function applySeoToHtml(
   options: {
     title: string;
     description: string;
-    canonicalUrl: string;
+    canonicalUrl: string | null;
     ogImageUrl: string;
     ogImageAlt: string;
     ogType?: 'website' | 'article';
@@ -129,7 +140,11 @@ function applySeoToHtml(
 ): string {
   let html = templateHtml;
   html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtmlAttr(options.title)}</title>`);
-  html = replaceCanonicalLink(html, options.canonicalUrl);
+  if (options.canonicalUrl) {
+    html = replaceCanonicalLink(html, options.canonicalUrl);
+  } else {
+    html = removeCanonicalLink(html);
+  }
   if (options.robots) {
     html = replaceMetaTag(html, 'name', 'robots', options.robots);
   }
@@ -139,7 +154,11 @@ function applySeoToHtml(
   html = replaceMetaTag(html, 'name', 'description', options.description);
   html = replaceMetaTag(html, 'property', 'og:title', options.title);
   html = replaceMetaTag(html, 'property', 'og:description', options.description);
-  html = replaceMetaTag(html, 'property', 'og:url', options.canonicalUrl);
+  if (options.canonicalUrl) {
+    html = replaceMetaTag(html, 'property', 'og:url', options.canonicalUrl);
+  } else {
+    html = removeMetaTag(html, 'property', 'og:url');
+  }
   const ogImageMeta = resolveOgImageMeta(options.ogImageUrl);
   html = replaceMetaTag(html, 'property', 'og:image', options.ogImageUrl);
   html = replaceMetaTag(html, 'property', 'og:image:alt', options.ogImageAlt);
@@ -371,11 +390,11 @@ export default defineConfig(({ command, mode }) => {
             fs.writeFileSync(path.join(slugDir, 'index.html'), articleHtml, 'utf-8');
           }
 
-          // 5. Pre-render dist/404.html with explicit noindex, nofollow for Cloudflare Pages
+          // 5. Pre-render dist/404.html with explicit noindex, nofollow and NO canonical/og:url
           const notFoundHtml = applySeoToHtml(baseIndexHtml, {
             title: NOT_FOUND_SEO_META.title,
             description: NOT_FOUND_SEO_META.description,
-            canonicalUrl: buildCanonicalUrl(NOT_FOUND_SEO_META.path, siteBaseUrl),
+            canonicalUrl: null,
             ogImageUrl: buildAbsoluteAssetUrl(NOT_FOUND_SEO_META.ogImage, siteBaseUrl),
             ogImageAlt: NOT_FOUND_SEO_META.ogImageAlt,
             ogType: 'website',
@@ -417,12 +436,7 @@ export default defineConfig(({ command, mode }) => {
           const distLlms = path.join(distDir, 'llms.txt');
           if (fs.existsSync(distLlms)) {
             const rawLlms = fs.readFileSync(distLlms, 'utf-8');
-            const updatedLlms = rawLlms
-              .replace(/https:\/\/warifmazalat\.com/g, siteBaseUrl)
-              .replace(
-                /\]\(\/(services\/[a-z-]+|articles(?:\/[a-z0-9-]+)?|sitemap\.xml)?\)/g,
-                (_match, subPath?: string) => `](${siteBaseUrl}/${subPath ?? ''})`
-              );
+            const updatedLlms = rawLlms.replace(/https:\/\/warifmazalat\.com/g, siteBaseUrl);
             fs.writeFileSync(distLlms, updatedLlms, 'utf-8');
           }
         },

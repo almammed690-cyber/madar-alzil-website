@@ -245,7 +245,14 @@ export function getSiteBaseUrl(): string {
 }
 
 export function buildCanonicalUrl(pathname: string, baseUrl: string): string {
-  const normalizedPath = pathname === '/' ? '/' : `/${pathname.replace(/^\/+|\/+$/g, '')}`;
+  const cleaned = (pathname || '/').trim();
+  const isRoot = !cleaned || cleaned === '/';
+  const isFile = /\.[a-z0-9]+$/i.test(cleaned);
+  const normalizedPath = isRoot
+    ? '/'
+    : isFile
+      ? `/${cleaned.replace(/^\/+/, '')}`
+      : `/${cleaned.replace(/^\/+|\/+$/g, '')}/`;
   const cleanBase = normalizeBaseUrl(baseUrl);
   if (!cleanBase) return normalizedPath;
   return normalizedPath === '/' ? `${cleanBase}/` : `${cleanBase}${normalizedPath}`;
@@ -645,7 +652,12 @@ export function buildExtendedServiceJsonLd(
         serviceType: service.subtitle,
         description: service.description,
         url: serviceUrl,
-        image: service.galleryImages.map((img) => buildAbsoluteAssetUrl(img.url, baseUrl)),
+        image: Array.from(
+          new Set([
+            buildAbsoluteAssetUrl(service.primaryImage.url, baseUrl),
+            ...service.galleryImages.map((img) => buildAbsoluteAssetUrl(img.url, baseUrl)),
+          ])
+        ),
         areaServed: {
           '@type': 'City',
           name: 'الرياض وأحياؤها',
@@ -804,6 +816,22 @@ function upsertCanonicalLink(href: string): void {
   link.setAttribute('href', href);
 }
 
+function removeCanonicalLink(): void {
+  if (typeof document === 'undefined') return;
+  const link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+  if (link) {
+    link.remove();
+  }
+}
+
+function removeMetaTag(attr: 'name' | 'property', key: string): void {
+  if (typeof document === 'undefined') return;
+  const tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+  if (tag) {
+    tag.remove();
+  }
+}
+
 function upsertJsonLdScript(data: Record<string, unknown>): void {
   if (typeof document === 'undefined') return;
   let script = document.getElementById('waref-jsonld') as HTMLScriptElement | null;
@@ -881,11 +909,17 @@ export function applyPageSeo(
     schemaData = buildServiceJsonLd(baseUrl, target, PROJECTS);
   }
 
-  const canonicalUrl = buildCanonicalUrl(meta.path, baseUrl);
+  const isNotFound = 'view' in (target ?? {}) && (target as PageSeoContext).view === 'not-found';
+  const canonicalUrl = isNotFound ? '' : buildCanonicalUrl(meta.path, baseUrl);
   const ogImageUrl = buildAbsoluteAssetUrl(meta.ogImage, baseUrl);
 
   document.title = meta.title;
-  upsertCanonicalLink(canonicalUrl);
+  if (isNotFound) {
+    removeCanonicalLink();
+    removeMetaTag('property', 'og:url');
+  } else {
+    upsertCanonicalLink(canonicalUrl);
+  }
   upsertMetaTag('name', 'robots', meta.robots ?? DEFAULT_ROBOTS_CONTENT);
 
   upsertMetaTag('name', 'description', meta.description);
@@ -894,7 +928,9 @@ export function applyPageSeo(
   upsertMetaTag('property', 'og:locale', 'ar_SA');
   upsertMetaTag('property', 'og:title', meta.title);
   upsertMetaTag('property', 'og:description', meta.description);
-  upsertMetaTag('property', 'og:url', canonicalUrl);
+  if (!isNotFound) {
+    upsertMetaTag('property', 'og:url', canonicalUrl);
+  }
   const ogImageMeta = resolveOgImageMeta(ogImageUrl);
   upsertMetaTag('property', 'og:image', ogImageUrl);
   upsertMetaTag('property', 'og:image:alt', meta.ogImageAlt);

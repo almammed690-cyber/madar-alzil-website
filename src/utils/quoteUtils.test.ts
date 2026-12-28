@@ -12,6 +12,7 @@ import {
   computeParallaxOffset,
   computePointerSpotlight,
   computeSubtleTilt,
+  ensureTrailingSlashPath,
   filterProjectsByCategory,
   getAdjacentIndex,
   getConfirmedStats,
@@ -331,17 +332,43 @@ test('parseAppLocation handles home, services, articles hub, all 10 article slug
     type: 'service',
     serviceId: 'car-shades',
   });
-  assert.equal(buildArticlesRoutePath(), '/articles');
+  assert.equal(buildArticlesRoutePath(), '/articles/');
+  assert.equal(ensureTrailingSlashPath('/services/contracting'), '/services/contracting/');
+  assert.equal(ensureTrailingSlashPath('/warranty'), '/warranty/');
+  assert.equal(ensureTrailingSlashPath('/'), '/');
+  assert.equal(ensureTrailingSlashPath('/#services'), '/#services');
+  assert.equal(ensureTrailingSlashPath('/sitemap.xml'), '/sitemap.xml');
   assert.equal(isArticlesHubRoute('/articles/'), true);
   assert.deepEqual(parseAppLocation('/articles', ''), { type: 'articles' });
   assert.deepEqual(parseAppLocation('/articles/', ''), { type: 'articles' });
   assert.deepEqual(parseAppLocation('/', '#/articles'), { type: 'articles' });
 
+  // Case-insensitive routing prevents false 404 / noindex on capitalized URLs
+  assert.deepEqual(parseAppLocation('/Services/Contracting', ''), {
+    type: 'extended-service',
+    extendedServiceId: 'contracting',
+  });
+  assert.deepEqual(parseAppLocation('/SERVICES/SANDWICH-PANEL/', ''), {
+    type: 'extended-service',
+    extendedServiceId: 'sandwich-panel',
+  });
+  assert.deepEqual(parseAppLocation('/Warranty', ''), {
+    type: 'static-page',
+    pageId: 'warranty',
+  });
+  assert.deepEqual(parseAppLocation('/Services/Car-Shades/', ''), {
+    type: 'service',
+    serviceId: 'car-shades',
+  });
+
   for (const article of ARTICLES_META) {
     const path = buildArticleRoutePath(article.slug);
     assert.equal(parseArticleSlug(path), article.slug);
     assert.deepEqual(parseAppLocation(path, ''), { type: 'article', slug: article.slug });
-    assert.deepEqual(parseAppLocation(`${path}/`, ''), { type: 'article', slug: article.slug });
+    assert.deepEqual(parseAppLocation(`${path.replace(/\/$/, '')}`, ''), {
+      type: 'article',
+      slug: article.slug,
+    });
   }
 
   assert.deepEqual(parseAppLocation('/articles/non-existent-article', ''), {

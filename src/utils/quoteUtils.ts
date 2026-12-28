@@ -171,12 +171,28 @@ export function isValidStaticPageId(value: string): value is StaticPageId {
   return (VALID_STATIC_PAGE_IDS as readonly string[]).includes(value);
 }
 
+export function ensureTrailingSlashPath(pathOrUrl: string): string {
+  const trimmed = (pathOrUrl || '/').trim();
+  if (!trimmed || trimmed === '/') return '/';
+  if (/^(https?:|mailto:|tel:|#)/i.test(trimmed)) return trimmed;
+  const hashIdx = trimmed.indexOf('#');
+  const hashPart = hashIdx !== -1 ? trimmed.slice(hashIdx) : '';
+  const withoutHash = hashIdx !== -1 ? trimmed.slice(0, hashIdx) : trimmed;
+  const queryIdx = withoutHash.indexOf('?');
+  const queryPart = queryIdx !== -1 ? withoutHash.slice(queryIdx) : '';
+  const pathname = queryIdx !== -1 ? withoutHash.slice(0, queryIdx) : withoutHash;
+  if (!pathname || pathname === '/') return `/${queryPart}${hashPart}`;
+  if (/\.[a-z0-9]+$/i.test(pathname)) return `${pathname}${queryPart}${hashPart}`;
+  const normalized = `/${pathname.replace(/^\/+|\/+$/g, '')}/`;
+  return `${normalized}${queryPart}${hashPart}`;
+}
+
 export function buildServiceRoutePath(serviceId: ServiceId | ExtendedServiceId): string {
-  return `/services/${serviceId}`;
+  return `/services/${serviceId}/`;
 }
 
 export function buildStaticPageRoutePath(pageId: StaticPageId): string {
-  return `/${pageId}`;
+  return `/${pageId}/`;
 }
 
 export function buildServiceRouteHash(serviceId: ServiceId): string {
@@ -184,32 +200,32 @@ export function buildServiceRouteHash(serviceId: ServiceId): string {
 }
 
 export function buildArticlesRoutePath(): string {
-  return '/articles';
+  return '/articles/';
 }
 
 export function buildArticleRoutePath(slug: string): string {
-  return `/articles/${slug}`;
+  return `/articles/${slug}/`;
 }
 
 export function parseServiceRoute(routeOrHash: string): ServiceId | null {
   const cleaned = routeOrHash.trim().replace(/^#/, '');
-  const match = cleaned.match(/^\/services\/([a-z-]+)\/?$/);
+  const match = cleaned.match(/^\/services\/([a-z-]+)\/?$/i);
   if (!match) return null;
-  const candidate = match[1];
+  const candidate = match[1].toLowerCase();
   return isValidServiceId(candidate) ? candidate : null;
 }
 
 export function parseExtendedServiceRoute(routeOrHash: string): ExtendedServiceId | null {
   const cleaned = routeOrHash.trim().replace(/^#/, '');
-  const match = cleaned.match(/^\/services\/([a-z-]+)\/?$/);
+  const match = cleaned.match(/^\/services\/([a-z-]+)\/?$/i);
   if (!match) return null;
-  const candidate = match[1];
+  const candidate = match[1].toLowerCase();
   return isValidExtendedServiceId(candidate) ? candidate : null;
 }
 
 export function parseStaticPageRoute(routeOrHash: string): StaticPageId | null {
   const cleaned = routeOrHash.trim().replace(/^#/, '').replace(/\/+$/, '');
-  const candidate = cleaned.replace(/^\//, '');
+  const candidate = cleaned.replace(/^\//, '').toLowerCase();
   return isValidStaticPageId(candidate) ? candidate : null;
 }
 
@@ -231,7 +247,7 @@ export function isArticlesHubRoute(routeOrHash: string): boolean {
 }
 
 export function parseAppLocation(pathname: string, hash = ''): AppRoute {
-  const normalizedPath = (pathname || '/').trim().replace(/\/+$/, '') || '/';
+  const normalizedPath = (pathname || '/').trim().replace(/\/+$/, '').toLowerCase() || '/';
   const normalizedHash = (hash || '').trim();
 
   const serviceFromPath = parseServiceRoute(normalizedPath);

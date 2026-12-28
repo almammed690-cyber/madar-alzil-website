@@ -16,3 +16,10 @@
 
 /404.html
   X-Robots-Tag: noindex, nofollow
+
+/404
+  X-Robots-Tag: noindex, nofollow
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
