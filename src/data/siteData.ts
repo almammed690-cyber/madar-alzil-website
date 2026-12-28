@@ -1,3 +1,5 @@
+import { SITE_CONFIG } from '../config/siteConfig.ts';
+
 export type ServiceId = 'car-shades' | 'outdoor-shades' | 'fences' | 'pergolas' | 'misc';
 export type ProjectCategory = 'all' | ServiceId;
 
@@ -95,10 +97,10 @@ export interface FaqItem {
 }
 
 export const BRAND_INFO = {
-  shortName: 'وارف',
-  subName: 'للمظلات والسواتر',
-  fullName: 'وارف للمظلات والسواتر',
-  contractingTitle: 'وارف للمظلات والسواتر والمقاولات',
+  shortName: SITE_CONFIG.shortName,
+  subName: SITE_CONFIG.subName,
+  fullName: SITE_CONFIG.name,
+  contractingTitle: SITE_CONFIG.contractingTitle,
 } as const;
 
 export interface HeroPromoOffer {
@@ -139,26 +141,20 @@ export interface WorkingHoursEntry {
   dayOfWeek: readonly string[];
 }
 
-export const WORKING_HOURS_SCHEDULE: readonly WorkingHoursEntry[] = [
-  {
-    label: 'السبت إلى الخميس',
-    hoursLabel: '08:00 صباحاً - 10:00 مساءً',
-    opens: '08:00',
-    closes: '22:00',
-    dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
-  },
-] as const;
+export const WORKING_HOURS_SCHEDULE: readonly WorkingHoursEntry[] = SITE_CONFIG.workingHoursSchedule;
 
 export const CONTACT_INFO = {
-  phoneDisplay: '0559688954',
-  phoneE164: '+966559688954',
-  phoneHref: 'tel:+966559688954',
-  whatsappHref: 'https://wa.me/966559688954',
-  email: 'info@warifmazalat.com',
-  emailHref: 'mailto:info@warifmazalat.com',
-  commercialRegistration: '',
-  workingHours: 'السبت إلى الخميس: 08:00 صباحاً - 10:00 مساءً',
-  serviceArea: 'الرياض وأحياؤها — المملكة العربية السعودية',
+  phoneDisplay: SITE_CONFIG.phoneDisplay,
+  phoneE164: SITE_CONFIG.phoneE164,
+  phoneHref: SITE_CONFIG.phoneHref,
+  whatsappHref: SITE_CONFIG.whatsappHref,
+  email: SITE_CONFIG.email,
+  emailHref: SITE_CONFIG.emailHref,
+  commercialRegistration: SITE_CONFIG.commercialRegistration.isAvailable
+    ? SITE_CONFIG.commercialRegistration.value
+    : '',
+  workingHours: SITE_CONFIG.workingHoursDisplay,
+  serviceArea: SITE_CONFIG.serviceArea,
 } as const;
 
 export interface SocialLinkItem {
@@ -186,13 +182,13 @@ export const HERO_IMAGE = {
 } as const;
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'hero', href: '/#hero', label: 'الرئيسية' },
+  { id: 'hero', href: '/', label: 'الرئيسية' },
   { id: 'services', href: '/#services', label: 'خدماتنا' },
-  { id: 'projects', href: '/#projects', label: 'معرض الأعمال' },
-  { id: 'why-us', href: '/#why-us', label: 'من نحن' },
+  { id: 'projects', href: '/projects/', label: 'معرض الأعمال' },
+  { id: 'why-us', href: '/about/', label: 'من نحن' },
   { id: 'articles', href: '/articles/', label: 'المقالات والنصائح' },
   { id: 'faq', href: '/#faq', label: 'الأسئلة الشائعة' },
-  { id: 'contact', href: '/#contact', label: 'تواصل معنا' },
+  { id: 'contact', href: '/contact/', label: 'تواصل معنا' },
 ];
 
 export const HERO_HIGHLIGHTS: HeroHighlight[] = [

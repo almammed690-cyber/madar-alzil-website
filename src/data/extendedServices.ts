@@ -250,9 +250,9 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
     },
     galleryImages: [
       {
-        url: '/images/enhanced/riyadh-outdoor-gold-canopy-shade.jpg',
-        alt: 'هيكل معدني واسع بإنارة خطية مدمجة للواجهات والساحات التجارية',
-        caption: 'تغطية واسعة بهيكل معدني متين وإنارة خطية مدمجة',
+        url: '/images/enhanced/riyadh-sandwich-panel-annex.jpg',
+        alt: 'غرفة وملحق خدمي بألواح الساندوتش بانل المعزولة ونوافذ ألمنيوم للمرافق المساندة بمحطات الوقود',
+        caption: 'تنفيذ غرف الخدمة والمكاتب المساندة بألواح الساندوتش بانل المعزولة',
       },
       {
         url: '/images/enhanced/riyadh-car-shade-pyramid-tensile.jpg',
@@ -699,9 +699,9 @@ export const EXTENDED_SERVICES: readonly ExtendedServiceItem[] = [
     },
     galleryImages: [
       {
-        url: '/images/enhanced/riyadh-woven-fabric-courtyard-shade.jpg',
-        alt: 'أقمشة مظلات خارجية مجددة ومشدودة فوق هيكل حديدي',
-        caption: 'تغيير وتجديد الأقمشة التالفة بدرجات لونية متناسقة',
+        url: '/images/enhanced/riyadh-home-car-shade-arch-beige.jpg',
+        alt: 'مظلة سيارات قوسية بقماش مشدود بلون بيج وهيكل حديدي مدهون بعد التجديد بالرياض',
+        caption: 'استبدال وتجديد أقمشة مظلات السيارات القوسية وإعادة شدها ودهان الهيكل',
       },
       {
         url: '/images/enhanced/riyadh-black-louver-privacy-screen.jpg',

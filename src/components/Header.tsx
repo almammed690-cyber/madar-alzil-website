@@ -72,8 +72,8 @@ export function Header({
       onNavigateArticles();
       return;
     }
-    if (onNavigatePath && (sectionId === 'projects' || sectionId === 'why-us' || sectionId === 'contact' || sectionId === 'prices')) {
-      const target = sectionId === 'why-us' ? '/about' : `/${sectionId}`;
+    if (onNavigatePath && (sectionId === 'projects' || sectionId === 'why-us' || sectionId === 'contact' || sectionId === 'prices' || sectionId === 'warranty')) {
+      const target = sectionId === 'why-us' ? '/about/' : `/${sectionId}/`;
       onNavigatePath(target);
       return;
     }
@@ -94,9 +94,9 @@ export function Header({
   };
 
   const getHeaderHref = (item: { id: string; href: string }) => {
-    if (item.id === 'projects') return '/projects';
-    if (item.id === 'why-us') return '/about';
-    if (item.id === 'contact') return '/contact';
+    if (item.id === 'projects') return '/projects/';
+    if (item.id === 'why-us') return '/about/';
+    if (item.id === 'contact') return '/contact/';
     return item.href;
   };
 
@@ -124,7 +124,7 @@ export function Header({
           <BrandLogo />
         </a>
 
-        <nav aria-label="التنقل الرئيسي" className="hidden lg:flex items-center gap-2.5 xl:gap-5 2xl:gap-6">
+        <nav aria-label="التنقل الرئيسي" className="hidden lg:flex items-center gap-2 xl:gap-3.5 2xl:gap-5">
           {NAV_ITEMS.filter((item) => item.id !== 'faq').map((item) => {
             const isActive = activeSection === item.id;
             if (item.id === 'services') {
@@ -246,14 +246,39 @@ export function Header({
           })}
           <a
             href="/prices/"
+            aria-current={activeSection === 'prices' ? 'page' : undefined}
             onClick={(e) => handleDirectPath(e, '/prices/')}
-            className={`relative py-2 font-label text-[13px] xl:text-label-md whitespace-nowrap shrink-0 transition-colors ${
+            className={`relative py-2 font-label text-[13px] xl:text-label-md whitespace-nowrap shrink-0 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-bright rounded-sm ${
               activeSection === 'prices'
                 ? 'text-gold-bright'
                 : 'text-on-obsidian-elevated/90 hover:text-gold-bright/90'
             }`}
           >
             الأسعار
+            {activeSection === 'prices' && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent transition-opacity duration-200"
+              />
+            )}
+          </a>
+          <a
+            href="/warranty/"
+            aria-current={activeSection === 'warranty' ? 'page' : undefined}
+            onClick={(e) => handleDirectPath(e, '/warranty/')}
+            className={`relative py-2 font-label text-[13px] xl:text-label-md whitespace-nowrap shrink-0 transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-bright rounded-sm ${
+              activeSection === 'warranty'
+                ? 'text-gold-bright'
+                : 'text-on-obsidian-elevated/90 hover:text-gold-bright/90'
+            }`}
+          >
+            الضمان
+            {activeSection === 'warranty' && (
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-[1.5px] bg-gradient-to-l from-gold-accent via-gold-bright to-gold-accent transition-opacity duration-200"
+              />
+            )}
           </a>
         </nav>
 
@@ -403,24 +428,57 @@ export function Header({
                   })}
                   <a
                     href="/prices/"
+                    aria-current={activeSection === 'prices' ? 'page' : undefined}
                     onClick={(e) => handleDirectPath(e, '/prices/')}
-                    className="flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/40"
+                    className={`relative flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm transition-colors ${
+                      activeSection === 'prices'
+                        ? 'text-gold-bright bg-obsidian/80'
+                        : 'text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/40'
+                    }`}
                   >
-                    أسعار المظلات والسواتر
-                  </a>
-                  <a
-                    href="/balady-car-shade-rules/"
-                    onClick={(e) => handleDirectPath(e, '/balady-car-shade-rules/')}
-                    className="flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/40"
-                  >
-                    دليل تصاريح بلدي
+                    {activeSection === 'prices' && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-0 top-2 bottom-2 w-[2px] bg-gold-bright rounded-full"
+                      />
+                    )}
+                    <span>الأسعار</span>
                   </a>
                   <a
                     href="/warranty/"
+                    aria-current={activeSection === 'warranty' ? 'page' : undefined}
                     onClick={(e) => handleDirectPath(e, '/warranty/')}
-                    className="flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/40"
+                    className={`relative flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm transition-colors ${
+                      activeSection === 'warranty'
+                        ? 'text-gold-bright bg-obsidian/80'
+                        : 'text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/40'
+                    }`}
                   >
-                    الضمان ومعايير الجودة
+                    {activeSection === 'warranty' && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-0 top-2 bottom-2 w-[2px] bg-gold-bright rounded-full"
+                      />
+                    )}
+                    <span>الضمان</span>
+                  </a>
+                  <a
+                    href="/balady-car-shade-rules/"
+                    aria-current={activeSection === 'balady-car-shade-rules' ? 'page' : undefined}
+                    onClick={(e) => handleDirectPath(e, '/balady-car-shade-rules/')}
+                    className={`relative flex items-center min-h-[44px] font-label text-label-lg py-2.5 px-3.5 rounded-sm transition-colors ${
+                      activeSection === 'balady-car-shade-rules'
+                        ? 'text-gold-bright bg-obsidian/80'
+                        : 'text-on-obsidian-elevated hover:text-gold-bright hover:bg-obsidian/40'
+                    }`}
+                  >
+                    {activeSection === 'balady-car-shade-rules' && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute right-0 top-2 bottom-2 w-[2px] bg-gold-bright rounded-full"
+                      />
+                    )}
+                    <span>دليل تصاريح بلدي</span>
                   </a>
 
                   <div className="mt-4 pt-4 border-t border-gold-accent/15 flex flex-col gap-2.5">

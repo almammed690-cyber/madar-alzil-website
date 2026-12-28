@@ -1,6 +1,0 @@
-{
-  "name": "مدار الظل — المظلات والسواتر والبرجولات",
-  "description": "موقع مدار الظل لتصميم وتنفيذ مظلات السيارات، السواتر المعمارية، البرجولات الفاخرة، والجلسات الخارجية.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

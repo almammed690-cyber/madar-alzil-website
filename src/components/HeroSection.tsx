@@ -295,7 +295,7 @@ export function HeroSection({ onQuoteClick, onOpenServicePage }: HeroSectionProp
                 return (
                   <a
                     key={id}
-                    href={`/services/${id}`}
+                    href={`/services/${id}/`}
                     onMouseEnter={() => setActiveStripId(id)}
                     onFocus={() => setActiveStripId(id)}
                     onClick={(event) => {

@@ -18,9 +18,10 @@ import {
   type ServiceId,
   type ServiceItem,
 } from '../data/siteData.ts';
+import { SITE_CONFIG } from '../config/siteConfig.ts';
 import type { StaticPageId } from './quoteUtils.ts';
 
-export const OFFICIAL_SITE_URL = 'https://warifmazalat.com';
+export const OFFICIAL_SITE_URL = SITE_CONFIG.domain;
 
 export const SITE_LAST_UPDATED = '2026-12-26';
 

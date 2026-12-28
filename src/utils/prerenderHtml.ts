@@ -76,9 +76,13 @@ function renderResponsiveImg(
 }
 
 function renderHeaderHtml(): string {
-  const navLinks = NAV_ITEMS.map(
-    (item) => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`
-  ).join('\n        ');
+  const navLinks = [
+    ...NAV_ITEMS.filter((item) => item.id !== 'faq'),
+    { id: 'prices', href: '/prices/', label: 'الأسعار' },
+    { id: 'warranty', href: '/warranty/', label: 'الضمان' },
+  ]
+    .map((item) => `<a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`)
+    .join('\n        ');
   const waUrl = buildGeneralWhatsAppUrl(CONTACT_INFO.phoneE164);
 
   return `  <header>
